@@ -43,7 +43,7 @@ the spec it belongs to. `/suwagent:criteria-triage` then routes each acceptance 
 (a new spec, an existing spec, an edit or removal of an existing criterion, or nowhere), so a feature's
 criteria don't all land in one new file by default. `/suwagent:spec-review` checks a written spec against
 a checklist before you approve it: should it exist at all, are the guardrails of its criteria fast enough to be
-worth their cost, does its prose repeat a criterion. `/suwagent:review-triage` tells a reviewer which of two paths a finished change
+worth their cost, does its prose repeat a criterion. The PR proof tells a reviewer which of two paths a finished change
 takes: ordinary (read the spec, the guardrails page and the recap; a separate agent reads the diff) or
 careful (read the diff too), decided by a short always-careful list, not by a ladder of trust levels.
 `/suwagent:visual-review-spec` is what a teammate gets instead of a link to the living spec, which also
@@ -171,8 +171,7 @@ This is what one looks like — [the recap of this repository](docs/visual/recap
   <img alt="Which one, when: a typo or question → just done; a task starts and its size is not obvious → task-triage; which spec each criterion belongs in → criteria-triage; details still open → visual-spec; a spec waits for approval → spec-review; requirements clear → visual-plan; two plans → plan-judge; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work finished → visual-recap; only what differs from the spec → visual-deviation; is the spec really guarded on the gate → visual-guardrails; a spec changed and it goes to a reviewer → visual-review-spec; a change is ready for review → review-triage, then agent-review; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
 </picture>
 
-All skills are invoked as `/suwagent:<name>`; `/suwagent:efficient-frontier` is an alias of
-`orchestrate`. The agent starts `autopilot`, `orchestrate`, `mr-chain`, `visual-readme` and `update` only when you ask
+All skills are invoked as `/suwagent:<name>`. The agent starts `autopilot`, `orchestrate`, `mr-chain`, `visual-readme` and `update` only when you ask
 for them, by name or in plain words; you can also type the command yourself.
 
 `/suwagent:mr-chain` delivers a feature as stacked merge requests (`SR-108-01-…`, `SR-108-02-…`, each
@@ -297,10 +296,9 @@ plugins/suwagent/
   skills/visual-{spec,plan,recap,deviation,qa,guardrails,review-spec}/  the visual document skills (SKILL.md each)
   skills/visual-readme/             the README told in pictures, from a board page
   skills/mandatory-docs/            docs-before-code procedure
-  skills/task-triage/ criteria-triage/ spec-review/ review-triage/ agent-review/   the method around the pages
+  skills/task-triage/ criteria-triage/ spec-review/ agent-review/   the method around the pages
   skills/autopilot/ orchestrate/ plan-judge/ limit-guard/   ways of working
   skills/mr-chain/                  a feature delivered as stacked MRs
-  skills/efficient-frontier/        alias of orchestrate
   skills/update/                    updates the installed plugin
   shared/template.html              the page: CSS + JS that render every block
   shared/authoring.md               rules shared by the visual skills

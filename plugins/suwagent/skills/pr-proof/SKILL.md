@@ -43,6 +43,7 @@ belongs to; a UI change without a spec takes the branch name).
 
 1. **Header**, `doc-kind` "PR proof", status `done`, the pull request number, the branch and
    the commit, the nav links `vdoc.py links` prints.
+   **Review path.** If the change touches the always-careful list (login and permissions, payments, data migrations, code without characterization tests, and what the project's AGENTS.md adds under Review), the page opens with a `callout warn`: "Careful path: read the diff of <files>" naming those files; otherwise the ordinary path needs no note.
 2. `tldr`: what a user of the product sees change, in 1-3 sentences, and the kind of change.
 3. One of, by kind:
    - `ui`: a `media-pair` per screen that changed (screenshots, and the video of the e2e test
