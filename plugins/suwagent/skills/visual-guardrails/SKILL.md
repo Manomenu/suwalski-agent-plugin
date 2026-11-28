@@ -126,8 +126,9 @@ the worktree afterwards. A guardrail that stays green is `weak`, with the probe 
 evidence. Say on the page which guardrails were probed and which were judged by reading only.
 
 For each gap (`weak`, `off the gate`, `none`), propose a guardrail: its kind (pick the
-cheapest one that would actually fail: a type or lint rule before a unit test, a unit test
-before an e2e test), where it would live (the existing test file or suite it belongs to),
+cheapest one that would actually fail at the public boundary: a type or lint rule where the
+promise is structural, otherwise a headless e2e, API, CLI or consumer test, never a unit test;
+a promise only a unit test reaches is proposed for removal from the spec instead), where it would live (the existing test file or suite it belongs to),
 what it asserts in one sentence, and the cost (S / M / L). For `off the gate`, the fix is
 often a line in the gate rather than a new test.
 

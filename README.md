@@ -42,8 +42,8 @@ else (S: a ticket and a test, M: a delta in the feature's living spec, L: a spec
 the spec it belongs to. `/suwagent:criteria-triage` then routes each acceptance criterion on its own
 (a new spec, an existing spec, an edit or removal of an existing criterion, or nowhere), so a feature's
 criteria don't all land in one new file by default. `/suwagent:spec-review` checks a written spec against
-a checklist before you approve it: should it exist at all, are the guardrails of its criteria fast enough to be
-worth their cost, does its prose repeat a criterion. The PR proof tells a reviewer which of two paths a finished change
+a checklist before you approve it: should it exist at all, are the guardrails of its criteria at the public boundary
+and worth their cost, does its prose repeat a criterion. The PR proof tells a reviewer which of two paths a finished change
 takes: ordinary (read the spec, the guardrails page and the recap; a separate agent reads the diff) or
 careful (read the diff too), decided by a short always-careful list, not by a ladder of trust levels.
 `/suwagent:visual-review-spec` is what a teammate gets instead of a link to the living spec, which also
