@@ -18,7 +18,8 @@ comment button from it.
 
 Roles: `tldr`, `problem`, `scenarios`, `behaviour`, `ui`, `data`, `acceptance`,
 `approach`, `architecture`, `files`, `code`, `steps`, `verification`, `risks`, `changes`,
-`deviations`, `review`, `followups`, `questions`. Use any other role you need.
+`deviations`, `review`, `followups`, `questions`; on a proof page `gate` (the CI result, required together
+with `tldr`), `scenario`, `ui`, `behaviour`, `review`, `simplify`, `exceptions`. Use any other role you need.
 
 On a review-spec page, `vdoc.py spec-delta --into` opens each part with a band, a section with
 `class="part"` and `data-part="new|changed|removed"`. It is colored by its kind, so a reader
@@ -215,6 +216,41 @@ the `steps` list. Each step is one sentence of behaviour with the responsible el
   <li><p><code>ReportsList</code> wysyła żądanie z id raportu i aktualnymi filtrami.</p></li>
   <li><p><code>ExportController</code> sprawdza rolę; brak uprawnień kończy się komunikatem, a nie pustym plikiem.</p></li>
   <li><p><code>CsvWriter</code> wysyła plik partiami; przeglądarka zaczyna pobieranie od razu.</p></li>
+</ol>
+```
+
+## Before / after media (proof pages)
+
+One recording or screenshot of the behaviour before the change and one after it. Wide screens show
+both side by side; at 700px and below a "Przed"/"Po" toggle (labels follow the page language, built
+by the script, never written by hand) shows one at a time, "after" first. With only the `after`
+figure it takes the full width. Each figure holds a `<video controls preload="metadata">` or an
+`<img>` and a `<figcaption>`. Files go under `img/` or `media/` next to the page; `vdoc.py check`
+lists them for publishing.
+
+```html
+<div class="media-pair">
+  <figure class="media before">
+    <video controls preload="metadata" src="media/2026-10-25-export-csv/before.webm"></video>
+    <figcaption>Przed: przycisk nic nie robi</figcaption>
+  </figure>
+  <figure class="media after">
+    <video controls preload="metadata" src="media/2026-10-25-export-csv/after.webm"></video>
+    <figcaption>Po: plik CSV pobiera się od razu</figcaption>
+  </figure>
+</div>
+```
+
+### Scenario steps (proof pages)
+
+One interaction scenario, the same steps before and after: the existing `steps` list, once, above
+the media pair. Each step is one user action or observation, no code.
+
+```html
+<ol class="steps">
+  <li><p>Otwórz raport „Sprzedaż” i ustaw filtr na ostatni miesiąc.</p></li>
+  <li><p>Kliknij „Eksportuj CSV”.</p></li>
+  <li><p>Otwórz pobrany plik: wiersze zgadzają się z filtrem.</p></li>
 </ol>
 ```
 

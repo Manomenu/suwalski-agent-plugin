@@ -38,8 +38,8 @@ class Skills(unittest.TestCase):
 
     def test_session_context_names_every_page_kind_and_the_method_skills(self):
         hot = (PLUGIN / "hooks" / "context" / "visual-workflow.md").read_text(encoding="utf-8")
-        self.assertIn("docs/visual/<spec|plan|recap|deviation|qa|guardrails|review|review-spec>/", hot)
-        for kind in ("plan", "recap", "deviation", "qa", "guardrails", "review", "review-spec"):
+        self.assertIn("docs/visual/<spec|plan|recap|deviation|qa|guardrails|review|review-spec|proof>/", hot)
+        for kind in ("plan", "recap", "deviation", "qa", "guardrails", "review", "review-spec", "proof"):
             self.assertIn(f"docs/visual/{kind}/", hot)
         for skill in ("task-triage", "criteria-triage", "spec-review", "review-triage", "agent-review", "visual-guardrails", "visual-review-spec"):
             self.assertIn(f"/suwagent:{skill}", hot)

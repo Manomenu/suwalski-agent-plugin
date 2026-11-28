@@ -37,8 +37,8 @@ from array import array
 from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "shared" / "template.html"
-KINDS = ("spec", "plan", "recap", "deviation", "qa", "guardrails", "review", "review-spec")
-LABELS = {"qa": "QA", "review-spec": "Review spec"}  # nav link text where capitalize() would read wrong
+KINDS = ("spec", "plan", "recap", "deviation", "qa", "guardrails", "review", "review-spec", "proof")
+LABELS = {"qa": "QA", "review-spec": "Review spec", "proof": "PR proof"}  # nav link text where capitalize() would read wrong
 BOARD = "board"
 REGISTRY = "claude-artifacts.md"
 CONTENT_RE = re.compile(r"(<!-- CONTENT START -->)(.*?)(<!-- CONTENT END -->)", re.S)
@@ -100,7 +100,11 @@ EXPECTED = {
     "guardrails": ["tldr", "gate", "coverage"],
     "review": ["tldr", "findings"],
     "review-spec": ["tldr"],
+    "proof": ["tldr", "gate"],
 }
+REQUIRED = {"proof": ("tldr", "gate")}
+SOURCE_RE = re.compile(r'<(?:video|source)\b[^>]*\bsrc="([^"]+)"')
+MEDIA_FOLDERS = ("img/", "media/")
 
 
 def attrs(raw):
@@ -650,7 +654,10 @@ def cmd_check(a):
             if not attrs(s).get("id"):
                 errors.append("a board <section> has no id: `render` names each picture after it")
     for role in EXPECTED.get(kind, []):
-        if role not in roles:
+        if role in REQUIRED.get(kind, ()):
+            if role not in roles:
+                errors.append(f'a {kind} page needs <section data-role="{role}">')
+        elif role not in roles:
             warns.append(f'no <section data-role="{role}">; fine only when the {kind} truly has nothing for it')
     if body.count("<section") != body.count("</section>"):
         errors.append("unbalanced <section> tags")
@@ -664,6 +671,15 @@ def cmd_check(a):
         if not (path.parent / src).is_file():
             errors.append(f"image {src} does not exist next to the page")
         else:
+            images.append(src)
+    for src in SOURCE_RE.findall(body):
+        if src.startswith(("data:", "http://", "https://")):
+            continue
+        if not src.startswith(MEDIA_FOLDERS):
+            errors.append(f"media {src} must sit under img/ or media/ next to the page")
+        elif not (path.parent / src).is_file():
+            errors.append(f"media {src} does not exist next to the page")
+        elif src not in images:
             images.append(src)
     if kind == "spec":
         errors += spec_problems(path, body)

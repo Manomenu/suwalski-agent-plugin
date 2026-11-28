@@ -292,6 +292,19 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
 @media (max-width: 700px) { .cards, .settings { --cols: auto-fit !important; } }
 .group { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; font-weight: 700; }
 .group::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.media-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
+.media-pair:has(> .media:only-of-type) { grid-template-columns: minmax(0, 1fr); }
+.media-pair .media { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 10px; min-width: 0; }
+.media-pair .media.before { border-top: 3px solid var(--bad); } .media-pair .media.after { border-top: 3px solid var(--ok); }
+.media-pair video, .media-pair img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.media-toggle { display: none; grid-column: 1 / -1; gap: 4px; }
+.media-toggle button { flex: 1; font: inherit; font-size: .88rem; background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: .35em .9em; color: var(--muted); cursor: pointer; }
+.media-toggle button[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); background: var(--accent-soft); }
+@media (max-width: 700px) {
+  .media-pair { grid-template-columns: minmax(0, 1fr); }
+  .media-toggle { display: flex; }
+  .media-pair[data-show="before"] > .media.after, .media-pair[data-show="after"] > .media.before { display: none; }
+}
 .versus { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 14px 0; }
 .versus > * { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
 .versus > .before { background: var(--bad-soft); } .versus > .after { background: var(--ok-soft); }
@@ -378,7 +391,7 @@ const root = document.documentElement;
 const lang = (root.dataset.lang || root.lang || "en").slice(0, 2);
 const T = {
   en: { decision: "Decision", risk: "Risk", warn: "Watch out", note: "Note", ok: "Verified", assumption: "Assumption",
-        chosen: " ✓ chosen", recommended: "recommended", donewhen: "Done when: ", contents: "Contents",
+        chosen: " ✓ chosen", recommended: "recommended", donewhen: "Done when: ", before: "Before", after: "After", contents: "Contents",
         comment: "💬 Comment", commented: "💬 Commented", commentPh: "Your comment on this section for the agent…",
         otherPh: "Your own answer or a note…", generalPh: "General feedback for the agent…",
         approve: "✅ Approve", changes: "✏️ Request changes", copy: "Copy feedback for the agent",
@@ -400,7 +413,7 @@ const T = {
         acMany: "Answer one short section per criterion, then a table: criterion | guardrails | verdict | biggest gap.",
         acNoEdit: "Do not change any code or files: this is an explanation for a human reviewer." },
   pl: { decision: "Decyzja", risk: "Ryzyko", warn: "Uwaga", note: "Notatka", ok: "Zweryfikowane", assumption: "Założenie",
-        chosen: " ✓ wybrane", recommended: "rekomendowane", donewhen: "Gotowe, gdy: ", contents: "Spis treści",
+        chosen: " ✓ wybrane", recommended: "rekomendowane", donewhen: "Gotowe, gdy: ", before: "Przed", after: "Po", contents: "Spis treści",
         comment: "💬 Skomentuj", commented: "💬 Skomentowane", commentPh: "Twój komentarz do tej sekcji dla agenta…",
         otherPh: "Własna odpowiedź albo uwaga…", generalPh: "Uwagi ogólne dla agenta…",
         approve: "✅ Zatwierdzam", changes: "✏️ Poprawki", copy: "Kopiuj feedback dla agenta",
@@ -480,6 +493,17 @@ document.querySelectorAll(".tabs").forEach((tabs, ti) => {
     bar.append(b); p.hidden = i !== 0; p.setAttribute("role", "tabpanel");
   });
   tabs.prepend(bar);
+});
+
+/* before/after media: <div class="media-pair"><figure class="media before">…</figure><figure class="media after">…</figure></div>; on a phone one shows at a time */
+document.querySelectorAll(".media-pair").forEach(pair => {
+  if (pair.querySelectorAll(":scope > .media").length < 2) return;
+  const bar = el("div", { class: "media-toggle" });
+  const show = which => { pair.dataset.show = which; [...bar.children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.which === which))); };
+  for (const which of ["before", "after"]) {
+    const b = el("button", { type: "button", "data-which": which }); b.textContent = S[which]; b.onclick = () => show(which); bar.append(b);
+  }
+  pair.prepend(bar); show("after");
 });
 
 /* tables scroll on phones */
