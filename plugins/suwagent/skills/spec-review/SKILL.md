@@ -7,8 +7,8 @@ argument-hint: "[spec path | task branch | empty for the specs the working tree 
 
 # Spec review
 
-A spec is reviewed by its content, not its diff. `/suwagent:visual-review-spec` shows a reviewer
-*what* changed; this skill says whether what changed is a good spec. The checks below are the
+A spec is reviewed by its content, not its diff. A reviewer reads *what* changed from the spec files'
+diff in the merge request; this skill says whether what changed is a good spec. The checks below are the
 user's own list: run all of them, in order, and add none of your own unless asked.
 
 ## What to read

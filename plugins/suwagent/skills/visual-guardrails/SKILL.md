@@ -155,7 +155,7 @@ Keep it to 3-5 minutes of reading. Leave out a section that has nothing to say.
    change someone could make that no check would catch), and the proposed guardrail as a
    `callout decision` (kind, place, what it asserts, cost).
 6. `manual`: the `manual only` criteria as a `checks` list with `data-status="skipped"`,
-   each saying who checks it and when (a QA scenario, a release checklist).
+   each saying who checks it and when (a manual scenario, a release checklist).
 7. `questions`: one fieldset with a checkbox per proposed guardrail, the recommended ones
    marked `data-recommended`, so the user picks which gaps to fill.
 

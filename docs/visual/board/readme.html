@@ -368,7 +368,6 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
       <span class="tag ok">🟢 🟡 🔴 status line</span>
       <span class="tag note">⚙️ autopilot · orchestrate</span>
       <span class="tag">📚 docs before code</span>
-      <span class="tag">🧪 test guide</span>
       <span class="tag">🖼️ visual README</span>
     </div>
     <div class="side">
@@ -382,8 +381,8 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
       </div>
     </div>
     <div class="stats">
-      <div><b>8</b><span>kinds of page: spec, plan, recap, deviation, QA, guardrails, review, review-spec</span></div>
-      <div><b>20</b><span>skills, started by you or the agent</span></div>
+      <div><b>6</b><span>kinds of page: spec, plan, recap, deviation, guardrails, review</span></div>
+      <div><b>18</b><span>skills, started by you or the agent</span></div>
       <div><b>1</b><span>hook: the same rules in every project</span></div>
       <div><b>0</b><span>accounts or API keys to set up</span></div>
     </div>
@@ -438,11 +437,8 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
       <p class="when">or <b>deviation</b>: only what differs</p>
       <div class="foot"><span class="btn ok">✅ Approve</span></div></div>
     <div class="alt"><span class="tag note">review-triage</span><h4>Review</h4><p class="when">two paths</p>
-      <ul><li>reviewer: <b>review-spec</b> + guardrails page</li><li><b>agent-review</b>: the diff</li><li>careful path: the diff too</li></ul>
+      <ul><li>reviewer: spec diff + guardrails page</li><li><b>agent-review</b>: the diff</li><li>careful path: the diff too</li></ul>
       <div class="foot"><span class="tag ok">merge</span></div></div>
-    <div><span class="tag accent">visual-qa</span><h4>Test</h4><p class="when">for the tester</p>
-      <ul><li>where</li><li>what to click</li><li>expected screens</li></ul>
-      <div class="foot"><span class="tag ok">pass</span> <span class="tag bad">fail</span></div></div>
   </div>
   <div class="strip">
     <span class="lbl">On every page</span>
@@ -452,7 +448,7 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
   </div>
   <div class="strip">
     <span class="lbl">In git, recommended</span>
-    <span class="tag warn">.gitignore</span> plan, recap, deviation, QA, guardrails, review, review-spec <code>docs/visual/{plan,recap,deviation,qa,guardrails,review,review-spec}/</code> ·
+    <span class="tag warn">.gitignore</span> plan, recap, deviation, guardrails, review <code>docs/visual/{plan,recap,deviation,guardrails,review}/</code> ·
     <span class="tag ok">commit</span> final spec, with the accepted deviations written in
   </div>
   <div class="term">🟢 <b>CSV export ready</b>, 14 tests pass
@@ -467,11 +463,8 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
     <div><span class="ico">🗺️</span><h4><code>visual-plan</code></h4><p class="when">before writing code</p><p>decisions, architecture diagram, file map, ordered steps, risks</p><div class="foot"><span class="tag accent">how</span></div></div>
     <div><span class="ico">🔍</span><h4><code>visual-recap</code></h4><p class="when">after the work is done</p><p>roles, a real scenario, annotated screenshots, criteria with evidence</p><div class="foot"><span class="tag accent">what was built</span></div></div>
     <div><span class="ico">↔️</span><h4><code>visual-deviation</code></h4><p class="when">you want only the differences</p><p>where the build departs from the spec: promised vs built, why, keep / fix / decide</p><div class="foot"><span class="tag accent">accepted ones go into the final spec</span></div></div>
-    <div><span class="ico">🧪</span><h4><code>visual-qa</code></h4><p class="when">work goes to a tester</p><p>where to test, scenarios as user clicks, the expected screen for each, a results sheet</p><div class="foot"><span class="tag accent">for the tester</span></div></div>
     <div><span class="ico">🛡️</span><h4><code>visual-guardrails</code></h4><p class="when">before a spec'd feature is merged</p><p>criterion → guardrail matrix: is each one guarded on the gate, and would the guardrail fail if the behaviour broke</p><div class="foot"><span class="tag accent">judged by a separate agent</span></div></div>
-    <div><span class="ico">📌</span><h4><code>visual-review-spec</code></h4><p class="when">a changed spec goes to a reviewer</p><p>one frozen page per task: a new spec whole, an edited one as the change, one link for the merge request</p><div class="foot"><span class="tag accent">what this task changed</span></div></div>
     <div><span class="ico">🔎</span><h4><code>agent-review</code></h4><p class="when">a change is ready for review</p><p>a separate reviewer reads the diff: bugs, edge cases, scope beyond the spec, each with file:line and a severity</p><div class="foot"><span class="tag accent">you read this, not the diff</span></div></div>
-    <div><span class="ico">⚖️</span><h4><code>plan-judge</code></h4><p class="when">2+ plans for one task</p><p>compared against the real code: adopt, merge or send back</p><div class="foot"><span class="tag accent">several plans → 1</span></div></div>
   </div>
   <div class="group">⚙️ Ways of working</div>
   <div class="cards" style="--cols:5">
@@ -498,17 +491,14 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
     <div class="if">A feature whose details are still open</div><div class="then">visual-spec <small>what, why</small></div>
     <div class="if">A spec is written and waits for approval</div><div class="then">spec-review <small>your checklist</small></div>
     <div class="if">Requirements clear, no code yet</div><div class="then">visual-plan <small>how</small></div>
-    <div class="if">Claude and Codex each wrote a plan</div><div class="then">plan-judge <small>pick one</small></div>
     <div class="if">"Do it without me, I'm going to sleep"</div><div class="then note">autopilot <small>you start</small></div>
     <div class="if">Mostly reading, test runs, mechanical edits</div><div class="then note">orchestrate <small>you start</small></div>
     <div class="if">A long or parallel run on a Pro/Max plan</div><div class="then ok">limit-guard <small>by itself</small></div>
     <div class="if">Work finished and checked</div><div class="then">visual-recap <small>what was built</small></div>
     <div class="if">Only want what differs from the spec</div><div class="then">visual-deviation <small>+ why</small></div>
     <div class="if">Is the spec really guarded on the gate?</div><div class="then">visual-guardrails <small>before the merge</small></div>
-    <div class="if">A changed spec goes to a reviewer</div><div class="then">visual-review-spec <small>the link for the MR</small></div>
     <div class="if">A change is ready for review</div><div class="then">review-triage → agent-review <small>which path, then the diff</small></div>
     <div class="if">A feature too big for one merge request</div><div class="then note">mr-chain <small>you start</small></div>
-    <div class="if">It goes to a tester or to the client's acceptance</div><div class="then">visual-qa <small>what to click</small></div>
     <div class="if">The README is a wall of text</div><div class="then note">visual-readme <small>you start</small></div>
   </div>
 </section>

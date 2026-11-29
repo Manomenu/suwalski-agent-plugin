@@ -21,10 +21,6 @@ Roles: `tldr`, `problem`, `scenarios`, `behaviour`, `ui`, `data`, `acceptance`,
 `deviations`, `review`, `followups`, `questions`; on a proof page `gate` (the CI result, required together
 with `tldr`), `scenario`, `ui`, `behaviour`, `review`, `simplify`, `exceptions`. Use any other role you need.
 
-On a review-spec page, `vdoc.py spec-delta --into` opens each part with a band, a section with
-`class="part"` and `data-part="new|changed|removed"`. It is colored by its kind, so a reader
-scrolling the page can tell a new spec from a changed one.
-
 ## TL;DR
 
 ```html
@@ -294,7 +290,7 @@ keeps the code working after each one.
 In a spec, the items have no status: they are the contract, and each starts with its id
 `AC-<feature>-<n>`, which `vdoc.py ids` assigns. On a spec page the template adds, in the
 browser only, a button per criterion and one for all of them that copy a prompt asking an LLM
-how the guardrails of those ids check them; never write such buttons into the file. A recap, deviation, QA or guardrails page
+how the guardrails of those ids check them; never write such buttons into the file. A recap, deviation or guardrails page
 quotes the same id for the same criterion. In a recap, give each one a
 status and evidence (a test name, a command and its output, a file:line).
 
