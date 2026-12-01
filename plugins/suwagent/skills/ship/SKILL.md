@@ -38,7 +38,9 @@ snapshots of the `visual` step, `AGENTS.md`.
    around the change (callers, existing helpers that could replace new code) but edits only
    what the diff touches; remove what the change made unused; no new features, no unrelated
    refactors. Commit its result as its own commit when it changed something.
-4. **`suwgate ship`.** Run it. Red: fix it, rerun only the failed step with
+4. **`suwgate ship`.** A package released with changesets carries its new version: when
+   `.changeset/` holds a changeset, run `pnpm changeset version` and commit, so the merge
+   publishes with no second pull request. Then run `suwgate ship`. Red: fix it, rerun only the failed step with
    `suwgate step <id>`, then `suwgate ship` again. Green writes the ship record; only then
    push. Never run the full gate (`suwgate check`) yourself: CI runs it once.
 5. **Push and open the pull request** with the repository's tools (`gh pr create` or what
