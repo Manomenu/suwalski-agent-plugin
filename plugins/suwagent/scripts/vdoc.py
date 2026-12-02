@@ -64,9 +64,9 @@ EXPECTED = {
     "deviation": ["tldr", "deviations"],
     "guardrails": ["tldr", "gate", "coverage"],
     "review": ["tldr", "findings"],
-    "proof": ["tldr", "gate"],
+    "proof": ["situation", "task", "action", "result", "remaining"],
 }
-REQUIRED = {"proof": ("tldr", "gate")}
+REQUIRED = {"proof": ("situation", "task", "action", "result")}
 SOURCE_RE = re.compile(r'<(?:video|source)\b[^>]*\bsrc="([^"]+)"')
 MEDIA_FOLDERS = ("img/", "media/")
 
