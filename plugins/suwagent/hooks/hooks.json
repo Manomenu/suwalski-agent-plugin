@@ -1,5 +1,5 @@
 {
-  "description": "Add the user's working agreement to the context at session start: visual spec → plan → recap, a 🟢🟡🔴 status line, and docs before code",
+  "description": "Add the user's working agreement to the context at session start, ask before a merge into the main branch or a force-push, and keep a failing visual page from ending a turn",
   "hooks": {
     "SessionStart": [
       {
@@ -8,8 +8,39 @@
           {
             "type": "command",
             "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/session-context.sh"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/session-context.sh"
+            ],
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/guard-merge.py"
+            ],
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/stop-visual-check.py"
+            ],
+            "timeout": 15
           }
         ]
       }
