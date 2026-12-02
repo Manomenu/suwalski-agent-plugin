@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/hero-dark.png">
-  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → plan → recap or deviation, a test guide for the tester, a 🟢🟡🔴 status line, autopilot and orchestrate, docs before code. 8 kinds of page, 20 skills, 1 hook, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
+  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → plan → recap or deviation, a 🟢🟡🔴 status line, autopilot and orchestrate, docs before code. 6 kinds of page, 18 skills, 1 hook, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
 </picture>
 
 ## Install
@@ -30,11 +30,11 @@ Requirements: `git` and `python3` (standard library only).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/flow-dark.png">
-  <img alt="One larger task: Size with task-triage (S: ticket and test, M: delta in the spec, L: spec and plan; you confirm in a word) → Spec (criteria-triage routes each criterion; one living spec per feature: what and why, criteria with ids, decisions and rejected approaches, contract; spec-review checks it; approve) → Plan (how, approve) → Build (only after approval, docs first, optionally autopilot or orchestrate) → Recap (what was built, criteria checked, the guardrails page: does each criterion have a check that fails), or visual-deviation (only what differs) → Review (two paths: the reviewer reads the review-spec page and the guardrails page, agent-review reads the diff; on the careful path the reviewer reads it too) → Test with visual-qa. On every page: comment, answer questions, Approve or Request changes, Copy feedback for the agent. In git: plan, recap, deviation, QA, guardrails, review and review-spec pages in .gitignore, only the final spec committed. Answers end with a status line: 🟢 done, 🟡 pending, 🔴 waiting for you." src="docs/visual/board/img/readme/flow-light.png" width="100%">
+  <img alt="One larger task: Size with task-triage (S: ticket and test, M: delta in the spec, L: spec and plan; you confirm in a word) → Spec (criteria-triage routes each criterion; one living spec per feature: what and why, criteria with ids, decisions and rejected approaches, contract; spec-review checks it; approve) → Plan (how, approve) → Build (only after approval, docs first, optionally autopilot or orchestrate) → Recap (what was built, criteria checked, the guardrails page: does each criterion have a check that fails), or visual-deviation (only what differs) → Review (two paths: the reviewer reads the spec files' diff, the guardrails page, agent-review reads the diff; on the careful path the reviewer reads it too) On every page: comment, answer questions, Approve or Request changes, Copy feedback for the agent. In git: plan, recap, deviation, guardrails and review pages in .gitignore, only the final spec committed. Answers end with a status line: 🟢 done, 🟡 pending, 🔴 waiting for you." src="docs/visual/board/img/readme/flow-light.png" width="100%">
 </picture>
 
 You don't have to remember any command: the agent offers each page in one line when a task is big
-enough. Every page is a self-contained HTML file in `docs/visual/<spec|plan|recap|deviation|qa|guardrails|review|review-spec>/`, and by
+enough. Every page is a self-contained HTML file in `docs/visual/<spec|plan|recap|deviation|guardrails|review>/`, and by
 default also a private claude.ai artifact you can open and comment on from any device.
 
 Five skills carry the method around the pages. `/suwagent:task-triage` sizes a task before anything
@@ -42,15 +42,12 @@ else (S: a ticket and a test, M: a delta in the feature's living spec, L: a spec
 the spec it belongs to. `/suwagent:criteria-triage` then routes each acceptance criterion on its own
 (a new spec, an existing spec, an edit or removal of an existing criterion, or nowhere), so a feature's
 criteria don't all land in one new file by default. `/suwagent:spec-review` checks a written spec against
-a checklist before you approve it: should it exist at all, are the guardrails of its criteria fast enough to be
-worth their cost, does its prose repeat a criterion. `/suwagent:review-triage` tells a reviewer which of two paths a finished change
+a checklist before you approve it: should it exist at all, are the guardrails of its criteria at the public boundary
+and worth their cost, does its prose repeat a criterion. The PR proof tells a reviewer which of two paths a finished change
 takes: ordinary (read the spec, the guardrails page and the recap; a separate agent reads the diff) or
 careful (read the diff too), decided by a short always-careful list, not by a ladder of trust levels.
-`/suwagent:visual-review-spec` is what a teammate gets instead of a link to the living spec, which also
-holds whatever other tasks added and never says what this task touched. One frozen page per task, named
-after the task and computed from the merge-base by `vdoc.py spec-delta`: a new spec whole, an edited one as
-the change (criteria added, changed, dropped, new pictures, an explanation), each in its own marked part,
-so one link goes into the merge request. Review feedback changes the living spec, and the page is generated again.
+A reviewer reads what a task changed in the specs from the spec files' diff in the merge request, never a link to the living spec, which also
+holds whatever other tasks added.
 
 `/suwagent:agent-review` is that separate reviewer: a subagent with a clean context reads the diff
 against the spec and writes `docs/visual/review/`, findings with `file:line` and a severity, scope
@@ -59,13 +56,6 @@ beyond the spec included, and never re-judges the concept.
 `/suwagent:visual-deviation` is the short alternative to a recap: only where the build departs from
 the spec, each difference with what was promised, what was built, why, and keep / fix / decide.
 Use it when you know the spec and don't need the whole story.
-
-`/suwagent:visual-qa` hands finished work to a tester who clicks rather than reads code: where to test
-(environment, version, accounts, test data), scenarios as user actions with the real labels, the
-expected result of each as a screenshot or sketch, what is not a bug, and a results sheet (pass / fail /
-blocked) that comes back to the agent. Say where and how to test when you start it, e.g.
-`/suwagent:visual-qa staging https://test.example.com, manual UI on desktop`; without an environment
-the agent asks for one.
 
 `/suwagent:visual-guardrails` checks that the code can't drift away from the spec unnoticed: for every
 acceptance criterion it finds the guardrail on your gate (CI, check script, pre-commit) that would fail
@@ -90,7 +80,7 @@ fails. suwagent ties them together with ids, so the project's gate fails the mom
    `vdoc.py check` fails on a criterion without an id, with two, or with an id another spec defines.
 2. **Outside the spec, a criterion lives only as a guardrail** that names its id: a test (the id in
    its name or a trait), a lint rule or a config (a comment above the rule). Not as a checklist or
-   a QA note. A criterion that no automated check can prove is reworded into plain description or
+   a note. A criterion that no automated check can prove is reworded into plain description or
    dropped from the spec.
 3. **The gate checks the link both ways** with `vdoc.py criteria`: it prints each criterion with every
    guardrail naming its id (kind, file:line) and fails, with the fix, on
@@ -134,7 +124,7 @@ What it cannot see: whether a guardrail would really fail when the behaviour bre
 `/suwagent:visual-guardrails` checks before a merge.
 
 **What goes into git.** Recommended: only the final spec is committed; plans, recaps, deviation,
-QA, guardrails, review and review-spec pages are working pages of one task and go in `.gitignore`. When the task is finished, the spec
+guardrails and review pages are working pages of one task and go in `.gitignore`. When the task is finished, the spec
 is rewritten as if it had assumed the accepted deviations from the start, so the committed spec
 describes what was built, with no history of how it got there.
 
@@ -143,13 +133,11 @@ describes what was built, with no history of how it got there.
 docs/visual/plan/
 docs/visual/recap/
 docs/visual/deviation/
-docs/visual/qa/
 docs/visual/guardrails/
 docs/visual/review/
-docs/visual/review-spec/
 ```
 
-The agent offers to add these lines when it writes a plan, recap, QA, guardrails, review or review-spec page in a repository that doesn't
+The agent offers to add these lines when it writes a plan, recap, guardrails or review page in a repository that doesn't
 ignore them yet.
 
 This is what one looks like — [the recap of this repository](docs/visual/recap/2026-10-25-suwagent-plugin.html), in Polish:
@@ -163,16 +151,15 @@ This is what one looks like — [the recap of this repository](docs/visual/recap
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/skills-dark.png">
-  <img alt="Visual documents: visual-spec (what and why), visual-plan (how), visual-recap (what was built), visual-deviation (only the differences from the spec), visual-qa (a test guide for the tester), visual-guardrails (criterion → guardrail matrix, judged by a separate agent that did not write the code), visual-review-spec (one frozen page per task: what it did to the living specs, the link for the merge request), agent-review (a separate reviewer reads the diff; you read this page, not the diff), plan-judge (several plans into one). Ways of working: task-triage (S, M or L, you confirm in a word), criteria-triage (each criterion: new spec, an existing spec, edit or remove an existing one, or nowhere), spec-review (a written spec against your checklist: should it exist, are its guardrails fast, is its text redundant), review-triage (ordinary or careful path, no ladder of trust levels), mr-chain (you start it; stacked merge requests), autopilot (you start it), orchestrate (you start it; the main model decides, cheaper subagents do the volume), limit-guard (pauses near the plan's limits), mandatory-docs (automatic; official docs of the installed version), visual-readme (you start it)." src="docs/visual/board/img/readme/skills-light.png" width="100%">
+  <img alt="Visual documents: visual-spec (what and why), visual-plan (how), visual-recap (what was built), visual-deviation (only the differences from the spec), visual-guardrails (criterion → guardrail matrix, judged by a separate agent that did not write the code), agent-review (a separate reviewer reads the diff; you read this page, not the diff). Ways of working: task-triage (S, M or L, you confirm in a word), criteria-triage (each criterion: new spec, an existing spec, edit or remove an existing one, or nowhere), spec-review (a written spec against your checklist: should it exist, are its guardrails fast, is its text redundant), review-triage (ordinary or careful path, no ladder of trust levels), mr-chain (you start it; stacked merge requests), autopilot (you start it), orchestrate (you start it; the main model decides, cheaper subagents do the volume), limit-guard (pauses near the plan's limits), mandatory-docs (automatic; official docs of the installed version), visual-readme (you start it)." src="docs/visual/board/img/readme/skills-light.png" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/choose-dark.png">
-  <img alt="Which one, when: a typo or question → just done; a task starts and its size is not obvious → task-triage; which spec each criterion belongs in → criteria-triage; details still open → visual-spec; a spec waits for approval → spec-review; requirements clear → visual-plan; two plans → plan-judge; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work finished → visual-recap; only what differs from the spec → visual-deviation; is the spec really guarded on the gate → visual-guardrails; a spec changed and it goes to a reviewer → visual-review-spec; a change is ready for review → review-triage, then agent-review; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
+  <img alt="Which one, when: a typo or question → just done; a task starts and its size is not obvious → task-triage; which spec each criterion belongs in → criteria-triage; details still open → visual-spec; a spec waits for approval → spec-review; requirements clear → visual-plan; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work finished → visual-recap; only what differs from the spec → visual-deviation; is the spec really guarded on the gate → visual-guardrails; a change is ready for review → review-triage, then agent-review; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
 </picture>
 
-All skills are invoked as `/suwagent:<name>`; `/suwagent:efficient-frontier` is an alias of
-`orchestrate`. The agent starts `autopilot`, `orchestrate`, `mr-chain`, `visual-readme` and `update` only when you ask
+All skills are invoked as `/suwagent:<name>`. The agent starts `autopilot`, `orchestrate`, `mr-chain`, `visual-readme` and `update` only when you ask
 for them, by name or in plain words; you can also type the command yourself.
 
 `/suwagent:mr-chain` delivers a feature as stacked merge requests (`SR-108-01-…`, `SR-108-02-…`, each
@@ -294,18 +281,17 @@ After editing the plugin in a running session, run `/reload-plugins`.
 .claude-plugin/marketplace.json     the catalog: lists the plugins in this repository
 plugins/suwagent/
   .claude-plugin/plugin.json        manifest: name, description, userConfig
-  skills/visual-{spec,plan,recap,deviation,qa,guardrails,review-spec}/  the visual document skills (SKILL.md each)
+  skills/visual-{spec,plan,recap,deviation,guardrails}/  the visual document skills (SKILL.md each)
   skills/visual-readme/             the README told in pictures, from a board page
   skills/mandatory-docs/            docs-before-code procedure
-  skills/task-triage/ criteria-triage/ spec-review/ review-triage/ agent-review/   the method around the pages
-  skills/autopilot/ orchestrate/ plan-judge/ limit-guard/   ways of working
+  skills/task-triage/ criteria-triage/ spec-review/ agent-review/   the method around the pages
+  skills/autopilot/ orchestrate/ limit-guard/   ways of working
   skills/mr-chain/                  a feature delivered as stacked MRs
-  skills/efficient-frontier/        alias of orchestrate
   skills/update/                    updates the installed plugin
   shared/template.html              the page: CSS + JS that render every block
   shared/authoring.md               rules shared by the visual skills
   shared/components.md              the block catalog (HTML snippets)
-  scripts/vdoc.py                   new / check / open / links / register / refresh / spec-delta / shot / render
+  scripts/vdoc.py                   new / check / open / links / register / refresh / shot / render
   scripts/limits.py                 status line tap and usage check for limit-guard
   scripts/session-context.sh        prints the working agreement, part by part
   hooks/hooks.json                  SessionStart → scripts/session-context.sh
@@ -326,8 +312,8 @@ above, and instructions for a task go in a skill.
 
 Inspired by [BuilderIO/skills](https://github.com/BuilderIO/skills) (MIT, © Builder.io):
 `/visual-plan` and `/visual-recap` gave the idea for the visual documents, and the status line
-and `mandatory-docs`, `autopilot`, `plan-judge`, `orchestrate` and `limit-guard` are adapted from
-their `quick-recap`, `read-the-damn-docs`, `plow-ahead`, `plan-arbiter`, `efficient-frontier` and
+and `mandatory-docs`, `autopilot`, `orchestrate` and `limit-guard` are adapted from
+their `quick-recap`, `read-the-damn-docs`, `plow-ahead`, `efficient-frontier` and
 `stay-within-limits`. Their visual skills need Builder's hosted Plans app; suwagent writes plain
 HTML into the repository and publishes it as a claude.ai artifact, or keeps it local.
 

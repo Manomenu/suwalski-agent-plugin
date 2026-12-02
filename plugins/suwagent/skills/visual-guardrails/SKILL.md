@@ -126,8 +126,9 @@ the worktree afterwards. A guardrail that stays green is `weak`, with the probe 
 evidence. Say on the page which guardrails were probed and which were judged by reading only.
 
 For each gap (`weak`, `off the gate`, `none`), propose a guardrail: its kind (pick the
-cheapest one that would actually fail: a type or lint rule before a unit test, a unit test
-before an e2e test), where it would live (the existing test file or suite it belongs to),
+cheapest one that would actually fail at the public boundary: a type or lint rule where the
+promise is structural, otherwise a headless e2e, API, CLI or consumer test, never a unit test;
+a promise only a unit test reaches is proposed for removal from the spec instead), where it would live (the existing test file or suite it belongs to),
 what it asserts in one sentence, and the cost (S / M / L). For `off the gate`, the fix is
 often a line in the gate rather than a new test.
 
@@ -154,7 +155,7 @@ Keep it to 3-5 minutes of reading. Leave out a section that has nothing to say.
    change someone could make that no check would catch), and the proposed guardrail as a
    `callout decision` (kind, place, what it asserts, cost).
 6. `manual`: the `manual only` criteria as a `checks` list with `data-status="skipped"`,
-   each saying who checks it and when (a QA scenario, a release checklist).
+   each saying who checks it and when (a manual scenario, a release checklist).
 7. `questions`: one fieldset with a checkbox per proposed guardrail, the recommended ones
    marked `data-recommended`, so the user picks which gaps to fill.
 

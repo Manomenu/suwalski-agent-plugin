@@ -109,7 +109,7 @@ the spec so that it reads as if it had assumed them from the start. No "changed 
 no history, no link to this page: a reader of the spec should not be able to tell what was
 planned differently. Show the rewritten spec through the review loop in authoring.md. The
 final spec is the only page of the task that is committed; this page, like the plan, recap
-and QA page, is a working page and stays out of git.
+page, is a working page and stays out of git.
 
 ## Hand-off
 

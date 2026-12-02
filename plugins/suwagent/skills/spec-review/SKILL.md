@@ -1,14 +1,14 @@
 ---
 name: spec-review
-description: Review a spec (a new one, or a task's edit of a living one) against the user's own checklist of what a good spec is, before it is approved or merged. Answers, one check at a time: should this spec exist at all, or should its criteria be edits of existing specs; are the guardrails that realise its acceptance criteria fast, and where one is slow, is the criterion worth that cost; is the spec's text redundant, describing in prose what an acceptance criterion already says or should say. Read-only; the answer is a short verdict per check in chat. The checklist lives in this file and grows as the user adds checks.
+description: Review a spec (a new one, or a task's edit of a living one) against the user's own checklist of what a good spec is, before it is approved or merged. Answers, one check at a time: should this spec exist at all, or should its criteria be edits of existing specs; are the guardrails of its acceptance criteria at the public boundary, and is each criterion worth what its guardrail costs; is the spec's text redundant, describing in prose what an acceptance criterion already says or should say. Read-only; the answer is a short verdict per check in chat. The checklist lives in this file and grows as the user adds checks.
 when_to_use: A spec or a delta is written and waits for approval, or a change that added or edited a spec is about to be merged; or the user says "spec-review", "przejrzyj speckę", "sprawdź speckę", "czy ta specka ma sens", "czy ta specka powinna powstać".
 argument-hint: "[spec path | task branch | empty for the specs the working tree changed]"
 ---
 
 # Spec review
 
-A spec is reviewed by its content, not its diff. `/suwagent:visual-review-spec` shows a reviewer
-*what* changed; this skill says whether what changed is a good spec. The checks below are the
+A spec is reviewed by its content, not its diff. A reviewer reads *what* changed from the spec files'
+diff in the merge request; this skill says whether what changed is a good spec. The checks below are the
 user's own list: run all of them, in order, and add none of your own unless asked.
 
 ## What to read
@@ -31,17 +31,18 @@ criteria become additions or edits there. Also a no: a spec holding one or two c
 extend another feature, or a spec named after the task rather than a behaviour. Verdict: keep,
 fold into the named spec(s), or split (two behaviours that could change independently).
 
-**2. Are the guardrails fast?** For each criterion the change added or edited, find the
-guardrail and its run time: the test runner's timings (`pytest --durations=0`, `dotnet test`
-with a console logger at normal verbosity, `vitest --reporter=verbose`) or the last CI log.
-Run the guardrails only, never the whole suite, when no timing exists. Slow means it doesn't
-fit `--quick` (about 20 s for the whole quick gate, so a single test over a second or two is
-suspect), or it needs a browser, a container, a network or a real database.
-A slow guardrail is a cost, not a defect. Don't recommend dropping it by reflex; for each, say:
-- what makes it slow, and whether the same promise can be guarded lower (a unit or contract
-  test instead of e2e, a type or lint rule instead of a test);
-- if not, whether the criterion is worth that cost: what breaks unnoticed without it. Verdict:
-  keep (worth it, say why), move lower (name how), or reword or drop the criterion.
+**2. Are the guardrails at the boundary, and worth their cost?** For each criterion the change
+added or edited, find its guardrail. It belongs at the public boundary: the UI through a headless
+browser (a real browser only for how it looks), the HTTP API, the CLI, or a library's public
+API, because that test is also what CI records for the PR proof. A criterion guarded only by a
+unit test is a finding: either the promise is a product promise (move its guardrail to the
+boundary) or it is not (drop it from the spec; the unit test stays, without an id). Then the
+cost: the run time from the test runner's timings or the last CI log (run the guardrails only,
+never the whole suite, when no timing exists). A slow boundary test is a cost, not a defect;
+for each slow one say what makes it slow (a real browser where a headless one would do, a
+real database where the API test could seed less, waiting on timers) and whether the
+criterion is worth that cost. Verdict: keep (say why), make it cheaper (name how), or reword
+or drop the criterion.
 
 **3. Is the text redundant?** Read the prose around the criteria (problem, behaviour,
 scenarios, notes). Flag every passage that:

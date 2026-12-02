@@ -18,11 +18,8 @@ comment button from it.
 
 Roles: `tldr`, `problem`, `scenarios`, `behaviour`, `ui`, `data`, `acceptance`,
 `approach`, `architecture`, `files`, `code`, `steps`, `verification`, `risks`, `changes`,
-`deviations`, `review`, `followups`, `questions`. Use any other role you need.
-
-On a review-spec page, `vdoc.py spec-delta --into` opens each part with a band, a section with
-`class="part"` and `data-part="new|changed|removed"`. It is colored by its kind, so a reader
-scrolling the page can tell a new spec from a changed one.
+`deviations`, `review`, `followups`, `questions`; on a proof page `situation`, `task`, `action` and `result`
+(required), `specs`, `checks` and `remaining`, in that order (see "PR proof (STAR)"). Use any other role you need.
 
 ## TL;DR
 
@@ -218,6 +215,76 @@ the `steps` list. Each step is one sentence of behaviour with the responsible el
 </ol>
 ```
 
+## PR proof (STAR)
+
+A proof page is one linear story, no cards or columns: plain sections with an `h2`, short paragraphs
+and lists, the evidence as a `table` or a `media-pair`. The header's meta line carries the pull
+request, the branch and the gate result. The page ends with one line of what can be shown on request.
+
+```html
+<header class="doc-head">
+  <span class="doc-kind">PR proof</span>
+  <h1>SR-109: writer nie zmyśla</h1>
+  <div class="doc-meta"><span>MR !25</span><span>gałąź <code>SR-109-abstention-problem</code></span><span>gate 11/11</span></div>
+</header>
+<section data-role="situation">
+  <h2>Sytuacja: writer dopowiadał to, czego nie miał</h2>
+  <p>Gdy zadanie tylko zbierało dane, writer sam podawał nazwę schronu, adres i wolne miejsca. Nie dał mu ich żaden artykuł ani akcja; klient nie odróżni tego od prawdy.</p>
+</section>
+<section data-role="task">
+  <h2>Zadanie: mówić tylko to, co dała tura</h2>
+  <ul><li>Gdy tura nie ma nic do powiedzenia, writer mówi wprost, że jeszcze tego nie ma.</li><li>Bez zmian w streamingu.</li></ul>
+</section>
+<section data-role="action">
+  <h2>Co się zmieniło</h2>
+  <ul><li><b>Komunikat „nothing to tell”.</b> Tura bez artykułu i bez kroku inform kończy prompt writera zakazem podawania miejsca, adresu i dostępności.</li></ul>
+</section>
+<section data-role="specs"><h2>Specyfikacje</h2><p>Nowy spec <code>writer-grounding</code> z 5 kryteriami; <code>turn-duties</code> skrócony bez zmiany zachowania.</p></section>
+<section data-role="checks"><h2>Jak sprawdzamy kryteria</h2><p>Gate: każde kryterium ma test z atrapą modelu. Poza gate'em ewaluacja Suwageval sprawdza, czy model się tego trzyma.</p></section>
+<section data-role="result">
+  <h2>Rezultat</h2>
+  <p>Suwageval, setup <code>u-q35-9b-ft</code>, po dwa runy przed zmianą i po niej.</p>
+  <table><tr><th>Checki</th><th>Przed</th><th>Po</th></tr><tr><td>Scenariusze groundingu (17)</td><td>5/17 · 9/17</td><td>15/17 · 16/17</td></tr></table>
+</section>
+<section data-role="remaining"><h2>Co zostaje</h2><ul><li>3/16 lekkich nadobietnic: „znajdę schron” bez „jeśli jest miejsce”.</li></ul></section>
+<p class="muted">Szczegóły na pytanie: runy w Suwageval, trace w Langfuse, prompt przed i po.</p>
+```
+
+## Before / after media (proof pages)
+
+One recording or screenshot of the behaviour before the change and one after it. Wide screens show
+both side by side; at 700px and below a "Przed"/"Po" toggle (labels follow the page language, built
+by the script, never written by hand) shows one at a time, "after" first. With only the `after`
+figure it takes the full width. Each figure holds a `<video controls preload="metadata">` or an
+`<img>` and a `<figcaption>`. Files go under `img/` or `media/` next to the page; `vdoc.py check`
+lists them for publishing.
+
+```html
+<div class="media-pair">
+  <figure class="media before">
+    <video controls preload="metadata" src="media/2026-10-25-export-csv/before.webm"></video>
+    <figcaption>Przed: przycisk nic nie robi</figcaption>
+  </figure>
+  <figure class="media after">
+    <video controls preload="metadata" src="media/2026-10-25-export-csv/after.webm"></video>
+    <figcaption>Po: plik CSV pobiera się od razu</figcaption>
+  </figure>
+</div>
+```
+
+### Scenario steps (proof pages)
+
+One interaction scenario, the same steps before and after: the existing `steps` list, once, above
+the media pair. Each step is one user action or observation, no code.
+
+```html
+<ol class="steps">
+  <li><p>Otwórz raport „Sprzedaż” i ustaw filtr na ostatni miesiąc.</p></li>
+  <li><p>Kliknij „Eksportuj CSV”.</p></li>
+  <li><p>Otwórz pobrany plik: wiersze zgadzają się z filtrem.</p></li>
+</ol>
+```
+
 ## Tabs
 
 ```html
@@ -258,7 +325,7 @@ keeps the code working after each one.
 In a spec, the items have no status: they are the contract, and each starts with its id
 `AC-<feature>-<n>`, which `vdoc.py ids` assigns. On a spec page the template adds, in the
 browser only, a button per criterion and one for all of them that copy a prompt asking an LLM
-how the guardrails of those ids check them; never write such buttons into the file. A recap, deviation, QA or guardrails page
+how the guardrails of those ids check them; never write such buttons into the file. A recap, deviation or guardrails page
 quotes the same id for the same criterion. In a recap, give each one a
 status and evidence (a test name, a command and its output, a file:line).
 
