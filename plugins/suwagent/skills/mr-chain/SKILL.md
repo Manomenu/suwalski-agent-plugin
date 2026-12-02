@@ -13,9 +13,9 @@ changes reach it by merge, and its MR targets `Bk-1`. A reviewer reads each MR o
 
 Task: $ARGUMENTS
 
-Phases: split (the user approves), build MR by MR without tests, test and fix on the last branch,
-hand over. On an existing chain, start from section 4. Intermediate states rarely work, so testing each MR
-wastes time on failures a later MR removes.
+Phases: split (the user approves), build without tests, test and fix on the last branch, hand over.
+On an existing chain, start from section 4. Intermediate states rarely work, so testing each MR wastes
+time on failures a later MR removes.
 
 ## 1. Split the feature into MRs
 
@@ -27,8 +27,8 @@ A good MR:
 
 - **Asks one question of the reviewer**: one contract, data change, mechanism, or feature built on
   it. "While I'm here" changes go elsewhere (section 6).
-- **Is complete, not proven**: its final shape, passing the project's cheap static checks (build,
-  lint, scenario validation); tests wait for the end (section 7).
+- **Is complete, not proven**: its final shape, passing the cheap static checks (build, lint);
+  tests wait for the end (section 7).
 - **Comes after its dependencies**: tests that pin the behaviour first when the project works
   test-first (they may fail until later MRs land); renames and contracts; data; the core mechanism;
   features, simplest first; removal of what the chain replaces, early if possible (section 5).
@@ -38,8 +38,8 @@ A good MR:
 - **Contains nothing a later MR rewrites**: otherwise the split is wrong, or MR k should already
   have the final shape (section 3).
 
-**Branch names:** `<TICKET>-<NN>-<kebab-slug>` (`SR-108-01-hurricane-scenarios`: two-digit index, 2-4
-word slug), or the project's own pattern. The base is the default branch unless the user says otherwise.
+**Branch names:** `<TICKET>-<NN>-<kebab-slug>` (`SR-108-01-hurricane-scenarios`), or the project's own
+pattern. The base is the default branch unless the user says otherwise.
 
 **Show the split** as a table: index, branch, what it does, done-when (checked at the end, on the
 last branch): in the visual plan as a section `data-role="chain"` (the `flow` block, at most three
@@ -47,15 +47,14 @@ MRs per row, and the table) if one exists, otherwise in chat. Branches only afte
 
 ## 2. Create the branches one at a time
 
-Create each branch when its work starts, from the previous one. Empty branches made in advance turn
-every fix on an early MR into a round of merges through branches that hold nothing yet.
+Create each branch when its work starts, from the previous one: empty branches made in advance turn
+every fix on an early MR into merges through branches that hold nothing yet.
 
 ## 3. Build MR by MR
 
 - One branch at a time; commit with the project's prescribed tool and ticket prefix.
 - **Do it the final way the first time.** If a later MR will change what you write in MR k, write the
-  final version now. Churn to avoid: names or paths renamed later; a test replaced instead of
-  extended; a file copied instead of `git mv`; docs edited in two MRs.
+  final version now. Churn to avoid: names or paths renamed later; a test replaced instead of extended; a file copied instead of `git mv`; docs edited in two MRs.
 - **Good enough, not perfect.** Move on once the MR looks done and its static checks pass; no tests
   per MR. Tell the user in a line what landed and which MR is next.
 
@@ -87,7 +86,7 @@ the end of the chain.
 
 When the chain ends by deleting an old system (better deleted early, section 1), earlier MRs **don't
 edit files that will be deleted**: no patches to keep it working, no temporary markers in it. It may
-stay broken between those MRs. Agree on this with the user once, after checking that nothing else (CI,
+stay broken between those MRs. Agree on this once, after checking that nothing else (CI,
 the build, another bot or tenant) needs it meanwhile.
 
 Temporary markers (`TEMPORARY … <ticket> MR NN`) are only for a placeholder in code that stays, which
@@ -97,12 +96,12 @@ a named later MR fills in and removes (`git grep -n TEMPORARY Bk`: none outlives
 
 Something new (a helper, a follow-up, an unrelated bug) is not slipped into the open MR. It goes to
 the earliest MR it belongs to (when that MR doesn't work without it), to a **new MR at the end of the
-chain**, or to a separate task. Ask the user which, once.
+chain**, or to a separate task. Ask once.
 
 ## 7. Test at the end, fix in place
 
-- Tests, end-to-end and evaluation runs start only **when the whole chain exists**, and run **on the
-  last branch**, never on intermediate ones.
+- Tests, end-to-end and evaluation runs start only **when the whole chain exists**, **on the last
+  branch**, never on intermediate ones.
 - For each failure find the owning MR (section 4), commit the fix there, merge down to `Bn`, rerun on
   `Bn`; repeat until the chain passes. Never patch the newest MR to make a failure go away. Test every
   branch only when the user asks, or before the first push.
@@ -153,13 +152,13 @@ continue` (`undo` reverts the sync); `git town propose` opens an MR, then check 
 ## 11. Reviewing the finished chain
 
 Before the user merges a complete chain, offer one read-only hindsight review against remote refs
-(`git diff origin/Bk-1 origin/Bk`), never by checking out. Four dimensions suit
-parallel read-only subagents: **churn** (introduced in one MR, changed in a later one), **wasted edits** (code a later MR deletes),
+(`git diff origin/Bk-1 origin/Bk`), never by checking out. Four dimensions for parallel
+read-only subagents: **churn** (introduced in one MR, changed in a later one), **wasted edits** (code a later MR deletes),
 **unneeded code** (confirm with `git grep` on the last branch) and **overcomplication**. Each finding
-names the MR that introduced it, the simpler shape, the lines saved and a confidence. Rank them in one list with a recommended action each;
+names the MR that introduced it, the simpler shape and the lines saved. Rank them in one list with a recommended action each;
 the user decides before anything changes.
 
 ## 12. Reporting
 
 After each round: what landed where, conflicts and their resolution, each MR's size before and after,
-the checks and where they ran, what was skipped, what is not pushed. Put decisions as explicit questions.
+the checks and where they ran, what was skipped, what is not pushed. Ask decisions as questions.

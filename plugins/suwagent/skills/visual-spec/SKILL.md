@@ -66,49 +66,45 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
 
 ## Sections, in order
 
-Leave out a section that has nothing to say. Never write one that only says "N/A".
+Leave out a section that has nothing to say; never write one that only says "N/A". Block syntax is in
+components.md.
 
-1. **Header** (see authoring.md), `doc-kind` "Spec", status `draft`.
-2. `tldr`: 2-4 sentences: the change, who it's for, and why now.
-3. `problem`: the need the feature answers, told from the side of the user or the API caller,
-   with a real example (a real request, a real record, a real screen), never with paths or
-   symbols. Write it as a lasting reason (who needs what, and what must hold for them), not as
-   a picture of the system before the change: that picture goes to Rejected approaches.
-4. `scenarios`: 2-5 concrete scenarios. Each names a real user and real data, then gives the
-   steps and the outcome. The first scenario is the main happy path.
-5. `behaviour`: rules and flow. A Mermaid `flowchart` or `stateDiagram-v2` when there are
-   branches or states, plus a table of edge cases (situation → expected behaviour): empty, too
-   large, no permission, concurrent edit, network failure, invalid input.
-6. `ui`: only if something visible changes. Wireframes: before/after of the entry point, and
-   one per new state (empty, loading, error, success). Real labels in the user's language.
-7. `data`: only if what a user, an API caller or another system sends or gets changes: a new
-   field, an API, a file format, an event. A table of fields with types and meaning, or an
-   `erDiagram`, in the terms of the one who sends or gets them. File names, versions and
-   generated artifacts only where they help explain what or why.
-7a. `contract`: only when the feature has consumers in other repositories or modules: what it
-   promises them and why, in the same terms as the rest of the spec. Name a generated artifact
-   or a version only where it helps explain what or why. Never a list of consumers: that is a snapshot
-   of other repositories' state and rots the moment one of them upgrades. Who is affected
-   by a breaking change is found when the change is made (the owner's CI diff, tickets),
-   not kept in the spec.
-7b. `decisions`: only when something was chosen between options. One sentence per decision:
-   what was chosen and why not otherwise. Close it with **Rejected approaches**: a `cols`
-   block of `rejected` items, one per option not taken, each with a real example of how it
-   fails and the reason. The behaviour before the change is one of them when it explains the
-   why ("Routes only at the root: behind a proxy that keeps <code>/bot</code>, every call is
-   404"), told as an option, not as "today". Something a reader would reasonably expect but that
-   is left out is a decision too: say what is out and why. A decision that concerns several features goes
-   to `docs/adr/` as its own file, and the spec links to it instead of repeating it. A
-   decision is never edited; a change of mind is a new sentence or file that says what it
-   supersedes.
-8. `acceptance`: a `checks` list without statuses, 4-12 items, each starting with its id
-   (`vdoc.py ids`).
-9. `risks`: real risks and assumptions (`callout risk` / `callout assumption`). Include
-    rollout and migration concerns if users or data are affected.
+1. **Header** (authoring.md), `doc-kind` "Spec", status `draft`.
+2. `tldr`: 2-4 sentences: the change, who it's for, why now.
+3. `problem`: the need the feature answers, from the side of the user or API caller, with a real
+   example (a real request, record or screen), never paths or symbols. A lasting reason (who needs
+   what, what must hold for them), not a picture of the system before the change: that goes to
+   Rejected approaches.
+4. `scenarios`: 2-5, each with a real user and real data, the steps and the outcome. The first is
+   the main happy path.
+5. `behaviour`: rules and flow. A Mermaid `flowchart` or `stateDiagram-v2` when there are branches or
+   states, and a table of edge cases (situation → expected behaviour): empty, too large, no
+   permission, concurrent edit, network failure, invalid input.
+6. `ui`: only if something visible changes. Wireframes of the entry point before/after and one per
+   new state (empty, loading, error, success), with real labels in the user's language.
+7. `data`: only if what a user, an API caller or another system sends or gets changes (a field, an
+   API, a file format, an event): a table of fields with types and meaning, or an `erDiagram`, in the
+   terms of the one who sends or gets them.
+7a. `contract`: only when other repositories or modules consume the feature: what it promises them
+   and why. Never a list of consumers: it is a snapshot of other repositories' state and rots the
+   moment one upgrades. Who a breaking change affects is found when the change is made (the owner's
+   CI diff, tickets), not kept in the spec.
+7b. `decisions`: only when something was chosen between options. One sentence per decision: what was
+   chosen and why not otherwise. Close with **Rejected approaches**: a `cols` block of `rejected`
+   items, one per option not taken, each with a real example of how it fails and the reason. The
+   behaviour before the change is one of them when it explains the why ("Routes only at the root:
+   behind a proxy that keeps <code>/bot</code>, every call is 404"), told as an option, not as
+   "today". Something a reader would expect but that is left out is a decision too: say what is out
+   and why. A decision that concerns several features goes to `docs/adr/` as its own file, linked
+   from the spec; a decision is never edited, a change of mind is a new sentence or file that says
+   what it supersedes.
+8. `acceptance`: a `checks` list without statuses, 4-12 items, each starting with its id.
+9. `risks`: real risks and assumptions (`callout risk` / `callout assumption`), including rollout and
+   migration concerns when users or data are affected.
 10. `questions`: the single Open questions form, each question with a recommended answer.
 
-Mark what is not permanent so the reader knows: a `tag` "optional" on sections 7a and 7b, and a `tag` "temporary" on the Open questions (they disappear
-once answered; the answer goes into the text).
+Mark what is not permanent: a `tag` "optional" on sections 7a and 7b, a `tag` "temporary" on the
+Open questions (the answer goes into the text once given).
 
 ## Self-check before the hand-off
 
