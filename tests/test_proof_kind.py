@@ -1,4 +1,4 @@
-"""vdoc.py knows the proof kind: `new proof` creates the page in docs/visual/proof/, `check` needs verdict, remaining, result, action, situation and task in that order, and lists its media. No page kind has a table of contents."""
+"""vdoc.py knows the proof kind: `new proof` creates the page in docs/visual/proof/, `check` needs situation, task, action, result and remaining in that order (no verdict section, no <details>), warns when the page is not light, and lists its media. No page kind has a table of contents."""
 import re
 import subprocess
 import sys
@@ -14,15 +14,23 @@ def vdoc(*args, cwd):
     return subprocess.run([sys.executable, str(VDOC), *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8")
 
 
-VERDICT = '<section data-role="verdict"><h2>V</h2><p class="lead">x</p><ul class="marks"><li class="mark holds">gate 1/1</li></ul></section>\n'
-REMAINING = '<section data-role="remaining"><h2>R</h2><p>Nic.</p></section>\n'
-ACTION = '<section data-role="action"><h2>A</h2><p>x</p></section>\n'
-BACKGROUND = ('<section data-role="situation"><details><summary>S</summary><p>x</p></details></section>\n'
-              '<section data-role="task"><details><summary>T</summary><p>x</p></details></section>')
+def sec(role, inner="<p>x</p>"):
+    return f'<section data-role="{role}"><h2>H</h2>{inner}</section>\n'
+
+
+SITUATION, TASK, ACTION, REMAINING = sec("situation"), sec("task"), sec("action"), sec("remaining", "<p>Nic.</p>")
+HEADER = '<header class="doc-head"><span class="doc-kind">PR proof</span><h1>T</h1><ul class="marks"><li class="mark holds">gate 1/1</li></ul></header>\n'
 
 
 def result(inner="<p>Before and after.</p>"):
-    return f'<section data-role="result"><h2>Result</h2>{inner}</section>\n'
+    return sec("result", inner)
+
+
+def star(res=None):
+    return HEADER + SITUATION + TASK + ACTION + (res or result()) + REMAINING
+
+
+COMPONENTS = VDOC.parent.parent / "shared" / "components.md"
 
 
 class ProofKind(unittest.TestCase):
@@ -41,75 +49,100 @@ class ProofKind(unittest.TestCase):
     def test_new_proof_page_lands_in_its_folder(self):
         self.assertIn('data-kind="proof"', self.page.read_text(encoding="utf-8"))
 
-    def test_check_accepts_a_calm_page(self):
-        self.fill(VERDICT + REMAINING + result() + ACTION + BACKGROUND)
-        checked = vdoc("check", str(self.page), cwd=self.root)
+    def check(self, body):
+        text = self.page.read_text(encoding="utf-8")
+        self.page.write_text(re.sub(r"<!-- CONTENT START -->.*?<!-- CONTENT END -->", "<!-- CONTENT START -->\n\n<!-- CONTENT END -->", text, flags=re.S), encoding="utf-8")
+        self.fill(body)
+        return vdoc("check", str(self.page), cwd=self.root)
+
+    def test_check_accepts_a_star_page_in_order(self):
+        checked = self.check(star())
         self.assertEqual(0, checked.returncode, checked.stdout + checked.stderr)
         self.assertNotIn("WARN", checked.stdout)
 
     def test_check_fails_without_the_required_sections(self):
-        self.fill('<section data-role="scenario"><h2>Scenario</h2><p>x</p></section>')
-        checked = vdoc("check", str(self.page), cwd=self.root)
+        checked = self.check('<section data-role="scenario"><h2>Scenario</h2><p>x</p></section>')
         self.assertNotEqual(0, checked.returncode)
-        for role in ("verdict", "remaining", "result", "action", "situation", "task"):
+        for role in ("situation", "task", "action", "result", "remaining"):
             self.assertIn(f'data-role="{role}"', checked.stdout)
 
-    def test_check_fails_when_result_comes_before_the_verdict(self):
-        self.fill(result() + VERDICT + REMAINING + ACTION + BACKGROUND)
-        checked = vdoc("check", str(self.page), cwd=self.root)
+    def test_check_fails_when_result_comes_before_the_situation(self):
+        checked = self.check(HEADER + result() + SITUATION + TASK + ACTION + REMAINING)
         self.assertNotEqual(0, checked.returncode)
-        self.assertIn("verdict", checked.stdout)
+        self.assertIn("ERROR a proof page's sections come in this order: situation, task, action, result, remaining"
+                      " (found: result, situation, task, action, remaining)", checked.stdout)
 
-    def test_check_fails_when_remaining_is_not_second(self):
-        self.fill(VERDICT + result() + REMAINING + ACTION + BACKGROUND)
-        self.assertNotEqual(0, vdoc("check", str(self.page), cwd=self.root).returncode)
+    def test_check_fails_when_remaining_is_not_last(self):
+        self.assertNotEqual(0, self.check(HEADER + SITUATION + TASK + ACTION + REMAINING + result()).returncode)
 
-    def test_check_fails_when_action_comes_before_the_result(self):
-        self.fill(VERDICT + REMAINING + ACTION + result() + BACKGROUND)
-        checked = vdoc("check", str(self.page), cwd=self.root)
+    def test_check_fails_on_a_verdict_section(self):
+        checked = self.check(sec("verdict") + star())
         self.assertNotEqual(0, checked.returncode)
-        self.assertIn('"result"', checked.stdout)
+        self.assertIn('ERROR a proof page has no <section data-role="verdict">: the state marks go in the header, under the title, and the story starts with the situation', checked.stdout)
 
-    def test_check_fails_when_the_background_comes_before_the_action(self):
-        self.fill(VERDICT + REMAINING + result() + BACKGROUND + "\n" + ACTION)
-        self.assertNotEqual(0, vdoc("check", str(self.page), cwd=self.root).returncode)
+    def test_check_fails_on_a_details_element(self):
+        checked = self.check(HEADER + sec("situation", "<details><summary>S</summary><p>x</p></details>") + TASK + ACTION + result() + REMAINING)
+        self.assertNotEqual(0, checked.returncode)
+        self.assertIn("ERROR a proof page has no <details>: every section is visible, and the reader asks for more in the conversation", checked.stdout)
 
-    def test_check_warns_when_situation_or_task_is_not_in_details(self):
-        self.fill(VERDICT + REMAINING + result() + ACTION +
-                  '<section data-role="situation"><h2>S</h2><p>x</p></section>\n'
-                  '<section data-role="task"><details><summary>T</summary><p>x</p></details></section>')
-        checked = vdoc("check", str(self.page), cwd=self.root)
+    def test_check_warns_on_more_than_three_list_items(self):
+        checked = self.check(HEADER + SITUATION + TASK + sec("action", "<ul><li>a</li><li>b</li><li>c</li><li>d</li></ul>") + result() + REMAINING)
         self.assertEqual(0, checked.returncode, checked.stdout)
-        self.assertIn('WARN  <section data-role="situation"> should sit inside a <details>', checked.stdout)
-        self.assertNotIn('WARN  <section data-role="task">', checked.stdout)
+        self.assertIn('WARN  <section data-role="action"> has 4 list items (max 3): keep the ones that matter', checked.stdout)
 
-    def test_an_older_page_refreshed_and_reordered_passes_check(self):
-        old = ('<section data-role="situation"><h2>S</h2><p>x</p></section>\n<section data-role="task"><h2>T</h2><p>x</p></section>\n'
-               '<section data-role="action"><h2>A</h2><p>x</p></section>\n' + result() + REMAINING)
+    def test_check_warns_on_a_section_of_more_than_sixty_words(self):
+        checked = self.check(HEADER + sec("situation", "<p>" + "word " * 70 + "</p>") + TASK + ACTION + result() + REMAINING)
+        self.assertEqual(0, checked.returncode, checked.stdout)
+        self.assertIn('WARN  <section data-role="situation"> has 71 words (max 60): cut it to 1-3 short sentences', checked.stdout)
+
+    def test_check_warns_on_two_evidence_blocks_in_the_result(self):
+        checked = self.check(star(result("<table><tr><td>a</td></tr></table><table><tr><td>b</td></tr></table>")))
+        self.assertIn('WARN  <section data-role="result"> has 2 evidence blocks (a table, a media pair or a steps list; max 1): keep the strongest', checked.stdout)
+
+    def test_check_warns_on_result_words_outside_the_evidence_but_not_inside_it(self):
+        long_table = "<table><tr><td>" + "cell " * 120 + "</td></tr></table>"
+        self.assertNotIn("outside its evidence", self.check(star(result("<p>One.</p>" + long_table))).stdout)
+        checked = self.check(star(result("<p>" + "word " * 90 + "</p>")))
+        self.assertIn('WARN  <section data-role="result"> has 91 words outside its evidence (max 80): cut it to one sentence above the evidence', checked.stdout)
+
+    def test_check_warns_when_the_page_has_more_than_250_words(self):
+        page = HEADER + "".join(sec(r, "<p>" + "word " * 50 + "</p>") for r in ("situation", "task", "action", "result", "remaining"))
+        checked = self.check(page)
+        self.assertEqual(0, checked.returncode, checked.stdout)
+        self.assertRegex(checked.stdout, r"WARN  the page has \d+ words \(max 250\): a proof is read in a minute; the reader asks for the rest")
+
+    def test_the_components_example_passes_check_cleanly_on_a_new_page(self):
+        text = COMPONENTS.read_text(encoding="utf-8")
+        section = text[text.index("## PR proof (STAR)"):text.index("## Before / after media")]
+        example = re.search(r"```html\n(.*?)```", section, re.S)[1]
+        checked = self.check(example)
+        self.assertEqual(0, checked.returncode, checked.stdout)
+        self.assertNotIn("WARN", checked.stdout)
+        self.assertNotIn("ERROR", checked.stdout)
+
+    def test_refresh_of_a_result_first_page_works_but_check_fails_on_its_order(self):
+        old = HEADER + sec("verdict") + REMAINING + result() + ACTION + SITUATION + TASK
         self.fill(old)
-        self.assertEqual(0, vdoc("refresh", str(self.page), cwd=self.root).returncode)
-        self.assertNotEqual(0, vdoc("check", str(self.page), cwd=self.root).returncode)
-        text = self.page.read_text(encoding="utf-8")
-        body = re.search(r"<!-- CONTENT START -->(.*?)<!-- CONTENT END -->", text, re.S)
-        self.page.write_text(text.replace(body[1], "\n" + VERDICT + REMAINING + result() + ACTION + BACKGROUND + "\n"), encoding="utf-8")
+        refreshed = vdoc("refresh", str(self.page), cwd=self.root)
+        self.assertEqual(0, refreshed.returncode, refreshed.stderr)
+        self.assertIn("<h2>H</h2>", self.page.read_text(encoding="utf-8"))
         checked = vdoc("check", str(self.page), cwd=self.root)
-        self.assertEqual(0, checked.returncode, checked.stdout)
+        self.assertNotEqual(0, checked.returncode)
+        self.assertIn("come in this order", checked.stdout)
 
     def test_check_lists_media_under_img_and_media(self):
         (self.page.parent / "media").mkdir()
         (self.page.parent / "media" / "after.mp4").write_bytes(b"x")
-        self.fill(VERDICT + REMAINING + result('<div class="media-pair"><figure class="media after">'
+        checked = self.check(star(result('<p>Po.</p><div class="media-pair"><figure class="media after">'
                   '<video controls preload="metadata" src="media/after.mp4"></video><figcaption>Po</figcaption>'
-                  '</figure></div>') + ACTION + BACKGROUND)
-        checked = vdoc("check", str(self.page), cwd=self.root)
+                  '</figure></div>')))
         self.assertEqual(0, checked.returncode, checked.stdout)
+        self.assertNotIn("WARN", checked.stdout)
         self.assertIn("media/after.mp4", checked.stdout)
 
     def test_check_rejects_a_missing_or_misplaced_video(self):
-        self.fill(VERDICT + REMAINING + result('<video src="media/none.mp4"></video>') + ACTION +
-                  '<section data-role="situation"><details><summary>S</summary><video src="clip.mp4"></video></details></section>\n'
-                  '<section data-role="task"><details><summary>T</summary><p>x</p></details></section>')
-        checked = vdoc("check", str(self.page), cwd=self.root)
+        checked = self.check(HEADER + sec("situation", '<video src="clip.mp4"></video>') + TASK + ACTION +
+                             result('<video src="media/none.mp4"></video>') + REMAINING)
         self.assertNotEqual(0, checked.returncode)
         self.assertIn("clip.mp4", checked.stdout)
         self.assertIn("media/none.mp4", checked.stdout)
@@ -138,6 +171,8 @@ class ProofKind(unittest.TestCase):
         self.assertNotRegex("\n".join(l for l in css.splitlines() if l.startswith('[data-kind="proof"]')), r"#[0-9a-fA-F]{3,8}\b|rgb\(")
         self.assertIn('proof = root.dataset.kind === "proof"', css)
         self.assertIn("board || proof) return", css)
+        self.assertNotIn('[data-role="verdict"]', css)
+        self.assertNotIn('[data-kind="proof"] details', css)
 
     def test_a_new_proof_page_has_no_table_of_contents(self):
         text = self.page.read_text(encoding="utf-8")

@@ -331,7 +331,7 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
 [data-kind="board"] .layout { max-width: 1008px; }
 [data-kind="board"] main > section > h2:first-child { padding-right: 0; }
 [data-kind="board"] main > section { padding-bottom: 22px; }
-/* a PR proof: calm, one narrow column read top to bottom; no cards, no side navigation, no per-section comments;
+/* a PR proof: calm, one narrow column read top to bottom in STAR order, state marks in the header; no cards, no side navigation, no per-section comments;
    neutral greys, colour only on the state marks (.mark.holds / .broken) and the before/after captions of media */
 [data-kind="proof"] .layout { max-width: 808px; }
 [data-kind="proof"] .doc-head { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin-bottom: 28px; }
@@ -341,14 +341,12 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
 [data-kind="proof"] .doc-nav a, [data-kind="proof"] .doc-nav a[aria-current] { border: 0; background: none; color: var(--muted); padding: 0 .4em 0 0; }
 [data-kind="proof"] main > section { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin: 0 0 34px; }
 [data-kind="proof"] main > section > h2:first-child { margin: 0 0 .5em; padding-right: 0; font-size: 1.1rem; }
-[data-kind="proof"] main > section[data-role="result"], [data-kind="proof"] main > section[data-role="situation"] { border-top: 1px solid var(--line); padding-top: 26px; }
-[data-kind="proof"] [data-role="verdict"] > h2:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
-[data-kind="proof"] [data-role="verdict"] .lead { font-size: 1.3rem; line-height: 1.4; font-weight: 600; margin: 0 0 .7em; }
+[data-kind="proof"] main > section[data-role="result"] { border-top: 1px solid var(--line); padding-top: 26px; }
+[data-kind="proof"] .doc-head .marks { margin-top: .9em; }
 [data-kind="proof"] .marks { display: flex; flex-wrap: wrap; gap: .3em 1.4em; margin: 0; padding: 0; list-style: none; font-size: .92rem; color: var(--muted); }
 [data-kind="proof"] .mark::before { content: ""; display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: currentColor; margin-right: .5em; opacity: .55; }
 [data-kind="proof"] .mark.holds { color: var(--ok); } [data-kind="proof"] .mark.broken { color: var(--bad); }
 [data-kind="proof"] .mark.holds::before, [data-kind="proof"] .mark.broken::before { opacity: 1; }
-[data-kind="proof"] .step-lead { margin: 1.4em 0 .4em; font-weight: 600; }
 [data-kind="proof"] table { background: none; border-radius: 0; box-shadow: none; }
 [data-kind="proof"] th { background: none; color: var(--muted); font-weight: 600; }
 [data-kind="proof"] .media-pair { margin: .5em 0 1em; }
@@ -358,9 +356,6 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
 [data-kind="proof"] .media-pair img, [data-kind="proof"] .media-pair video { border: 1px solid var(--line); }
 [data-kind="proof"] figcaption { font-size: .85rem; color: var(--muted); margin-top: .4em; }
 [data-kind="proof"] .media.before figcaption { color: var(--bad); } [data-kind="proof"] .media.after figcaption { color: var(--ok); }
-[data-kind="proof"] details { margin: 0; }
-[data-kind="proof"] details > summary { cursor: pointer; font-weight: 600; color: var(--ink); list-style-position: inside; }
-[data-kind="proof"] details[open] > summary { margin-bottom: .6em; }
 [data-kind="proof"] .muted { color: var(--muted); font-size: .9rem; }
 [data-kind="proof"] .feedback-bar { box-shadow: none; background: var(--bg); }
 [data-kind="proof"] .feedback-bar .inner { max-width: 808px; }

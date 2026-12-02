@@ -63,11 +63,13 @@ EXPECTED = {
     "recap": ["tldr", "how", "acceptance", "review"],
     "guardrails": ["tldr", "gate", "coverage"],
     "review": ["tldr", "findings", "guards"],
-    "proof": ["verdict", "remaining", "result", "action", "situation", "task"],
+    "proof": ["situation", "task", "action", "result", "remaining"],
 }
-REQUIRED = {"proof": ("verdict", "remaining", "result", "action", "situation", "task")}
-# A proof page reads in this order: the answer, what remains, the evidence, what changed, then the background on demand.
-PROOF_ORDER = ("verdict", "remaining", "result", "action", "situation", "task")
+REQUIRED = {"proof": ("situation", "task", "action", "result", "remaining")}
+# A proof page is one story in STAR order, light enough to read in a minute.
+PROOF_ORDER = ("situation", "task", "action", "result", "remaining")
+PROOF_LIMITS = {"items": 3, "words": 60, "result_words": 80, "page_words": 250}
+EVIDENCE_RE = re.compile(r'<table\b.*?</table>|<ol\b[^>]*\bclass="[^"]*\bsteps\b[^"]*"[^>]*>.*?</ol>|<figure\b.*?</figure>', re.S)
 SECTION_RE = re.compile(r"<section\b([^>]*)>(.*?)</section>", re.S)
 SOURCE_RE = re.compile(r'<(?:video|source)\b[^>]*\bsrc="([^"]+)"')
 MEDIA_FOLDERS = ("img/", "media/")
@@ -327,21 +329,45 @@ def cmd_criteria(a):
     sys.exit(1 if problems else 0)
 
 
-def proof_order_problems(body):
-    """(errors, warnings) of a proof page's order: verdict first, remaining second, result before action, situation and task after action."""
+def words(html_text):
+    """The visible words of an HTML fragment."""
+    text = re.sub(r"<(script|style)\b.*?</\1>", " ", html_text, flags=re.S)
+    return len(re.sub(r"<[^>]+>", " ", html.unescape(text)).split())
+
+
+def proof_problems(body):
+    """(errors, warnings) of a proof page: STAR order, no verdict section, no <details>, and short enough to read in a minute."""
     found = [(attrs(m[1]).get("data-role"), m[2]) for m in SECTION_RE.finditer(body)]
     roles = [r for r, _ in found]
-    pos = {r: roles.index(r) for r in PROOF_ORDER if r in roles}
-    errors = []
-    if roles and roles[0] != "verdict" and "verdict" in pos:
-        errors.append('a proof page starts with <section data-role="verdict">: the answer comes first')
-    if "remaining" in pos and pos["remaining"] != 1:
-        errors.append('<section data-role="remaining"> comes second, right under the verdict')
-    for a, b in (("result", "action"), ("action", "situation"), ("action", "task")):
-        if a in pos and b in pos and pos[a] > pos[b]:
-            errors.append(f'<section data-role="{a}"> must come before <section data-role="{b}">')
-    warns = [f'<section data-role="{r}"> should sit inside a <details> with a one-line summary: the background is collapsed'
-             for r, inner in found if r in ("situation", "task") and "<details" not in inner]
+    errors, warns = [], []
+    known = [r for r in roles if r in PROOF_ORDER]
+    if all(r in roles for r in PROOF_ORDER) and known != list(PROOF_ORDER):
+        errors.append("a proof page's sections come in this order: situation, task, action, result, remaining"
+                      f" (found: {', '.join(known)})")
+    if "verdict" in roles:
+        errors.append('a proof page has no <section data-role="verdict">: the state marks go in the header, under the title,'
+                      " and the story starts with the situation")
+    if re.search(r"<details\b", body):
+        errors.append("a proof page has no <details>: every section is visible, and the reader asks for more in the conversation")
+    lim = PROOF_LIMITS
+    for role, inner in found:
+        if role == "result":
+            blocks = len(re.findall(r'<table\b|<ol\b[^>]*\bclass="[^"]*\bsteps\b|class="[^"]*\bmedia-pair\b', inner))
+            if blocks > 1:
+                warns.append(f'<section data-role="result"> has {blocks} evidence blocks (a table, a media pair or a steps list;'
+                             " max 1): keep the strongest")
+            n = words(EVIDENCE_RE.sub(" ", inner))
+            if n > lim["result_words"]:
+                warns.append(f'<section data-role="result"> has {n} words outside its evidence (max {lim["result_words"]}): cut it to one sentence above the evidence')
+        else:
+            items, n = len(re.findall(r"<li\b", inner)), words(inner)
+            if items > lim["items"]:
+                warns.append(f'<section data-role="{role}"> has {items} list items (max {lim["items"]}): keep the ones that matter')
+            if n > lim["words"]:
+                warns.append(f'<section data-role="{role}"> has {n} words (max {lim["words"]}): cut it to 1-3 short sentences')
+    total = words(body)
+    if total > lim["page_words"]:
+        warns.append(f"the page has {total} words (max {lim['page_words']}): a proof is read in a minute; the reader asks for the rest")
     return errors, warns
 
 
@@ -395,7 +421,7 @@ def cmd_check(a):
         elif role not in roles:
             warns.append(f'no <section data-role="{role}">; fine only when the {kind} truly has nothing for it')
     if kind == "proof":
-        order_errors, order_warns = proof_order_problems(body)
+        order_errors, order_warns = proof_problems(body)
         errors += order_errors
         warns += order_warns
     if body.count("<section") != body.count("</section>"):

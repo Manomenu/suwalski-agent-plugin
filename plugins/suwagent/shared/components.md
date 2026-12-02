@@ -18,8 +18,8 @@ page has none). No page has a table of contents.
 
 Roles: `tldr`, `problem`, `scenarios`, `behaviour`, `ui`, `data`, `acceptance`,
 `approach`, `architecture`, `files`, `code`, `steps`, `verification`, `risks`, `changes`,
-`deviations`, `review`, `followups`, `questions`; on a proof page `verdict`, `remaining`, `result`, `action`, `situation` and `task`
-(all required, in that order), then `specs` and `checks` (see "PR proof (STAR)"); on a review page `findings`, `guards` (the guard candidates), `scope`. Use any other role you need.
+`deviations`, `review`, `followups`, `questions`; on a proof page `situation`, `task`, `action`, `result` and `remaining`
+(all required, in that order; see "PR proof (STAR)"); on a review page `findings`, `guards` (the guard candidates), `scope`. Use any other role you need.
 
 ## TL;DR
 
@@ -217,65 +217,49 @@ the `steps` list. Each step is one sentence of behaviour with the responsible el
 
 ## PR proof (STAR)
 
-A proof page is calm: one narrow column, no cards, no table of contents, no comment buttons,
-neutral greys, colour only on the state marks. It reads result first and the background on
-demand: `verdict` (required, one sentence and the state marks), `remaining` (required, right
-under it), `result` (required, each piece opened by a sentence saying what it shows), `action`
-(required, 3-5 bullets), then the background, each in one `<details>` whose summary carries the
-conclusion: `situation` and `task` (required), `specs` and `checks` (optional). The four parts of
-STAR stay. `vdoc.py check` enforces the order (verdict first, remaining second, result before
-action, situation and task after action) and warns when `situation` or `task` is not in a
-`<details>`. The verdict's `<h2>` is hidden by the page; the background sections have no `<h2>`,
-their summary is the heading. The marks are `<li class="mark …">` in `ul.marks`: `holds` (green),
-`broken` (red), anything else (grey, such as `unchecked`). The page ends with one line of what can
-be shown on request.
+A proof page is one story in STAR order, light and calm: one narrow column, no cards, no
+table of contents, no comment buttons, neutral greys, colour only on the state marks. Five
+sections, all required and visible, each with an `<h2>` starting with its STAR word
+("Sytuacja: …", "Zadanie: …", "Co się zmieniło", "Rezultat", "Co zostaje"; in English
+"Situation: …", "Task: …", "What changed", "Result", "What remains"): `situation`, `task`,
+`action`, `result` (one sentence, then ONE piece of evidence: a table, a media pair or a steps
+list) and `remaining`. The state marks (`ul.marks`: the gate, the review path, how many things
+remain) sit in the header under the title: `<li class="mark holds">` (green), `broken` (red),
+anything else grey (such as `unchecked`). The page ends with one line of what can be asked for.
+No `verdict` section, no `<details>`, no `specs` or `checks` sections: a changed spec or how the
+criteria are checked is at most a sentence inside `action` or `result`.
+
+`vdoc.py check` fails when the order is not situation, task, action, result, remaining, or when
+a `verdict` section or a `<details>` is present. It warns when a section other than `result` has
+more than 3 list items or 60 words, when `result` has more than one evidence block or more than
+80 words outside it, and when the page has more than 250 words.
 
 ```html
 <header class="doc-head">
   <span class="doc-kind">PR proof</span>
   <h1>SR-109: writer nie zmyśla</h1>
-</header>
-<section data-role="verdict">
-  <h2>Werdykt</h2>
-  <p class="lead">Gdy tura nie ma nic do powiedzenia, writer mówi wprost, że jeszcze tego nie ma, zamiast zmyślać schron.</p>
   <ul class="marks"><li class="mark holds">gate 11/11</li><li class="mark">ścieżka zwykła</li><li class="mark">1 zostaje</li></ul>
+</header>
+<section data-role="situation">
+  <h2>Sytuacja: writer dopowiadał to, czego nie miał</h2>
+  <p>Gdy zadanie tylko zbierało dane, writer sam podawał nazwę schronu, adres i wolne miejsca. Klient nie odróżni tego od prawdy.</p>
 </section>
-<section data-role="remaining">
-  <h2>Co zostaje</h2>
-  <ul><li>3/16 lekkich nadobietnic: „znajdę schron” bez „jeśli jest miejsce”.</li></ul>
-</section>
-<section data-role="result">
-  <h2>Rezultat</h2>
-  <p>Writer trzyma się tego, co dała tura: grounding przeszedł z 5-9 na 15-16 z 17 scenariuszy (Suwageval, setup <code>u-q35-9b-ft</code>, po dwa runy przed zmianą i po niej).</p>
-  <table><tr><th>Checki</th><th>Przed</th><th>Po</th></tr><tr><td>Scenariusze groundingu (17)</td><td>5/17 · 9/17</td><td>15/17 · 16/17</td></tr></table>
+<section data-role="task">
+  <h2>Zadanie: mówić tylko to, co dała tura</h2>
+  <p>Gdy tura nie ma nic do powiedzenia, writer mówi wprost, że jeszcze tego nie ma. Bez zmian w streamingu.</p>
 </section>
 <section data-role="action">
   <h2>Co się zmieniło</h2>
   <ul><li><b>Komunikat „nothing to tell”.</b> Tura bez artykułu i bez kroku inform kończy prompt writera zakazem podawania miejsca, adresu i dostępności.</li></ul>
 </section>
-<section data-role="situation">
-  <details>
-    <summary>Writer dopowiadał to, czego nie miał</summary>
-    <p>Gdy zadanie tylko zbierało dane, writer sam podawał nazwę schronu, adres i wolne miejsca. Nie dał mu ich żaden artykuł ani akcja; klient nie odróżni tego od prawdy.</p>
-  </details>
+<section data-role="result">
+  <h2>Rezultat</h2>
+  <p>Writer trzyma się tego, co dała tura (Suwageval, po dwa runy przed zmianą i po niej).</p>
+  <table><tr><th>Scenariusze groundingu (17)</th><th>Przed</th><th>Po</th></tr><tr><td>przeszły</td><td>5/17 · 9/17</td><td>15/17 · 16/17</td></tr></table>
 </section>
-<section data-role="task">
-  <details>
-    <summary>Mówić tylko to, co dała tura</summary>
-    <ul><li>Gdy tura nie ma nic do powiedzenia, writer mówi wprost, że jeszcze tego nie ma.</li><li>Bez zmian w streamingu.</li></ul>
-  </details>
-</section>
-<section data-role="specs">
-  <details>
-    <summary>Nowy spec writer-grounding, 5 kryteriów</summary>
-    <p>Nowy spec <code>writer-grounding</code> z 5 kryteriami; <code>turn-duties</code> skrócony bez zmiany zachowania.</p>
-  </details>
-</section>
-<section data-role="checks">
-  <details>
-    <summary>Gate pilnuje kryteriów, ewaluacja modelu</summary>
-    <p>Gate: każde kryterium ma test z atrapą modelu. Poza gate'em ewaluacja Suwageval sprawdza, czy model się tego trzyma.</p>
-  </details>
+<section data-role="remaining">
+  <h2>Co zostaje</h2>
+  <ul><li>3/16 lekkich nadobietnic: „znajdę schron” bez „jeśli jest miejsce”.</li></ul>
 </section>
 <p class="muted">Szczegóły na pytanie: runy w Suwageval, trace w Langfuse, prompt przed i po.</p>
 ```
