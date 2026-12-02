@@ -234,6 +234,8 @@ opened by one short sentence saying what it shows: UI, a `media-pair` per screen
 real interaction as `steps` (see "Scenario steps") and the `media-pair` of its video; a model's
 behaviour, the evaluation `table` before and after; a new feature, the scenario and its video
 after only. See "Before / after media" for the block. Evidence is not trimmed and not counted.
+A screen CI recorded nothing for still gets shown: the author's own screenshots of the running
+product, one per state, with one line saying they are not CI's.
 
 `vdoc.py check` fails when the order is not situation, task, action, result, remaining, or when
 a `verdict` section or a `<details>` is present. It warns when `result` has no evidence block

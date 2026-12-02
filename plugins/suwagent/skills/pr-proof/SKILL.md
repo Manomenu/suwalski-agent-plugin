@@ -1,6 +1,6 @@
 ---
 name: pr-proof
-description: Write the PR proof of a pull request, the one page the user reads instead of the diff. It tells the change as a short linear story (situation, task, action, result, what remains) that is read top to bottom in a minute, and leaves the details for the reader to ask about. The result is shown by kind of change: screenshots and video before and after for a UI change, one scenario before and after for a behaviour change, an evaluation table before and after for a model's behaviour, the behaviour after for a new feature. Recordings come from CI (the proof-media artifact of suwgate's gate.yml), never from rerunning the tests. It refuses a refactor, optimisation, performance or stability change, which has nothing to show.
+description: Write the PR proof of a pull request, the one page the user reads instead of the diff. It tells the change as a short linear story (situation, task, action, result, what remains) that is read top to bottom in a minute, and leaves the details for the reader to ask about. The result is shown by kind of change: screenshots and video before and after for a UI change, one scenario before and after for a behaviour change, an evaluation table before and after for a model's behaviour, the behaviour after for a new feature. Recordings come from CI (the proof-media artifact of suwgate's gate.yml), never from rerunning the tests. A screen CI recorded nothing for is still shown, as the agent's own screenshots of the running product, said to be its own. It refuses a refactor, optimisation, performance or stability change, which has nothing to show.
 when_to_use: Called by /suwagent:ship after CI is green and the review is clean; or a developer working by hand asks for the page of a pull request or of the current branch, "pr-proof", "dowód PR", "pokaż przed i po".
 argument-hint: "[pull request number | empty for the current branch's]"
 ---
@@ -21,6 +21,16 @@ from the branch's last green CI run, or, with none, says in one line that it is 
 Like a plan or a recap, the page is a working page of one task: a local `.html` in
 `docs/visual/proof/`, gitignored (recommend the line as authoring.md says when `git check-ignore`
 shows it is not), and published as an artifact in `artifact` mode.
+
+## What the owner expects of every proof page
+
+Four things, and every rule below serves one of them:
+
+1. **STAR order**: situation, task, action, result, what remains. Always, all visible.
+2. **You see how it looks**: the screens before and after, the recordings, the scenario. The
+   evidence is shown whole, never trimmed to make the page shorter.
+3. **The text is light**: a few short sentences per section, no details.
+4. **The rest is a conversation**: the owner asks for more in chat and gets a short answer there.
 
 ## Refuse first
 
@@ -74,8 +84,9 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
      after (the setup and the number of runs in one line above it), then the checks that guard
      exactly the promised behaviour, run by run; a hand count of real answers when one exists;
    - new feature: the scenario and its video after only.
+   A new feature with a screen also gets a screenshot of each state the scenario passes through.
    Numbers only from runs that happened; name the runs on request, never invent one. Evidence is
-   looked at, not read: the light rule below does not count it, and the recordings are shown in
+   looked at, not read: the light rule above does not count it, and the recordings are shown in
    full (see "Where the recordings come from").
 6. `remaining`: what is left, at most 3 bullets: partial misses with their counts, and what
    fails for another reason (and whose task it is). One line ("Nic") when nothing remains.
@@ -94,11 +105,24 @@ Nothing is run again: the tests already ran once, in CI.
   whose target URL names the run. A test that is new in this pull request has no before.
 - Copy the files you show into `media/` next to the page, named after the page, and pass each
   in `files` when publishing.
-- No artifact (a repository without e2e tests or before suwgate kept them): say so in one line
-  of `result` and show the behaviour from the spec's scenarios as `steps` instead. Never
-  invent a recording.
+- No recording of a screen the change added or changed (no e2e test walks it, or the repository
+  has none): the page still shows how it looks. Take screenshots of the real running product
+  yourself, one per state of the scenario (`vdoc.py shot`, or this session's browser tool; see
+  "Screenshots" in authoring.md), say in one line of `result` that they are your own and not
+  CI's, and put the missing e2e test into `remaining`, because the boundary test is what
+  records the proof. Never test data that is real customer data.
+- No screen at all (an API, a CLI, a library): show the behaviour from the spec's scenarios as
+  `steps`, with the real answers of a run that happened, and say in one line that there is
+  nothing to record.
+- Never invent a recording, a screenshot or an answer.
 
 ## Hand-off
 
-Run `vdoc.py check`, publish, `register`, add the link to the pull request description
-(`gh pr edit --body`, keeping the rest of the body) when a pull request is open, and return the link.
+Run `vdoc.py check` and clear its warnings, publish, `register`, add the link to the pull request
+description (`gh pr edit --body`, keeping the rest of the body) when a pull request is open, and
+return the link in one line.
+
+Then the proof is a conversation. When the owner asks about something the page left out (a
+refusal case, a number, a file, why), answer in chat in a few lines from what you have: the runs,
+the diff, the spec, the review page. Do not rewrite the page to hold the answer, and do not put
+the detail on the page next time either; change the page only when the owner asks for that.
