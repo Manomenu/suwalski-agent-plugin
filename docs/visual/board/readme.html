@@ -419,7 +419,7 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
     </div>
     <div class="stats">
       <div><b>6</b><span>kinds of page: spec, plan, recap, guardrails, review, proof</span></div>
-      <div><b>15</b><span>skills, started by you or the agent</span></div>
+      <div><b>13</b><span>skills, started by you or the agent</span></div>
       <div><b>3</b><span>hooks: the same rules in every project, some enforced by code</span></div>
       <div><b>0</b><span>accounts or API keys to set up</span></div>
     </div>
@@ -470,7 +470,7 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
       <ul><li>roles, a scenario</li><li>criteria ✓ ✗</li><li><b>guardrails</b> page: a check per criterion</li></ul>
       <p class="when">or <b>deviations</b>: only what differs</p>
       <div class="foot"><span class="btn ok">✅ Approve</span></div></div>
-    <div class="alt"><span class="tag note">ship</span><h4>Review and ship</h4><p class="when">the only way to a pull request</p>
+    <div class="alt"><span class="tag note">/suwgate:ship</span><h4>Review and ship</h4><p class="when">suwgate plugin: the only way to a pull request</p>
       <ul><li><b>agent-review</b>: the diff, a guard per finding</li><li><b>pr-proof</b>: before and after</li><li>you approve; merging asks you</li></ul>
       <div class="foot"><span class="tag ok">merge</span></div></div>
   </div>
@@ -501,15 +501,13 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
     <div><span class="ico">🔎</span><h4><code>agent-review</code></h4><p class="when">a change is ready for review</p><p>a separate reviewer reads the diff: bugs, edge cases, scope beyond the spec, each with file:line and a severity</p><div class="foot"><span class="tag accent">you read this, not the diff</span></div></div>
   </div>
   <div class="group">⚙️ Ways of working</div>
-  <div class="cards" style="--cols:3">
-    <div><span class="ico">🚢</span><h4><code>ship</code></h4><p class="when">the change is built and committed</p><p>simplify, <code>suwgate ship</code>, pull request, CI, review, PR proof; never merges</p><div class="foot"><span class="tag ok">only way to a PR</span></div></div>
+  <div class="cards" style="--cols:4">
     <div><span class="ico">🔗</span><h4><code>mr-chain</code></h4><p class="when">a feature too big for one MR</p><p>stacked merge requests, each on the previous one; fixes on the earliest branch, merged down</p><div class="foot"><span class="tag note">you start it</span></div></div>
     <div><span class="ico">🌙</span><h4><code>autopilot</code></h4><p class="when">you leave it alone with a task</p><p>no routine questions, every decision logged, ends with a recap</p><div class="foot"><span class="tag note">you start it</span></div></div>
     <div><span class="ico">🧭</span><h4><code>orchestrate</code></h4><p class="when">lots of reading, tests, mechanical edits</p><p>the main model decides; haiku and sonnet subagents do the volume, ≤ 3 at a time</p><div class="foot"><span class="tag note">you start it</span></div></div>
     <div><span class="ico">⛽</span><h4><code>limit-guard</code></h4><p class="when">long or parallel work on Pro/Max</p><p>reads real 5-hour and weekly usage, pauses at 90% / 95%</p><div class="foot"><span class="tag ok">runs inside the modes</span></div></div>
     <div><span class="ico">📚</span><h4><code>mandatory-docs</code></h4><p class="when">code that uses an external API</p><p>official docs of the installed version, read first and named</p><div class="foot"><span class="tag ok">automatic</span></div></div>
     <div><span class="ico">🖼️</span><h4><code>visual-readme</code></h4><p class="when">when you ask for it</p><p>a README told in pictures like these, light and dark, redrawn from one source page</p><div class="foot"><span class="tag note">you start it</span></div></div>
-    <div><span class="ico">🌱</span><h4><code>garden</code></h4><p class="when">once a week</p><p>docs that drifted, what <code>suwgate stats</code> and <code>doctor</code> say, guard candidates nobody acted on</p><div class="foot"><span class="tag note">you or a schedule start it</span></div></div>
     <div><span class="ico">⬆️</span><h4><code>update</code></h4><p class="when">a new version is out</p><p>runs the plugin update commands and says what to do for this session</p><div class="foot"><span class="tag note">you start it</span></div></div>
   </div>
 </section>
@@ -528,8 +526,6 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
     <div class="if">Only want what differs from the spec</div><div class="then">visual-recap deviations <small>+ why</small></div>
     <div class="if">Is the spec really guarded on the gate?</div><div class="then">visual-guardrails <small>before the merge</small></div>
     <div class="if">A change is ready for review</div><div class="then">agent-review <small>a separate reviewer reads the diff</small></div>
-    <div class="if">The change is built and committed</div><div class="then">ship → pr-proof <small>pull request, CI, proof</small></div>
-    <div class="if">Once a week</div><div class="then note">garden <small>docs, gate, guards</small></div>
     <div class="if">A feature too big for one merge request</div><div class="then note">mr-chain <small>you start</small></div>
     <div class="if">The README is a wall of text</div><div class="then note">visual-readme <small>you start</small></div>
   </div>

@@ -1,7 +1,7 @@
 ---
 name: pr-proof
 description: Write the PR proof of a pull request, the one page the user reads instead of the diff. It tells the change as a short linear story (situation, task, action, result, what remains) that is read top to bottom in a minute, and leaves the details for the reader to ask about. The result is shown by kind of change: screenshots and video before and after for a UI change, one scenario before and after for a behaviour change, an evaluation table before and after for a model's behaviour, the behaviour after for a new feature. Recordings come from CI (the proof-media artifact of suwgate's gate.yml), never from rerunning the tests. A screen CI recorded nothing for is still shown, as the agent's own screenshots of the running product, said to be its own. It refuses a refactor, optimisation, performance or stability change, which has nothing to show.
-when_to_use: Called by /suwagent:ship after CI is green and the review is clean; or a developer working by hand asks for the page of a pull request or of the current branch, "pr-proof", "dowód PR", "pokaż przed i po".
+when_to_use: Called by /suwgate:ship after CI is green and the review is clean; or a developer working by hand asks for the page of a pull request or of the current branch, "pr-proof", "dowód PR", "pokaż przed i po".
 argument-hint: "[pull request number | empty for the current branch's]"
 ---
 
@@ -34,9 +34,18 @@ Four things, and every rule below serves one of them:
 
 ## Refuse first
 
-Read the kind of change as `/suwagent:ship` does (the table in its step 2). A refactor,
-optimisation, performance or stability change gets no page: say so in one line, with the
-reason ("no spec and no snapshot changed: behaviour unchanged"), and stop.
+Read the kind of change from the diff against the merge-base with `master`:
+
+| The diff | Kind | PR proof |
+| :- | :- | :- |
+| a spec in `docs/visual/spec/` added | new feature | after only |
+| a spec edited | behaviour | one scenario, before and after |
+| snapshots of the `visual` step changed, specs not | UI | screenshots and video, before/after |
+| neither | refactor, optimisation, performance, stability | none: "behaviour unchanged" |
+
+Code that visibly changes behaviour while no spec changed is a contradiction: say so and stop.
+A refactor, optimisation, performance or stability change gets no page: say so in one line,
+with the reason ("no spec and no snapshot changed: behaviour unchanged"), and stop.
 
 ## How it reads
 

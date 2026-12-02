@@ -1,44 +1,30 @@
-"""The reviewer cannot edit: its tool list is an allowlist without Edit, Write or NotebookEdit, and agent-review starts it."""
-import re
+"""suwagent ships no agent of its own: the reviewer and the shipper moved to the suwgate plugin, and agent-review works with or without it."""
 import unittest
 from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parent.parent / "plugins" / "suwagent"
 
 
-def frontmatter(path):
-    text = path.read_text(encoding="utf-8")
-    block = re.match(r"\A---\n(.*?)\n---\n", text, re.S)[1]
-    return dict(line.split(":", 1) for line in block.splitlines() if ":" in line)
+class NoAgents(unittest.TestCase):
+    def test_suwagent_ships_no_reviewer_and_no_shipper_agent(self):
+        for name in ("reviewer", "shipper"):
+            self.assertFalse((PLUGIN / "agents" / f"{name}.md").exists(), name)
+        self.assertFalse((PLUGIN / "agents").exists() and any((PLUGIN / "agents").iterdir()))
 
-
-class Reviewer(unittest.TestCase):
-    def test_the_tool_list_is_an_allowlist_with_no_editing_tool(self):
-        fields = {k.strip(): v.strip() for k, v in frontmatter(PLUGIN / "agents" / "reviewer.md").items()}
-        self.assertEqual("reviewer", fields["name"])
-        self.assertIn("tools", fields, "without a tools line the agent inherits Edit and Write")
-        tools = {t.strip() for t in fields["tools"].split(",")}
-        self.assertFalse(tools & {"Edit", "Write", "NotebookEdit", "MultiEdit"}, tools)
-        self.assertNotIn("disallowedTools", fields)
-        self.assertTrue({"Read", "Grep", "Glob"} <= tools)
-
-    def test_agent_review_starts_the_reviewer_and_not_a_general_purpose_agent(self):
+    def test_agent_review_names_the_suwgate_reviewer_and_carries_the_fallback(self):
         skill = (PLUGIN / "skills" / "agent-review" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("suwagent:reviewer", skill)
-        self.assertNotIn("general-purpose", skill)
+        self.assertIn("suwgate:reviewer", skill)
+        self.assertNotIn("suwagent:reviewer", skill)
+        self.assertIn("general-purpose subagent", skill)
+        self.assertIn("read-only", skill)
+        self.assertIn("file:line", skill)
         self.assertIn("never reviews the change it wrote", skill)
 
     def test_every_finding_carries_a_guard_and_the_page_lists_the_candidates(self):
         skill = (PLUGIN / "skills" / "agent-review" / "SKILL.md").read_text(encoding="utf-8")
-        agent = (PLUGIN / "agents" / "reviewer.md").read_text(encoding="utf-8")
-        for text in (skill, agent):
-            self.assertIn("`guard`", text)
-        self.assertIn('`guards`', skill)
+        self.assertIn("`guard`", skill)
+        self.assertIn("`guards`", skill)
         self.assertIn("guard candidates", skill)
-
-    def test_ship_hands_the_guard_candidates_back(self):
-        ship = (PLUGIN / "skills" / "ship" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("guard candidates", ship)
 
 
 if __name__ == "__main__":

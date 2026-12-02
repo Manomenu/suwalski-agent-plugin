@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/hero-dark.png">
-  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → plan → recap, a 🟢🟡🔴 status line, hooks that ask before a merge, docs before code. 6 kinds of page, 15 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
+  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → plan → recap, a 🟢🟡🔴 status line, hooks that ask before a merge, docs before code. 6 kinds of page, 13 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
 </picture>
 
 **New here, or lost? Read the one-page guide first:** [docs/guide.md](docs/guide.md): how a person works with suwagent and suwgate in five steps, and what the agent actually sees, what stops it and what is only a request. The same page in the browser: <https://claude.ai/artifact/DYhKHcTSKcTCosorShCWNs> (the owner's private artifact); its source is [docs/visual/board/guide.html](docs/visual/board/guide.html).
@@ -32,7 +32,7 @@ Requirements: `git` and `python3` (standard library only).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/flow-dark.png">
-  <img alt="One larger task: Spec (one living spec per feature: what and why, each criterion routed to a new spec, an existing spec or nowhere, criteria with ids, decisions and rejected approaches; approve) → Plan (how, approve) → Build (only after approval, docs first, optionally autopilot or orchestrate, limit-guard) → Recap (what was built, criteria checked, the guardrails page: does each criterion have a check that fails), or recap deviations (only what differs) → Review and ship (agent-review reads the diff and names a guard per finding, pr-proof shows before and after, ship is the only way to a pull request, you approve and merging asks you). On every page: comment, answer questions, Approve or Request changes, Copy feedback for the agent. In git: plan, recap, guardrails, review and proof pages in .gitignore, only the final spec committed. Answers end with a status line: 🟢 done, 🟡 pending, 🔴 waiting for you." src="docs/visual/board/img/readme/flow-light.png" width="100%">
+  <img alt="One larger task: Spec (one living spec per feature: what and why, each criterion routed to a new spec, an existing spec or nowhere, criteria with ids, decisions and rejected approaches; approve) → Plan (how, approve) → Build (only after approval, docs first, optionally autopilot or orchestrate, limit-guard) → Recap (what was built, criteria checked, the guardrails page: does each criterion have a check that fails), or recap deviations (only what differs) → Review and ship (agent-review reads the diff and names a guard per finding, pr-proof shows before and after, /suwgate:ship of the suwgate plugin is the only way to a pull request, you approve and merging asks you). On every page: comment, answer questions, Approve or Request changes, Copy feedback for the agent. In git: plan, recap, guardrails, review and proof pages in .gitignore, only the final spec committed. Answers end with a status line: 🟢 done, 🟡 pending, 🔴 waiting for you." src="docs/visual/board/img/readme/flow-light.png" width="100%">
 </picture>
 
 You don't have to remember any command: the agent offers each page in one line when a task is big
@@ -47,14 +47,13 @@ careful (read the diff too), decided by a short always-careful list, not by a la
 A reviewer reads what a task changed in the specs from the spec files' diff in the merge request, never a link to the living spec, which also
 holds whatever other tasks added.
 
-`/suwagent:agent-review` is that separate reviewer: the `reviewer` agent, which has no tool that edits
-files, reads the diff against the spec; the session writes `docs/visual/review/` from its report,
+`/suwagent:agent-review` is that separate reviewer: the `suwgate:reviewer` agent of the suwgate plugin (read-only; without that plugin, a general-purpose subagent with a read-only instruction written in the skill) reads the diff against the spec; the session writes `docs/visual/review/` from its report,
 findings with `file:line`, a severity and a `guard` (the lowest check that would have caught it), scope
 beyond the spec included, and never re-judges the concept.
 
-`/suwagent:ship` takes a finished change to a pull request in a subagent of its own: simplify,
+`/suwgate:ship`, a skill of the suwgate plugin (`suwgate@suwgate`, installed from the suwgate repository's marketplace), takes a finished change to a pull request in a subagent of its own: simplify,
 `suwgate ship`, push, CI, `agent-review`, then `/suwagent:pr-proof`. It is the only way to a pull
-request, and it never merges.
+request, and it never merges. Without that plugin a repository has no ship.
 
 `/suwagent:visual-recap deviations` is the short alternative to a full recap: only where the build departs
 from the spec, each difference with what was promised, what was built, why, and keep / fix / decide.
@@ -154,15 +153,15 @@ This is what one looks like — [the recap of this repository](docs/visual/recap
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/skills-dark.png">
-  <img alt="Visual documents: visual-spec (what and why), visual-plan (how), visual-recap (what was built; deviations: only the differences from the spec), pr-proof (what changes for a user, before and after), visual-guardrails (criterion → guardrail matrix, judged by a separate agent that did not write the code), agent-review (a separate reviewer reads the diff; you read this page, not the diff). Ways of working: ship (simplify, suwgate ship, pull request, CI, review, PR proof; the only way to a pull request; never merges), mr-chain (you start it; stacked merge requests), autopilot (you start it), orchestrate (you start it; the main model decides, cheaper subagents do the volume), limit-guard (pauses near the plan's limits), mandatory-docs (automatic; official docs of the installed version), visual-readme (you start it), garden (you or a schedule start it; a weekly run over docs, the gate's own numbers and unused guard candidates), update (you start it)." src="docs/visual/board/img/readme/skills-light.png" width="100%">
+  <img alt="Visual documents: visual-spec (what and why), visual-plan (how), visual-recap (what was built; deviations: only the differences from the spec), pr-proof (what changes for a user, before and after), visual-guardrails (criterion → guardrail matrix, judged by a separate agent that did not write the code), agent-review (a separate reviewer reads the diff; you read this page, not the diff). Ways of working: mr-chain (you start it; stacked merge requests), autopilot (you start it), orchestrate (you start it; the main model decides, cheaper subagents do the volume), limit-guard (pauses near the plan's limits), mandatory-docs (automatic; official docs of the installed version), visual-readme (you start it), update (you start it)." src="docs/visual/board/img/readme/skills-light.png" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/choose-dark.png">
-  <img alt="Which one, when: a typo or question → just done; details still open → visual-spec; requirements clear → visual-plan; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work finished → visual-recap; only what differs from the spec → visual-recap deviations; is the spec really guarded on the gate → visual-guardrails; a change is ready for review → agent-review; the change is built and committed → ship, then pr-proof; once a week → garden; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
+  <img alt="Which one, when: a typo or question → just done; details still open → visual-spec; requirements clear → visual-plan; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work finished → visual-recap; only what differs from the spec → visual-recap deviations; is the spec really guarded on the gate → visual-guardrails; a change is ready for review → agent-review; the change is built and committed → /suwgate:ship (suwgate plugin), then pr-proof; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
 </picture>
 
-All skills are invoked as `/suwagent:<name>`. The agent starts `autopilot`, `orchestrate`, `mr-chain`, `garden`, `visual-readme` and `update` only when you ask
+All skills are invoked as `/suwagent:<name>`. The agent starts `autopilot`, `orchestrate`, `mr-chain`, `visual-readme` and `update` only when you ask
 for them, by name or in plain words; you can also type the command yourself.
 
 `/suwagent:mr-chain` delivers a feature as stacked merge requests (`SR-108-01-…`, `SR-108-02-…`, each
@@ -207,38 +206,21 @@ limit-guard needs a one-time `/suwagent:limit-guard setup`, which adds the statu
 
 ## What is enforced, measured and cleaned
 
-Some of the working agreement is code, not a request to the model. Two hooks and a read-only agent
-(`hooks/hooks.json`, `scripts/`, `agents/`), each with unit tests:
+Some of the working agreement is code, not a request to the model. Two hooks
+(`hooks/hooks.json`, `scripts/`), each with unit tests:
 
 | Mechanism | What it does |
 | :- | :- |
 | `guard-merge.py`, PreToolUse on Bash | `gh pr merge`, `glab mr merge`, `git merge` on `master`/`main`, a push to `master`/`main` and any force-push (`--force`, `-f`, `--force-with-lease`, `+ref`) make Claude Code **ask you**, with one sentence of reason. Reads (`git log`, `gh pr view`) and everything else pass untouched. |
 | `stop-visual-check.py`, Stop | A page in `docs/visual/<kind>/` that is new or changed and fails `vdoc.py check` does not end the turn: the problems and the fix go back to the agent, once per stop. Nothing happens outside a git repository or when no page changed. |
-| `reviewer` agent | The subagent of `agent-review` has an allowlist of tools without Edit, Write and NotebookEdit. It can only report. |
 | Tests of this repository | A rule stated in two plugin files, and a README that names a skill that is gone, misses one or counts wrong, fail the build. |
 
 **Review to guard.** Every `agent-review` finding names the `guard` that would have caught it before
 review: a type, a lint rule, a test at the public boundary, a hook, a suwgate guard, or none. The page
-lists the candidates and the hand-off counts them; `ship` hands the list back to you, and you decide
+lists the candidates and the hand-off counts them; `/suwgate:ship` hands the list back to you, and you decide
 which become rules. A new rule goes as low as it can.
 
-**`/suwagent:garden`** is a weekly run you start or schedule, never the agent on its own: it finds
-documentation that drifted from the repository, reads `suwgate stats` and `suwgate doctor`, and collects
-guard candidates nobody acted on. It fixes documentation in small pull requests through `ship` and
-lists the rest, ten lines at most. It never touches code, tests, the gate, hooks or specs. To schedule it
-weekly, in Claude Code Desktop: **Code** → **Scheduled** → **New task**, instructions
-`Run /suwagent:garden in this repository.`, **Only on this computer**, **Weekly**. The cloud
-alternative (`/schedule weekly on Monday at 9:07, run /suwagent:garden`) needs the plugin in the cloud
-session; the exact steps are in [`garden`](plugins/suwagent/skills/garden/SKILL.md).
-
-**What `suwgate` offers besides the gate** (the agent is told in `method.md`, section 9):
-
-| | |
-| :- | :- |
-| `guardSets` in `suwgate.yml` | guards of no set are the mechanism and always run; the set `stack` holds your stack rules; no key means every set, `guardSets: []` only the mechanism. The agent never edits `suwgate.yml`. |
-| `suwgate stats [--days n]` | what the gate caught and how long it took, from a local history of runs; read before proposing a guard or calling one useless |
-| `suwgate doctor` | checks that the main branch only takes a change whose gate passed in CI; read-only, you fix what it reports |
-| holdout scenarios | tests outside the repository that run only in CI (step `holdout`); the agent sees only the names of the failed ones and fixes the behaviour, never asks to see the scenario |
+`/suwgate:garden`, the weekly gardening run over documentation drift, the gate's own numbers and unused guard candidates, also lives in the suwgate plugin, together with what `suwgate` offers besides the gate (`guardSets`, `suwgate stats`, `suwgate doctor`, holdout scenarios).
 
 ## Settings and privacy
 
@@ -322,9 +304,7 @@ plugins/suwagent/
   skills/visual-{spec,plan,recap,guardrails}/  the visual document skills (SKILL.md each)
   skills/visual-readme/             the README told in pictures, from a board page
   skills/mandatory-docs/            docs-before-code procedure
-  skills/agent-review/ ship/ pr-proof/   the method around the pages
-  skills/garden/                    the weekly gardening run
-  agents/shipper.md reviewer.md     the subagents of ship and agent-review (the reviewer cannot edit)
+  skills/agent-review/ pr-proof/    the method around the pages
   skills/autopilot/ orchestrate/ limit-guard/   ways of working
   skills/mr-chain/                  a feature delivered as stacked MRs
   skills/update/                    updates the installed plugin
