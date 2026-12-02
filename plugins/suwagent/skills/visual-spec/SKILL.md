@@ -16,12 +16,14 @@ One **living spec per feature**, not one per task. A feature is one behaviour wi
 ("discounts"), not a project, a repository or a screen. When the spec of the feature already
 exists, a task is a **delta** in it: criteria added, changed or dropped, edited in place, with
 no changelog and no "changed from" notes; the chat message names the delta, git keeps the
-history. A new spec is written only for a new feature (`/suwagent:task-triage` tells which).
+history. A new spec is written only for a new feature.
 
-One task can do both: `/suwagent:task-triage` routes each criterion to a new spec, to an existing
-spec, or nowhere, and finds existing criteria to edit or remove. Unless this task already has a
-confirmed routing, run it before writing any criteria, then write exactly what it settled: a page per
-new spec, a delta in each existing spec, and nothing for what it sent nowhere.
+**First, before writing anything:** read the living specs in `docs/visual/spec/`. A feature
+that already has a spec gets a delta in it, never a new spec. Send each criterion to one of:
+a new spec, an existing spec, an edit or a removal of an existing criterion, or nowhere. Say
+the routing in one or two lines of chat and go on, without waiting for a confirmation unless a
+criterion would change or remove an existing promise. Then write exactly that: a page per new
+spec, a delta in each existing spec, nothing for what went nowhere.
 
 Before writing, read these two files. They hold the rules shared by the visual skills
 and the HTML blocks:

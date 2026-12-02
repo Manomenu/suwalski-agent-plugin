@@ -33,26 +33,26 @@ class Skills(unittest.TestCase):
                 self.assertGreater(len(fields.get("description", "")), 80)
 
     def test_the_method_skills_exist(self):
-        for name in ("task-triage", "agent-review", "visual-guardrails", "visual-spec", "visual-recap"):
+        for name in ("agent-review", "visual-guardrails", "visual-spec", "visual-recap"):
             self.assertTrue((SKILLS / name / "SKILL.md").exists(), name)
 
     def test_session_context_names_every_page_kind_and_the_method_skills(self):
         hot = (PLUGIN / "hooks" / "context" / "visual-workflow.md").read_text(encoding="utf-8")
         self.assertIn("docs/visual/<spec|plan|recap|guardrails|review|proof>/", hot)
-        for skill in ("task-triage", "agent-review", "visual-guardrails"):
+        for skill in ("agent-review", "visual-guardrails"):
             self.assertIn(f"/suwagent:{skill}", hot)
         method = (PLUGIN / "hooks" / "context" / "method.md").read_text(encoding="utf-8")
         for kind in ("plan", "recap", "guardrails", "review", "proof"):
             self.assertIn(f"docs/visual/{kind}/", method)
-        for phrase in ("living spec per feature", "task-triage", "one-way", "characterization tests", "always-careful", "docs/adr/"):
+        for phrase in ("living spec per feature", "one-way", "characterization tests", "always-careful", "docs/adr/"):
             self.assertIn(phrase, method)
 
     def test_removed_skills_stay_removed_and_nothing_points_at_them(self):
-        for name in ("criteria-triage", "spec-review", "visual-deviation"):
+        for name in ("criteria-triage", "spec-review", "visual-deviation", "task-triage"):
             self.assertFalse((SKILLS / name).exists(), name)
         for path in list(PLUGIN.rglob("*.md")) + list(PLUGIN.rglob("*.json")):
             text = path.read_text(encoding="utf-8")
-            for name in ("criteria-triage", "spec-review", "visual-deviation"):
+            for name in ("criteria-triage", "spec-review", "visual-deviation", "task-triage"):
                 self.assertNotIn(name, text, f"{path} still names {name}")
 
     def test_the_hook_names_the_method_file_by_its_absolute_path(self):
