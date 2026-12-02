@@ -1,7 +1,7 @@
 ---
 name: pr-proof
 description: Write the PR proof of a pull request, the one page the user reads instead of the diff. It tells the change as a short linear story (situation, task, action, specs, how the criteria are checked, result, what remains) that is read top to bottom in a minute, and leaves the details for the reader to ask about. The result is shown by kind of change: screenshots and video before and after for a UI change, one scenario before and after for a behaviour change, an evaluation table before and after for a model's behaviour, the behaviour after for a new feature. Recordings come from CI (the proof-media artifact of suwgate's gate.yml), never from rerunning the tests. It refuses a refactor, optimisation, performance or stability change, which has nothing to show.
-when_to_use: Called by /suwagent:ship after CI is green and the review is clean; or the user asks for a PR proof, "pr-proof", "dowód PR", "pokaż przed i po" for an open pull request.
+when_to_use: Called by /suwagent:ship after CI is green and the review is clean; or a developer working by hand asks for the page of a pull request or of the current branch, "pr-proof", "dowód PR", "pokaż przed i po".
 argument-hint: "[pull request number | empty for the current branch's]"
 ---
 
@@ -14,7 +14,13 @@ media" and "Scenario steps".
 Publishing mode: **${user_config.publish_mode}** (`artifact` or `local`; see authoring.md;
 a placeholder here means `artifact`).
 
-Pull request: $ARGUMENTS (if empty, the open pull request of the current branch).
+Pull request: $ARGUMENTS (if empty, the open pull request of the current branch; with none open,
+the current branch against `master`: the meta line then names the branch only, the result comes
+from the branch's last green CI run, or, with none, says in one line that it is not proven yet).
+
+Like a plan or a recap, the page is a working page of one task: a local `.html` in
+`docs/visual/proof/`, gitignored (recommend the line as authoring.md says when `git check-ignore`
+shows it is not), and published as an artifact in `artifact` mode.
 
 ## Refuse first
 
@@ -87,4 +93,4 @@ Nothing is run again: the tests already ran once, in CI.
 ## Hand-off
 
 Run `vdoc.py check`, publish, `register`, add the link to the pull request description
-(`gh pr edit --body`, keeping the rest of the body), and return the link.
+(`gh pr edit --body`, keeping the rest of the body) when a pull request is open, and return the link.
