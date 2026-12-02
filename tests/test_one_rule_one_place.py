@@ -1,0 +1,35 @@
+"""A rule of the method is stated in one plugin file; the others point to it. Each rule has one distinctive phrase
+that must occur in exactly its source file."""
+import unittest
+from pathlib import Path
+
+PLUGIN = Path(__file__).resolve().parent.parent / "plugins" / "suwagent"
+CONTEXT = "hooks/context/"
+RULES = {
+    "which pages are committed and which are gitignored": ("Only the final spec is committed", CONTEXT + "method.md"),
+    "the agent never runs the full gate": ("An agent never runs the full gate itself", CONTEXT + "method.md"),
+    "do not offer again after a no": ("don't offer it again for that task", CONTEXT + "visual-workflow.md"),
+    "the three-circle status line": ("🟢 <what is done> when the requested work is finished", CONTEXT + "quick-recap.md"),
+}
+TEXT_SUFFIXES = {".md", ".json", ".sh", ".py", ".html"}
+
+
+def files_containing(phrase):
+    found = []
+    for path in sorted(PLUGIN.rglob("*")):
+        if path.is_file() and path.suffix in TEXT_SUFFIXES and "__pycache__" not in path.parts:
+            if phrase in path.read_text(encoding="utf-8", errors="replace"):
+                found.append(path.relative_to(PLUGIN).as_posix())
+    return found
+
+
+class OneRuleOnePlace(unittest.TestCase):
+    def test_each_rule_is_stated_in_exactly_its_source_file(self):
+        for rule, (phrase, source) in RULES.items():
+            with self.subTest(rule=rule):
+                self.assertEqual([source], files_containing(phrase),
+                                 f'"{phrase}" ({rule}) must occur only in {source}; point to it from the others')
+
+
+if __name__ == "__main__":
+    unittest.main()
