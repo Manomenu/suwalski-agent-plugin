@@ -87,6 +87,20 @@ class SessionContext(unittest.TestCase):
         out = subprocess.run(["sh", str(PLUGIN / "scripts" / "session-context.sh")], capture_output=True, text=True,
                              encoding="utf-8", env={"PATH": "/usr/bin:/bin"}, check=True).stdout
         self.assertLess(len(out), 9500, f"session context is {len(out)} characters; shorten hooks/context/*.md")
+        self.assertLess(len(out.encode("utf-8")), 7000, "the session context is the working agreement: keep it short")
+
+    def test_the_context_opens_with_the_five_step_workflow_map(self):
+        import subprocess
+        out = subprocess.run(["sh", str(PLUGIN / "scripts" / "session-context.sh")], capture_output=True, text=True,
+                             encoding="utf-8", env={"PATH": "/usr/bin:/bin"}, check=True).stdout
+        self.assertTrue(out.startswith("How a task runs here (follow it without being asked):\n"), out[:80])
+        lines = out.splitlines()[1:6]
+        for number, line in enumerate(lines, 1):
+            self.assertTrue(line.startswith(f"{number}. "), line)
+        self.assertIn("/suwagent:visual-spec", lines[0])
+        self.assertIn("/suwagent:pr-proof", lines[3])
+        self.assertNotIn("/suwagent:", out[:out.index("1. ")])
+        self.assertLess(out.index("/suwagent:pr-proof"), out.index("The method is described in"))
 
 
 if __name__ == "__main__":

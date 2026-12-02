@@ -5,6 +5,8 @@
 # file and the agent reads it when a task needs it.
 dir="$(cd "$(dirname "$0")/../hooks/context" && pwd)"
 part() { [ "$1" = "false" ] || { cat "$dir/$2"; echo; }; }
+# The workflow map opens the context, before anything about pages or skills.
+[ "${CLAUDE_PLUGIN_OPTION_SUGGEST_VISUAL_DOCS:-true}" = "false" ] || part true workflow-map.md
 part true working-with-user.md
 if [ "${CLAUDE_PLUGIN_OPTION_SUGGEST_VISUAL_DOCS:-true}" != "false" ]; then
     echo "The method is described in $dir/method.md (read it at the start of any task bigger than a one-liner)."

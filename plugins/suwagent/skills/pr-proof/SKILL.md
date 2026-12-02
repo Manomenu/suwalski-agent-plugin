@@ -109,9 +109,12 @@ Nothing is run again: the tests already ran once, in CI.
 
 - **After**: the recordings artifact (`proof-media` unless the project's AGENTS.md names another) of the pull request's last green CI run
   (`gh run list --branch <branch>`, then `gh run download <id> -n <artifact name>`).
-- **Before**: the same artifact of the last green CI run on `master`'s head commit
-  (`gh run list --branch master`, then `gh run download`). A test that is new in this pull
-  request has no before.
+- **Before**: the same artifact of the CI run that actually tested the tree of `master`'s
+  head. Usually that is the last green run on `master` (`gh run list --branch master`, then
+  `gh run download`). When that run skipped its tests because the tree had already passed on
+  the pull request (a gate that stamps trees records this as a commit status), read the
+  commit's statuses (`gh api repos/{owner}/{repo}/commits/<sha>/statuses`) and take the run
+  the status's target URL names. A test that is new in this pull request has no before.
 - Copy the files you show into `media/` next to the page, named after the page, and pass each
   in `files` when publishing.
 - No recording of a screen the change added or changed (no e2e test walks it, or the repository
