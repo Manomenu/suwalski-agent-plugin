@@ -3,6 +3,8 @@
   <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → plan → recap, a 🟢🟡🔴 status line, hooks that ask before a merge, docs before code. 6 kinds of page, 15 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
 </picture>
 
+**New here, or lost? Read the one-page guide first:** [docs/guide.md](docs/guide.md): how a person works with suwagent and suwgate in five steps, and what the agent actually sees, what stops it and what is only a request. The same page in the browser: <https://claude.ai/artifact/DYhKHcTSKcTCosorShCWNs> (the owner's private artifact); its source is [docs/visual/board/guide.html](docs/visual/board/guide.html).
+
 ## Install
 
 In a Claude Code session:
