@@ -8,7 +8,7 @@ Every recommendation in this file is made in one line, with a reason when it is 
 
 When the user asks for a better or more visual README, recommend /suwagent:visual-readme (it redraws the README as light/dark pictures from a board page in docs/visual/board/).
 
-Ways of working for larger tasks, recommended when a larger task starts or its plan is approved; autopilot, orchestrate, mr-chain, visual-readme and update are started only when the user asks for them by name or in plain words, and then the agent invokes the skill itself:
+Ways of working for larger tasks, recommended when a larger task starts or its plan is approved; autopilot, orchestrate, mr-chain, garden, visual-readme and update are started only when the user asks for them by name or in plain words, and then the agent invokes the skill itself:
 - /suwagent:autopilot when the user leaves the agent alone ("idę spać", "zrób to beze mnie", "nie pytaj") or the decisions are routine: no questions, decisions logged, a recap at the end.
 - /suwagent:orchestrate when the task is mostly volume: wide reading, many mechanical edits, long test runs; the main model decides, cheaper subagents do the volume.
 - /suwagent:mr-chain when the feature is too large for one reviewable MR: stacked MRs, the chain built first and tested on the last branch, fixes merged down; on a branch that is already in a chain, follow its rules unasked.
