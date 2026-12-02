@@ -406,7 +406,7 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
     <div class="alt"><span class="tag note">Ty</span><h4>1. Opisz zadanie</h4><p class="when">zwykłymi słowami</p></div>
     <div class="alt"><span class="tag note">Ty</span><h4>2. Zatwierdź spec</h4><p class="when">strona: co i po co</p></div>
     <div><span class="tag accent">agent</span><h4>3. Buduje</h4><p class="when">bramka po każdej turze</p></div>
-    <div class="alt"><span class="tag note">Ty</span><h4>4. „shipuj”</h4><p class="when">agent robi PR i czeka na CI</p></div>
+    <div class="alt"><span class="tag note">Ty</span><h4>4. „shipuj”</h4><p class="when">PR i CI; większa zmiana: też upraszczanie i recenzent</p></div>
     <div class="alt"><span class="tag note">Ty</span><h4>5. Czytasz PR proof</h4><p class="when">minuta, potem merge</p></div>
   </div>
   <p class="when">Mała zmiana: tylko kroki 1, 3, 4. Spec jest dla zmian zachowania i nowych funkcji.</p>
@@ -416,11 +416,11 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
   <h2>Ty · Co wpisujesz</h2>
   <div class="pick">
     <div class="if">Nowa funkcja albo zmiana zachowania</div><div class="then">„zrób spec” <small>strona do zatwierdzenia</small></div>
-    <div class="if">Zmiana gotowa, chcę pull request</div><div class="then">„shipuj” <small>jedyna droga do PR</small></div>
-    <div class="if">Chcę zobaczyć stan repozytorium</div><div class="then">suwgate dashboard --serve <small>karta w przeglądarce</small></div>
+    <div class="if">Zmiana gotowa, chcę pull request</div><div class="then">„shipuj” <small>/suwgate:ship, jedyna droga do PR</small></div>
+    <div class="if">Chcę zobaczyć stan repozytorium</div><div class="then">/suwgate:dashboard-open <small>karta w przeglądarce</small></div>
     <div class="if">Idę spać, rób beze mnie</div><div class="then note">„autopilot” <small>decyzje spisane na końcu</small></div>
     <div class="if">Dużo czytania i mechanicznych zmian</div><div class="then note">„orchestrate” <small>tańsi subagenci</small></div>
-    <div class="if">Raz w tygodniu: czy dokumentacja nie kłamie</div><div class="then note">„garden” <small>sprzątanie</small></div>
+    <div class="if">Raz w tygodniu: czy dokumentacja nie kłamie</div><div class="then note">„garden” <small>/suwgate:garden</small></div>
   </div>
 </section>
 
@@ -431,7 +431,7 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
     <div><span class="ico">🚧</span><h4>Push bez „ship” odrzucony</h4><p>agent nie ominie drogi do PR</p><div class="foot"><span class="tag ok">suwgate</span></div></div>
     <div><span class="ico">🧱</span><h4>Pełna bramka w CI</h4><p>raz, na pull requeście</p><div class="foot"><span class="tag ok">suwgate</span></div></div>
     <div><span class="ico">✋</span><h4>Pytanie przed merge</h4><p>merge do głównej gałęzi i force-push wymagają Twojej zgody</p><div class="foot"><span class="tag accent">suwagent</span></div></div>
-    <div><span class="ico">🔍</span><h4>Osobny recenzent</h4><p>inny agent czyta diff, Ty nie musisz</p><div class="foot"><span class="tag accent">suwagent</span></div></div>
+    <div><span class="ico">🔍</span><h4>Osobny recenzent</h4><p>czyta diff zamiast Ciebie; mała zmiana go pomija</p><div class="foot"><span class="tag accent">suwagent</span></div></div>
     <div><span class="ico">📄</span><h4>Strony zamiast ścian tekstu</h4><p>spec, plan, PR proof jako strony do przeglądu</p><div class="foot"><span class="tag accent">suwagent</span></div></div>
   </div>
 </section>
@@ -446,29 +446,39 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
   <div class="strip"><span class="lbl">Reszty nie musisz znać</span> pozostałe umiejętności i komendy to narzędzia agenta, nie Twoje</div>
 </section>
 
+
+<section id="kto-co">
+  <h2>Dwa pluginy · Kto co robi</h2>
+  <div class="cards" style="--cols:2">
+    <div><span class="ico">📄</span><h4>suwagent</h4><p>strony do przeglądu (spec, plan, recap, PR proof, przegląd diffu) i sposoby pracy (autopilot, orchestrate)</p><div class="foot"><span class="tag accent">nie wie o suwgate</span></div></div>
+    <div><span class="ico">🧱</span><h4>suwgate</h4><p>bramka, haki, ship z upraszczaniem i przeglądem, garden, dashboard i dane dla agenta</p><div class="foot"><span class="tag ok">korzysta ze stron suwagenta</span></div></div>
+  </div>
+</section>
 <section id="agent-widzi">
   <h2>Agent · Co do niego dociera</h2>
   <div class="cols">
     <div><h4><span class="tag ok">zawsze</span> Od pierwszej chwili</h4>
       <ul>
-        <li><b>Twoja umowa i skrót metody</b>: około 6 KB, wstrzykiwane na start każdej sesji</li>
+        <li><b>Mapa pracy w 5 krokach</b>, Twoja umowa i skrót metody: około 6 KB na start każdej sesji</li>
+        <li><b>Żywy stan repozytorium</b>: wersja suwgate, brakujące haki, ostatnia bramka na tej gałęzi</li>
         <li><b>Lista umiejętności</b>: nazwa i jedno zdanie opisu każdej</li>
         <li><b>Reguły repozytorium</b>: <code>CLAUDE.md</code> → <code>AGENTS.md</code> → <code>AGENTS.shared.md</code></li>
       </ul></div>
     <div><h4><span class="tag warn">na żądanie</span> Dopiero gdy sam otworzy</h4>
       <ul>
-        <li><b>Pełna metoda</b>: osobny plik, 8,5 KB</li>
+        <li><b>Pełna metoda</b>: osobny plik, 7,4 KB</li>
         <li><b>Treść umiejętności</b>: ładuje się dopiero przy jej uruchomieniu</li>
-        <li><b>Dokumentacja suwgate</b> i specyfikacje repozytorium</li>
+        <li><b>Dane z dashboardu</b>: umiejętność <code>insights</code> czyta je jako dane</li>
+        <li><b>Specyfikacje</b> repozytorium i dokumentacja suwgate</li>
       </ul></div>
     <div><h4><span class="tag bad">nigdy sam</span> Jeśli nie zapyta</h4>
       <ul>
-        <li><b>Dashboard i statystyki</b> bramki</li>
+        <li><b>Ochrona gałęzi</b> na GitHubie: wymaga sieci</li>
         <li><b>Wynik CI</b></li>
         <li><b>Poprzednie sesje</b>: każda zaczyna od zera</li>
       </ul></div>
   </div>
-  <p class="when">Skrót metody mówi agentowi, że pełna metoda istnieje i gdzie leży. Nic go nie zmusza, żeby ją otworzył.</p>
+  <p class="when">Mapa i żywy stan przychodzą same, z haków startowych obu pluginów. Pełnej metody nic nie zmusza go otworzyć.</p>
 </section>
 
 <section id="agent-haki">
@@ -490,7 +500,7 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
     <div class="before"><h4><span class="tag bad">może pominąć</span></h4>
       <ul>
         <li>spec i plan przed kodem</li>
-        <li>osobny recenzent diffu</li>
+        <li>upraszczanie i recenzent wewnątrz „ship”</li>
         <li>strona PR proof</li>
         <li>przeczytanie pełnej metody</li>
         <li>sprawdzenie aktualnej dokumentacji zamiast pamięci</li>
