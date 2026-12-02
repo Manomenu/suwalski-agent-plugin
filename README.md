@@ -41,7 +41,7 @@ default also a private claude.ai artifact you can open and comment on from any d
 
 `/suwagent:visual-spec` first reads the living specs and routes each acceptance criterion on its own (a new spec, an existing spec, an edit or removal of an existing criterion, or nowhere), in a line of chat, so a feature's criteria don't all land in one new file by default; it waits only when a criterion would change or remove an existing promise. When `/suwagent:visual-spec` has written a spec, it checks it before the hand-off:
 are the guardrails of its criteria at the public boundary and worth their cost, does its prose repeat a
-criterion. The PR proof (`/suwagent:pr-proof`) is a calm page: one sentence on what changed for the user with the gate, the review path and what remains as state marks, then the result and what changed, with the situation and task collapsed. It tells a reviewer which of two paths a finished change
+criterion. The PR proof (`/suwagent:pr-proof`) is a short, calm story in STAR order (situation, task, action, result, what remains), with the gate, the review path and what remains as state marks under the title and one piece of evidence as the result. It tells a reviewer which of two paths a finished change
 takes: ordinary (read the spec, the guardrails page and the recap; a separate agent reads the diff) or
 careful (read the diff too), decided by a short always-careful list, not by a ladder of trust levels.
 A reviewer reads what a task changed in the specs from the spec files' diff in the merge request, never a link to the living spec, which also
