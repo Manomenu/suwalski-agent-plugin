@@ -2,7 +2,7 @@
 name: pr-proof
 description: Write the PR proof of a pull request, the one page the user reads instead of the diff. It tells the change as a short linear story (situation, task, action, result, what remains) that is read top to bottom in a minute, and leaves the details for the reader to ask about. The result is shown by kind of change: screenshots and video before and after for a UI change, one scenario before and after for a behaviour change, an evaluation table before and after for a model's behaviour, the behaviour after for a new feature. Recordings come from CI (the recordings artifact of the pull request's CI run, named `proof-media` unless the project's AGENTS.md names another), never from rerunning the tests. A screen CI recorded nothing for is still shown, as the agent's own screenshots of the running product, said to be its own. It refuses a refactor, optimisation, performance or stability change, which has nothing to show.
 when_to_use: Called by the project's ship flow after CI is green and the review is clean; or a developer working by hand asks for the page of a pull request or of the current branch, "pr-proof", "dowód PR", "pokaż przed i po".
-argument-hint: "[pull request number | empty for the current branch's]"
+argument-hint: "[pull request number | empty for the current branch's] [recordings: folders of the after and before recordings, or run ids]"
 ---
 
 # PR proof
@@ -106,6 +106,13 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
 ## Where the recordings come from
 
 Nothing is run again: the tests already ran once, in CI.
+
+**Handed-over recordings win over searching.** When the caller (the project's ship flow, or the
+user) names where the recordings are (folders with the after and the before recordings, or run
+ids), use exactly those and do not search. A caller that says a run recorded nothing means
+there is no recording for that side, and the rule for a screen without a recording (below)
+applies. The After and Before rules that follow are what this skill does when it is started by
+hand with no sources given.
 
 - **After**: the recordings artifact (`proof-media` unless the project's AGENTS.md names another) of the pull request's last green CI run
   (`gh run list --branch <branch>`, then `gh run download <id> -n <artifact name>`).

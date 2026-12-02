@@ -71,6 +71,14 @@ class Skills(unittest.TestCase):
                                  f"{path.relative_to(PLUGIN)} names the gate tool: what depends on the gate belongs to the gate"
                                  " tool's own plugin, and suwagent must work alone")
 
+    def test_pr_proof_uses_handed_over_recordings_instead_of_searching(self):
+        skill = (SKILLS / "pr-proof" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Handed-over recordings win over searching", skill)
+        self.assertIn("use exactly those and do not search", skill)
+        self.assertIn("recorded nothing means\nthere is no recording for that side", skill)
+        self.assertLess(skill.index("Handed-over recordings"), skill.index("- **After**"))
+        self.assertIn("recordings:", frontmatter(SKILLS / "pr-proof" / "SKILL.md")["argument-hint"])
+
     def test_the_hook_names_the_method_file_by_its_absolute_path(self):
         import subprocess
         out = subprocess.run(["sh", str(PLUGIN / "scripts" / "session-context.sh")], capture_output=True, text=True,
