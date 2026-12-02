@@ -63,9 +63,12 @@ EXPECTED = {
     "recap": ["tldr", "how", "acceptance", "review"],
     "guardrails": ["tldr", "gate", "coverage"],
     "review": ["tldr", "findings", "guards"],
-    "proof": ["situation", "task", "action", "result", "remaining"],
+    "proof": ["verdict", "remaining", "result", "action", "situation", "task"],
 }
-REQUIRED = {"proof": ("situation", "task", "action", "result")}
+REQUIRED = {"proof": ("verdict", "remaining", "result", "action", "situation", "task")}
+# A proof page reads in this order: the answer, what remains, the evidence, what changed, then the background on demand.
+PROOF_ORDER = ("verdict", "remaining", "result", "action", "situation", "task")
+SECTION_RE = re.compile(r"<section\b([^>]*)>(.*?)</section>", re.S)
 SOURCE_RE = re.compile(r'<(?:video|source)\b[^>]*\bsrc="([^"]+)"')
 MEDIA_FOLDERS = ("img/", "media/")
 
@@ -324,6 +327,24 @@ def cmd_criteria(a):
     sys.exit(1 if problems else 0)
 
 
+def proof_order_problems(body):
+    """(errors, warnings) of a proof page's order: verdict first, remaining second, result before action, situation and task after action."""
+    found = [(attrs(m[1]).get("data-role"), m[2]) for m in SECTION_RE.finditer(body)]
+    roles = [r for r, _ in found]
+    pos = {r: roles.index(r) for r in PROOF_ORDER if r in roles}
+    errors = []
+    if roles and roles[0] != "verdict" and "verdict" in pos:
+        errors.append('a proof page starts with <section data-role="verdict">: the answer comes first')
+    if "remaining" in pos and pos["remaining"] != 1:
+        errors.append('<section data-role="remaining"> comes second, right under the verdict')
+    for a, b in (("result", "action"), ("action", "situation"), ("action", "task")):
+        if a in pos and b in pos and pos[a] > pos[b]:
+            errors.append(f'<section data-role="{a}"> must come before <section data-role="{b}">')
+    warns = [f'<section data-role="{r}"> should sit inside a <details> with a one-line summary: the background is collapsed'
+             for r, inner in found if r in ("situation", "task") and "<details" not in inner]
+    return errors, warns
+
+
 def cmd_check(a):
     path = Path(a.path)
     text = path.read_text(encoding="utf-8")
@@ -373,6 +394,10 @@ def cmd_check(a):
                 errors.append(f'a {kind} page needs <section data-role="{role}">')
         elif role not in roles:
             warns.append(f'no <section data-role="{role}">; fine only when the {kind} truly has nothing for it')
+    if kind == "proof":
+        order_errors, order_warns = proof_order_problems(body)
+        errors += order_errors
+        warns += order_warns
     if body.count("<section") != body.count("</section>"):
         errors.append("unbalanced <section> tags")
     for q in re.findall(r"<fieldset\b.*?</fieldset>", body, re.S):

@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/hero-dark.png">
-  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → plan → recap, a 🟢🟡🔴 status line, hooks that ask before a merge, docs before code. 6 kinds of page, 16 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
+  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → plan → recap, a 🟢🟡🔴 status line, hooks that ask before a merge, docs before code. 6 kinds of page, 15 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
 </picture>
 
 ## Install
@@ -30,20 +30,16 @@ Requirements: `git` and `python3` (standard library only).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/flow-dark.png">
-  <img alt="One larger task: Size with task-triage (S: ticket and test, M: delta in the spec, L: spec and plan; each criterion is routed to a spec; you confirm in a word) → Spec (one living spec per feature: what and why, criteria with ids, decisions and rejected approaches; approve) → Plan (how, approve) → Build (only after approval, docs first, optionally autopilot or orchestrate, limit-guard) → Recap (what was built, criteria checked, the guardrails page: does each criterion have a check that fails), or recap deviations (only what differs) → Review and ship (agent-review reads the diff and names a guard per finding, pr-proof shows before and after, ship is the only way to a pull request, you approve and merging asks you). On every page: comment, answer questions, Approve or Request changes, Copy feedback for the agent. In git: plan, recap, guardrails, review and proof pages in .gitignore, only the final spec committed. Answers end with a status line: 🟢 done, 🟡 pending, 🔴 waiting for you." src="docs/visual/board/img/readme/flow-light.png" width="100%">
+  <img alt="One larger task: Spec (one living spec per feature: what and why, each criterion routed to a new spec, an existing spec or nowhere, criteria with ids, decisions and rejected approaches; approve) → Plan (how, approve) → Build (only after approval, docs first, optionally autopilot or orchestrate, limit-guard) → Recap (what was built, criteria checked, the guardrails page: does each criterion have a check that fails), or recap deviations (only what differs) → Review and ship (agent-review reads the diff and names a guard per finding, pr-proof shows before and after, ship is the only way to a pull request, you approve and merging asks you). On every page: comment, answer questions, Approve or Request changes, Copy feedback for the agent. In git: plan, recap, guardrails, review and proof pages in .gitignore, only the final spec committed. Answers end with a status line: 🟢 done, 🟡 pending, 🔴 waiting for you." src="docs/visual/board/img/readme/flow-light.png" width="100%">
 </picture>
 
 You don't have to remember any command: the agent offers each page in one line when a task is big
 enough. Every page is a self-contained HTML file in `docs/visual/<spec|plan|recap|guardrails|review|proof>/`, and by
 default also a private claude.ai artifact you can open and comment on from any device.
 
-`/suwagent:task-triage` is the one step before a spec. It sizes a task (S: a ticket and a test, M: a
-delta in the feature's living spec, L: a spec and a plan), names the spec it belongs to and, on M and L,
-routes each acceptance criterion on its own (a new spec, an existing spec, an edit or removal of an
-existing criterion, or nowhere), so a feature's criteria don't all land in one new file by default. You
-confirm in a word. When `/suwagent:visual-spec` has written a spec, it checks it before the hand-off:
+`/suwagent:visual-spec` first reads the living specs and routes each acceptance criterion on its own (a new spec, an existing spec, an edit or removal of an existing criterion, or nowhere), in a line of chat, so a feature's criteria don't all land in one new file by default; it waits only when a criterion would change or remove an existing promise. When `/suwagent:visual-spec` has written a spec, it checks it before the hand-off:
 are the guardrails of its criteria at the public boundary and worth their cost, does its prose repeat a
-criterion. The PR proof (`/suwagent:pr-proof`) tells a reviewer which of two paths a finished change
+criterion. The PR proof (`/suwagent:pr-proof`) is a calm page: one sentence on what changed for the user with the gate, the review path and what remains as state marks, then the result and what changed, with the situation and task collapsed. It tells a reviewer which of two paths a finished change
 takes: ordinary (read the spec, the guardrails page and the recap; a separate agent reads the diff) or
 careful (read the diff too), decided by a short always-careful list, not by a ladder of trust levels.
 A reviewer reads what a task changed in the specs from the spec files' diff in the merge request, never a link to the living spec, which also
@@ -156,12 +152,12 @@ This is what one looks like — [the recap of this repository](docs/visual/recap
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/skills-dark.png">
-  <img alt="Visual documents: visual-spec (what and why), visual-plan (how), visual-recap (what was built; deviations: only the differences from the spec), pr-proof (what changes for a user, before and after), visual-guardrails (criterion → guardrail matrix, judged by a separate agent that did not write the code), agent-review (a separate reviewer reads the diff; you read this page, not the diff). Ways of working: task-triage (S, M or L, each criterion routed, you confirm in a word), ship (simplify, suwgate ship, pull request, CI, review, PR proof; the only way to a pull request; never merges), mr-chain (you start it; stacked merge requests), autopilot (you start it), orchestrate (you start it; the main model decides, cheaper subagents do the volume), limit-guard (pauses near the plan's limits), mandatory-docs (automatic; official docs of the installed version), visual-readme (you start it), garden (you or a schedule start it; a weekly run over docs, the gate's own numbers and unused guard candidates), update (you start it)." src="docs/visual/board/img/readme/skills-light.png" width="100%">
+  <img alt="Visual documents: visual-spec (what and why), visual-plan (how), visual-recap (what was built; deviations: only the differences from the spec), pr-proof (what changes for a user, before and after), visual-guardrails (criterion → guardrail matrix, judged by a separate agent that did not write the code), agent-review (a separate reviewer reads the diff; you read this page, not the diff). Ways of working: ship (simplify, suwgate ship, pull request, CI, review, PR proof; the only way to a pull request; never merges), mr-chain (you start it; stacked merge requests), autopilot (you start it), orchestrate (you start it; the main model decides, cheaper subagents do the volume), limit-guard (pauses near the plan's limits), mandatory-docs (automatic; official docs of the installed version), visual-readme (you start it), garden (you or a schedule start it; a weekly run over docs, the gate's own numbers and unused guard candidates), update (you start it)." src="docs/visual/board/img/readme/skills-light.png" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/choose-dark.png">
-  <img alt="Which one, when: a typo or question → just done; a task starts and its size is not obvious → task-triage; details still open → visual-spec; requirements clear → visual-plan; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work finished → visual-recap; only what differs from the spec → visual-recap deviations; is the spec really guarded on the gate → visual-guardrails; a change is ready for review → agent-review; the change is built and committed → ship, then pr-proof; once a week → garden; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
+  <img alt="Which one, when: a typo or question → just done; details still open → visual-spec; requirements clear → visual-plan; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work finished → visual-recap; only what differs from the spec → visual-recap deviations; is the spec really guarded on the gate → visual-guardrails; a change is ready for review → agent-review; the change is built and committed → ship, then pr-proof; once a week → garden; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
 </picture>
 
 All skills are invoked as `/suwagent:<name>`. The agent starts `autopilot`, `orchestrate`, `mr-chain`, `garden`, `visual-readme` and `update` only when you ask
@@ -262,7 +258,7 @@ The working agreement is plain Markdown that a `SessionStart` hook adds to every
 | :- | :- |
 | [`working-with-user.md`](plugins/suwagent/hooks/context/working-with-user.md) | language, length, pictures over prose, no raw code, honest status (always on) |
 | [`visual-workflow.md`](plugins/suwagent/hooks/context/visual-workflow.md) | when to offer each page, which way of working to recommend, and a pointer to the method |
-| [`method.md`](plugins/suwagent/hooks/context/method.md) | the method, read by the agent when a task needs it (not printed at session start, which Claude Code caps at 10,000 characters): triage, one living spec per feature, criteria as guardrails, contracts on boundaries, the gate, two review paths, brownfield order, where each thing lives in a repository |
+| [`method.md`](plugins/suwagent/hooks/context/method.md) | the method, read by the agent when a task needs it (not printed at session start, which Claude Code caps at 10,000 characters): sizing, one living spec per feature, criteria as guardrails, contracts on boundaries, the gate, two review paths, brownfield order, where each thing lives in a repository |
 | [`quick-recap.md`](plugins/suwagent/hooks/context/quick-recap.md) | the 🟢 🟡 🔴 status line |
 | [`mandatory-docs.md`](plugins/suwagent/hooks/context/mandatory-docs.md) | docs before code |
 
@@ -324,7 +320,7 @@ plugins/suwagent/
   skills/visual-{spec,plan,recap,guardrails}/  the visual document skills (SKILL.md each)
   skills/visual-readme/             the README told in pictures, from a board page
   skills/mandatory-docs/            docs-before-code procedure
-  skills/task-triage/ agent-review/ ship/ pr-proof/   the method around the pages
+  skills/agent-review/ ship/ pr-proof/   the method around the pages
   skills/garden/                    the weekly gardening run
   agents/shipper.md reviewer.md     the subagents of ship and agent-review (the reviewer cannot edit)
   skills/autopilot/ orchestrate/ limit-guard/   ways of working

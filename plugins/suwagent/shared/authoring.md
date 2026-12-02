@@ -159,7 +159,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py" check docs/visual/board/readme.h
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py" render docs/visual/board/readme.html --picture
 ```
 
-- A board has no table of contents, no feedback bar and no date in its name: it is the
+- A board has no feedback bar and no date in its name: it is the
   source of the pictures, edited and rendered again whenever they need to change.
 - Write one `<section id="hero">` per picture, built from the picture blocks in
   components.md (and any other block). A section is about one screen at most.
@@ -180,7 +180,8 @@ shoots one section of a spec, plan or recap (`--only tldr`, `--only how`), `--th
 A page carries its own copy of the template's CSS and JS, so it keeps working on its own and
 doesn't change when the plugin does. To give an older page the current blocks and fixes,
 run `vdoc.py refresh <page>`: it swaps the frame for the current template's and keeps the
-`<html>` tag, the title and the content.
+`<html>` tag, the title and the content. Pages have one centred column and no table of
+contents; a refreshed older page loses its side contents too.
 
 ## Header (same for every kind)
 

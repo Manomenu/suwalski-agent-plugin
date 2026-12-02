@@ -57,16 +57,9 @@ th { background: var(--card); font-weight: 600; }
 tr:last-child td { border-bottom: 0; }
 .table-wrap { overflow-x: auto; }
 
-.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 40px; max-width: 1240px; margin: 0 auto; padding: 32px 24px 140px; }
-.toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; font-size: .87rem; }
-.toc .toc-title { font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; margin-bottom: .6em; }
-.toc a { display: block; color: var(--muted); text-decoration: none; padding: .25em .6em; border-left: 2px solid var(--line); }
-.toc a:hover, .toc a.active { color: var(--ink); border-left-color: var(--accent); }
+.layout { max-width: 970px; margin: 0 auto; padding: 32px 24px 140px; }
 main { min-width: 0; }
-@media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; padding: 20px 16px 160px; gap: 0; }
-  .toc { display: none; }
-}
+@media (max-width: 900px) { .layout { padding: 20px 16px 160px; } }
 
 /* header */
 .doc-head { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 22px 26px; box-shadow: var(--shadow); margin-bottom: 26px; }
@@ -335,10 +328,43 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
 .strip > .lbl { font-weight: 700; color: var(--note); text-transform: uppercase; font-size: .72rem; letter-spacing: .07em; margin-right: 4px; }
 
 /* a board: a page of picture panels (vdoc.py new board), one <section id> per picture */
-[data-kind="board"] .layout { grid-template-columns: minmax(0, 1fr); max-width: 1008px; }
-[data-kind="board"] .toc { display: none; }
+[data-kind="board"] .layout { max-width: 1008px; }
 [data-kind="board"] main > section > h2:first-child { padding-right: 0; }
 [data-kind="board"] main > section { padding-bottom: 22px; }
+/* a PR proof: calm, one narrow column read top to bottom; no cards, no side navigation, no per-section comments;
+   neutral greys, colour only on the state marks (.mark.holds / .broken) and the before/after captions of media */
+[data-kind="proof"] .layout { max-width: 808px; }
+[data-kind="proof"] .doc-head { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin-bottom: 28px; }
+[data-kind="proof"] .doc-kind { background: none; color: var(--muted); padding: 0; border-radius: 0; font-weight: 600; letter-spacing: .08em; }
+[data-kind="proof"] .doc-head h1 { font-size: 1.7rem; margin: .3em 0 0; }
+[data-kind="proof"] .doc-meta { margin-top: .5em; }
+[data-kind="proof"] .doc-nav a, [data-kind="proof"] .doc-nav a[aria-current] { border: 0; background: none; color: var(--muted); padding: 0 .4em 0 0; }
+[data-kind="proof"] main > section { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin: 0 0 34px; }
+[data-kind="proof"] main > section > h2:first-child { margin: 0 0 .5em; padding-right: 0; font-size: 1.1rem; }
+[data-kind="proof"] main > section[data-role="result"], [data-kind="proof"] main > section[data-role="situation"] { border-top: 1px solid var(--line); padding-top: 26px; }
+[data-kind="proof"] [data-role="verdict"] > h2:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+[data-kind="proof"] [data-role="verdict"] .lead { font-size: 1.3rem; line-height: 1.4; font-weight: 600; margin: 0 0 .7em; }
+[data-kind="proof"] .marks { display: flex; flex-wrap: wrap; gap: .3em 1.4em; margin: 0; padding: 0; list-style: none; font-size: .92rem; color: var(--muted); }
+[data-kind="proof"] .mark::before { content: ""; display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: currentColor; margin-right: .5em; opacity: .55; }
+[data-kind="proof"] .mark.holds { color: var(--ok); } [data-kind="proof"] .mark.broken { color: var(--bad); }
+[data-kind="proof"] .mark.holds::before, [data-kind="proof"] .mark.broken::before { opacity: 1; }
+[data-kind="proof"] .step-lead { margin: 1.4em 0 .4em; font-weight: 600; }
+[data-kind="proof"] table { background: none; border-radius: 0; box-shadow: none; }
+[data-kind="proof"] th { background: none; color: var(--muted); font-weight: 600; }
+[data-kind="proof"] .media-pair { margin: .5em 0 1em; }
+[data-kind="proof"] .media-pair .media { border: 0; background: none; padding: 0; }
+[data-kind="proof"] .media-pair .media.before, [data-kind="proof"] .media-pair .media.after { border-top: 0; }
+[data-kind="proof"] .media-pair img, [data-kind="proof"] .media-pair video, [data-kind="proof"] main img, [data-kind="proof"] main video { max-width: 100%; height: auto; display: block; }
+[data-kind="proof"] .media-pair img, [data-kind="proof"] .media-pair video { border: 1px solid var(--line); }
+[data-kind="proof"] figcaption { font-size: .85rem; color: var(--muted); margin-top: .4em; }
+[data-kind="proof"] .media.before figcaption { color: var(--bad); } [data-kind="proof"] .media.after figcaption { color: var(--ok); }
+[data-kind="proof"] details { margin: 0; }
+[data-kind="proof"] details > summary { cursor: pointer; font-weight: 600; color: var(--ink); list-style-position: inside; }
+[data-kind="proof"] details[open] > summary { margin-bottom: .6em; }
+[data-kind="proof"] .muted { color: var(--muted); font-size: .9rem; }
+[data-kind="proof"] .feedback-bar { box-shadow: none; background: var(--bg); }
+[data-kind="proof"] .feedback-bar .inner { max-width: 808px; }
+[data-kind="proof"] .feedback-bar button.primary { background: var(--card); color: var(--ink); border-color: var(--line); font-weight: 400; }
 /* #only=<id>: the element alone, for vdoc.py shot / render */
 .vdoc-frame { padding: 24px; }
 .vdoc-frame > * { margin: 0 !important; }
@@ -367,12 +393,11 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
 .copy-fallback { position: fixed; inset: 10% 10%; z-index: 30; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
 .copy-fallback textarea { flex: 1; font-family: var(--mono); }
 @media (max-width: 760px) { .feedback-bar .inner { padding: 8px 16px; grid-template-columns: auto 1fr auto auto; grid-template-areas: "verdict copy clear theme" "text text text text"; } .feedback-bar .copy { justify-self: end; } }
-@media print { .feedback-bar, .sec-comment-btn, .ac-explain, .toc { display: none !important; } .layout { display: block; } main > section { break-inside: avoid-page; box-shadow: none; } }
+@media print { .feedback-bar, .sec-comment-btn, .ac-explain { display: none !important; } main > section { break-inside: avoid-page; box-shadow: none; } }
 </style>
 </head>
 <body>
 <div class="layout">
-<nav class="toc" aria-label="Contents"></nav>
 <main>
 <!-- CONTENT START -->
 
@@ -386,7 +411,7 @@ const root = document.documentElement;
 const lang = (root.dataset.lang || root.lang || "en").slice(0, 2);
 const T = {
   en: { decision: "Decision", risk: "Risk", warn: "Watch out", note: "Note", ok: "Verified", assumption: "Assumption",
-        chosen: " ✓ chosen", recommended: "recommended", donewhen: "Done when: ", before: "Before", after: "After", contents: "Contents",
+        chosen: " ✓ chosen", recommended: "recommended", donewhen: "Done when: ", before: "Before", after: "After", 
         comment: "💬 Comment", commented: "💬 Commented", commentPh: "Your comment on this section for the agent…",
         otherPh: "Your own answer or a note…", generalPh: "General feedback for the agent…",
         approve: "✅ Approve", changes: "✏️ Request changes", copy: "Copy feedback for the agent",
@@ -408,7 +433,7 @@ const T = {
         acMany: "Answer one short section per criterion, then a table: criterion | guardrails | verdict | biggest gap.",
         acNoEdit: "Do not change any code or files: this is an explanation for a human reviewer." },
   pl: { decision: "Decyzja", risk: "Ryzyko", warn: "Uwaga", note: "Notatka", ok: "Zweryfikowane", assumption: "Założenie",
-        chosen: " ✓ wybrane", recommended: "rekomendowane", donewhen: "Gotowe, gdy: ", before: "Przed", after: "Po", contents: "Spis treści",
+        chosen: " ✓ wybrane", recommended: "rekomendowane", donewhen: "Gotowe, gdy: ", before: "Przed", after: "Po", 
         comment: "💬 Skomentuj", commented: "💬 Skomentowane", commentPh: "Twój komentarz do tej sekcji dla agenta…",
         otherPh: "Własna odpowiedź albo uwaga…", generalPh: "Uwagi ogólne dla agenta…",
         approve: "✅ Zatwierdzam", changes: "✏️ Poprawki", copy: "Kopiuj feedback dla agenta",
@@ -505,18 +530,14 @@ document.querySelectorAll(".media-pair").forEach(pair => {
 document.querySelectorAll("main table:not(.code)").forEach(tb => { if (!tb.parentElement.classList.contains("table-wrap")) { const w = el("div", { class: "table-wrap" }); tb.replaceWith(w); w.append(tb); } });
 
 const board = root.dataset.kind === "board";
+const proof = root.dataset.kind === "proof";
 
-/* table of contents */
-const toc = document.querySelector(".toc");
+/* every section gets an id: the key of its comment */
 const secs = [...document.querySelectorAll("main > section")];
-toc.append(el("div", { class: "toc-title" }, esc(S.contents)));
 secs.forEach((s, i) => {
-  const h = s.querySelector("h2"); if (!h) return;
-  if (!s.id) s.id = "s-" + (h.textContent.toLowerCase().normalize("NFD").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "") || i);
-  const a = el("a", { href: "#" + s.id }); a.textContent = h.textContent; toc.append(a);
+  const h = s.querySelector("h2"); if (!h || s.id) return;
+  s.id = "s-" + (h.textContent.toLowerCase().normalize("NFD").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "") || i);
 });
-const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) toc.querySelectorAll("a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "0px 0px -70% 0px" });
-secs.forEach(s => obs.observe(s));
 
 /* ---------- feedback ---------- */
 /* the repository path set by vdoc.py: stable across artifact versions, unlike location.pathname */
@@ -527,7 +548,7 @@ const fb = Object.assign({ sections: {}, answers: {}, other: {}, general: "", ve
 const persist = () => { store.save(fb); updateCount(); };
 
 secs.forEach(s => {
-  const h = s.querySelector("h2"); if (!h || board) return;
+  const h = s.querySelector("h2"); if (!h || board || proof) return;
   const btn = el("button", { class: "sec-comment-btn", type: "button" });
   const box = el("div", { class: "sec-comment" });
   const ta = el("textarea", { placeholder: S.commentPh, rows: "2" });
