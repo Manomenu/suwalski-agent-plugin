@@ -55,14 +55,21 @@ class Skills(unittest.TestCase):
             for name in ("criteria-triage", "spec-review", "visual-deviation", "task-triage"):
                 self.assertNotIn(name, text, f"{path} still names {name}")
 
-    def test_ship_and_garden_moved_to_the_suwgate_plugin(self):
+    def test_ship_and_garden_moved_out_of_suwagent(self):
         for name in ("ship", "garden"):
             self.assertFalse((SKILLS / name).exists(), name)
         self.assertFalse((PLUGIN / "agents" / "shipper.md").exists())
         for path in list(PLUGIN.rglob("*.md")) + list(PLUGIN.rglob("*.json")):
             text = path.read_text(encoding="utf-8")
-            for stale in ("suwagent:ship", "suwagent:garden", "suwagent:shipper", "suwagent:reviewer"):
+            for stale in ("suwagent:ship", "suwagent:garden", "suwagent:shipper"):
                 self.assertNotIn(stale, text, f"{path} still names {stale}")
+
+    def test_suwagent_does_not_know_the_gate_tool(self):
+        for path in PLUGIN.rglob("*"):
+            if path.is_file() and path.suffix in (".md", ".json", ".py", ".sh", ".html", ".yml", ".yaml", ".txt"):
+                self.assertNotIn("suwgate", path.read_text(encoding="utf-8", errors="replace").lower(),
+                                 f"{path.relative_to(PLUGIN)} names the gate tool: what depends on the gate belongs to the gate"
+                                 " tool's own plugin, and suwagent must work alone")
 
     def test_the_hook_names_the_method_file_by_its_absolute_path(self):
         import subprocess

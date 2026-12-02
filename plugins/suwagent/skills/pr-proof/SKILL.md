@@ -1,7 +1,7 @@
 ---
 name: pr-proof
-description: Write the PR proof of a pull request, the one page the user reads instead of the diff. It tells the change as a short linear story (situation, task, action, result, what remains) that is read top to bottom in a minute, and leaves the details for the reader to ask about. The result is shown by kind of change: screenshots and video before and after for a UI change, one scenario before and after for a behaviour change, an evaluation table before and after for a model's behaviour, the behaviour after for a new feature. Recordings come from CI (the proof-media artifact of suwgate's gate.yml), never from rerunning the tests. A screen CI recorded nothing for is still shown, as the agent's own screenshots of the running product, said to be its own. It refuses a refactor, optimisation, performance or stability change, which has nothing to show.
-when_to_use: Called by /suwgate:ship after CI is green and the review is clean; or a developer working by hand asks for the page of a pull request or of the current branch, "pr-proof", "dowód PR", "pokaż przed i po".
+description: Write the PR proof of a pull request, the one page the user reads instead of the diff. It tells the change as a short linear story (situation, task, action, result, what remains) that is read top to bottom in a minute, and leaves the details for the reader to ask about. The result is shown by kind of change: screenshots and video before and after for a UI change, one scenario before and after for a behaviour change, an evaluation table before and after for a model's behaviour, the behaviour after for a new feature. Recordings come from CI (the recordings artifact of the pull request's CI run, named `proof-media` unless the project's AGENTS.md names another), never from rerunning the tests. A screen CI recorded nothing for is still shown, as the agent's own screenshots of the running product, said to be its own. It refuses a refactor, optimisation, performance or stability change, which has nothing to show.
+when_to_use: Called by the project's ship flow after CI is green and the review is clean; or a developer working by hand asks for the page of a pull request or of the current branch, "pr-proof", "dowód PR", "pokaż przed i po".
 argument-hint: "[pull request number | empty for the current branch's]"
 ---
 
@@ -101,17 +101,17 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
    fails for another reason (and whose task it is). One line ("Nic") when nothing remains.
 7. The last line: "Szczegóły na pytanie:" followed by what can be asked for (the runs, traces,
    the prompt or the diff before and after, the agent-review page, the exceptions this pull
-   request added to `suwgate.yml`).
+   request added to the gate's configuration).
 
 ## Where the recordings come from
 
 Nothing is run again: the tests already ran once, in CI.
 
-- **After**: the `proof-media` artifact of the pull request's last green run
-  (`gh run list --branch <branch>`, then `gh run download <id> -n proof-media`).
-- **Before**: the `proof-media` artifact of the run that stamped the tree of `master`'s head:
-  read the `ci/tree` commit status of that commit (`gh api repos/{owner}/{repo}/commits/<sha>/statuses`),
-  whose target URL names the run. A test that is new in this pull request has no before.
+- **After**: the recordings artifact (`proof-media` unless the project's AGENTS.md names another) of the pull request's last green CI run
+  (`gh run list --branch <branch>`, then `gh run download <id> -n <artifact name>`).
+- **Before**: the same artifact of the last green CI run on `master`'s head commit
+  (`gh run list --branch master`, then `gh run download`). A test that is new in this pull
+  request has no before.
 - Copy the files you show into `media/` next to the page, named after the page, and pass each
   in `files` when publishing.
 - No recording of a screen the change added or changed (no e2e test walks it, or the repository

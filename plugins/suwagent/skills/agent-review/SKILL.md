@@ -25,22 +25,15 @@ tree when the branch has no commits of its own).
 
 ## Rules
 
-- **A separate reviewer.** When the suwgate plugin is installed, start its agent
-  `suwgate:reviewer` (the Agent tool, `subagent_type` `suwgate:reviewer`; a different model from
-  the author when one is available) with the branch, merge request or range to read, the spec's
-  slug and the guardrails page. It has a clean context and no tool that edits files: it reports.
-  When it is not installed, start a general-purpose subagent with a clean context and the same
-  inputs, and this fixed instruction: *You are read-only: you edit nothing and run no command that
-  changes the tree or the repository (`git diff`, `git log`, `git show` and reading files only).
-  Read the diff with the spec and the guardrails page and judge the code: bugs, unhandled edge
-  cases, duplicated logic, needless complexity, security slips, and anything the diff does beyond
-  the spec; never whether the spec is right. Return findings, worst first, each with `file:line`,
-  what fails and how, a severity (blocker, should fix, nit) and the guard that would have caught
-  it (a type, a lint rule, a test at the public boundary, a hook, a suwgate guard, or none).*
+- **A separate reviewer.** Start the agent `suwagent:reviewer` (the Agent tool, `subagent_type`
+  `suwagent:reviewer`; a different model from the author when one is available) with the
+  branch, merge request or range to read, the spec's slug and the guardrails page. It has a
+  clean context and no tool that edits files, so it cannot change the code: it reports. Its rules (diff
+  level only, evidence, severities) are in `agents/reviewer.md`; do not restate them to it.
   This session never reviews the change it wrote and writes the page from the reviewer's report. If
   this session wrote nothing of the change, it may review directly, and the page says so.
 - **Every finding has a `guard`**: the lowest check that would have caught it before review (a
-  type, a lint rule, a test at the public boundary, a hook, a suwgate guard, or `none`), in a few
+  type, a lint rule, a test at the public boundary, a hook, a guard of the project's gate, or `none`), in a few
   words. A finding whose guard is not `none` is a guard candidate; the owner decides which become
   rules (method.md, section 5). Check the guard the reviewer names exists as something
   that could be added, not as a wish.
@@ -52,7 +45,7 @@ tree when the branch has no commits of its own).
 ## Sections, in order
 
 1. **Header**, `doc-kind` "Review", status `done`, the branch and commit in the meta line,
-   the nav links `vdoc.py links` prints, and one line saying who reviewed (the `suwgate:reviewer` agent or the fallback subagent,
+   the nav links `vdoc.py links` prints, and one line saying who reviewed (the `reviewer` agent,
    and its model when known).
 2. `tldr`: 🟢 (nothing above nit), 🟡 (should-fix findings) or 🔴 (a blocker), the counts per
    severity, and in one sentence whether the diff stays inside the spec.
