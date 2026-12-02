@@ -44,7 +44,11 @@ Start from the main branch, up to date and clean; if the tree is dirty, say so a
   it is not a fix: it goes on the list.
 - **Everything else** goes on one short list in chat: at most ten lines, most valuable first, each line
   one finding and who decides (the owner, or the next task). More than ten: keep the ten that save
-  the most work and say how many were left out. End with the status line.
+  the most work and say how many were left out.
+- **Leave a trace**, when the repository has suwgate: as the last step run
+  `suwgate garden-ran docs=<n> gate=<n> guards=<n>` with the number of findings of steps 1, 2 and 3
+  (zero counts too). `suwgate dashboard` shows the date and these numbers as the last cleaning run.
+  A suwgate without this command: skip it and say so. End with the status line.
 
 ## Scheduling it weekly
 
