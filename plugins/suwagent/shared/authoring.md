@@ -13,7 +13,7 @@ spatial, real names (files, functions, fields) instead of vague nouns, and nothi
 
 ## Where the files go
 
-One folder per kind. The spec, plan, recap, deviation, guardrails and review page of the same piece of work
+One folder per kind. The spec, plan, recap, deviation, guardrails, review and PR proof page of the same piece of work
 share one file name, so they find and link to each other:
 
 ```
@@ -23,6 +23,7 @@ docs/visual/recap/2026-10-25-export-csv.html
 docs/visual/deviation/2026-10-25-export-csv.html
 docs/visual/guardrails/2026-10-25-export-csv.html
 docs/visual/review/2026-10-25-export-csv.html
+docs/visual/proof/2026-10-25-export-csv.html
 docs/visual/recap/claude-artifacts.md      ← links to the published artifacts of this folder
 ```
 
