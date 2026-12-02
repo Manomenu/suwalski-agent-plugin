@@ -22,7 +22,7 @@ SITUATION, TASK, ACTION, REMAINING = sec("situation"), sec("task"), sec("action"
 HEADER = '<header class="doc-head"><span class="doc-kind">PR proof</span><h1>T</h1><ul class="marks"><li class="mark holds">gate 1/1</li></ul></header>\n'
 
 
-def result(inner="<p>Before and after.</p>"):
+def result(inner="<p>Before and after.</p><table><tr><td>5/17</td><td>15/17</td></tr></table>"):
     return sec("result", inner)
 
 
@@ -88,33 +88,54 @@ class ProofKind(unittest.TestCase):
     def test_check_warns_on_more_than_three_list_items(self):
         checked = self.check(HEADER + SITUATION + TASK + sec("action", "<ul><li>a</li><li>b</li><li>c</li><li>d</li></ul>") + result() + REMAINING)
         self.assertEqual(0, checked.returncode, checked.stdout)
-        self.assertIn('WARN  <section data-role="action"> has 4 list items (max 3): keep the ones that matter', checked.stdout)
+        self.assertIn('WARN  <section data-role="action"> has 4 list items outside its evidence (max 3): keep the ones that matter', checked.stdout)
 
     def test_check_warns_on_a_section_of_more_than_sixty_words(self):
         checked = self.check(HEADER + sec("situation", "<p>" + "word " * 70 + "</p>") + TASK + ACTION + result() + REMAINING)
         self.assertEqual(0, checked.returncode, checked.stdout)
-        self.assertIn('WARN  <section data-role="situation"> has 71 words (max 60): cut it to 1-3 short sentences', checked.stdout)
+        self.assertIn('WARN  <section data-role="situation"> has 71 words of prose (max 60): cut it to 1-3 short sentences', checked.stdout)
 
-    def test_check_warns_on_two_evidence_blocks_in_the_result(self):
-        checked = self.check(star(result("<table><tr><td>a</td></tr></table><table><tr><td>b</td></tr></table>")))
-        self.assertIn('WARN  <section data-role="result"> has 2 evidence blocks (a table, a media pair or a steps list; max 1): keep the strongest', checked.stdout)
+    def test_check_warns_when_the_result_has_no_evidence(self):
+        checked = self.check(star(result("<p>Wszystko działa.</p>")))
+        self.assertEqual(0, checked.returncode, checked.stdout)
+        self.assertIn('WARN  <section data-role="result"> has no evidence: show a media-pair (screenshots or video, before and after), a figure, a steps list or a table', checked.stdout)
 
-    def test_check_warns_on_result_words_outside_the_evidence_but_not_inside_it(self):
-        long_table = "<table><tr><td>" + "cell " * 120 + "</td></tr></table>"
-        self.assertNotIn("outside its evidence", self.check(star(result("<p>One.</p>" + long_table))).stdout)
-        checked = self.check(star(result("<p>" + "word " * 90 + "</p>")))
-        self.assertIn('WARN  <section data-role="result"> has 91 words outside its evidence (max 80): cut it to one sentence above the evidence', checked.stdout)
+    def test_check_does_not_limit_the_evidence_in_the_result(self):
+        many = ("<p>Jeden.</p><table><tr><td>" + "cell " * 200 + "</td></tr></table><p>Dwa.</p><table><tr><td>b</td></tr></table>"
+                '<p>Trzy.</p><ol class="steps"><li><p>a</p></li><li><p>b</p></li><li><p>c</p></li><li><p>d</p></li></ol>'
+                '<p>Cztery.</p><div class="media-pair"><figure class="media after"><img src="x.png"><figcaption>' + "word " * 100 + "</figcaption></figure></div>")
+        (self.page.parent / "x.png").write_bytes(b"x")
+        checked = self.check(star(result(many.replace('src="x.png"', 'src="img/x.png"'))))
+        self.assertNotIn("WARN", checked.stdout.replace("ERROR image img/x.png", ""))
+        self.assertNotIn("list items", checked.stdout)
 
-    def test_check_warns_when_the_page_has_more_than_250_words(self):
+    def test_check_warns_on_a_paragraph_of_three_sentences(self):
+        checked = self.check(star(result("<p>Raz. Dwa. Trzy zdania.</p><table><tr><td>a</td></tr></table>")))
+        self.assertIn('WARN  <section data-role="result"> has a paragraph of 3 sentences (max 2): cut it to 1-2 short sentences', checked.stdout)
+
+    def test_check_warns_on_a_long_list_in_the_result_outside_the_evidence(self):
+        checked = self.check(star(result("<ul><li>a</li><li>b</li><li>c</li><li>d</li></ul><table><tr><td>a</td></tr></table>")))
+        self.assertIn('WARN  <section data-role="result"> has 4 list items outside its evidence (max 3): keep the ones that matter', checked.stdout)
+
+    def test_check_warns_when_the_prose_of_the_page_has_more_than_250_words(self):
         page = HEADER + "".join(sec(r, "<p>" + "word " * 50 + "</p>") for r in ("situation", "task", "action", "result", "remaining"))
         checked = self.check(page)
         self.assertEqual(0, checked.returncode, checked.stdout)
-        self.assertRegex(checked.stdout, r"WARN  the page has \d+ words \(max 250\): a proof is read in a minute; the reader asks for the rest")
+        self.assertRegex(checked.stdout, r"WARN  the page has \d+ words of prose outside its evidence \(max 250\): a proof is read in a minute; the reader asks for the rest")
+
+    def test_words_in_the_evidence_and_the_header_are_not_counted(self):
+        table = "<table><tr><td>" + "cell " * 300 + "</td></tr></table>"
+        checked = self.check(star(result("<p>Tabela.</p>" + table)))
+        self.assertNotIn("words of prose", checked.stdout)
 
     def test_the_components_example_passes_check_cleanly_on_a_new_page(self):
         text = COMPONENTS.read_text(encoding="utf-8")
         section = text[text.index("## PR proof (STAR)"):text.index("## Before / after media")]
         example = re.search(r"```html\n(.*?)```", section, re.S)[1]
+        self.assertIn("media-pair", example)
+        for src in re.findall(r'src="((?:img|media)/[^"]+)"', example):
+            (self.page.parent / src).parent.mkdir(exist_ok=True)
+            (self.page.parent / src).write_bytes(b"x")
         checked = self.check(example)
         self.assertEqual(0, checked.returncode, checked.stdout)
         self.assertNotIn("WARN", checked.stdout)

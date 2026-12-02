@@ -31,15 +31,17 @@ reason ("no spec and no snapshot changed: behaviour unchanged"), and stop.
 ## How it reads
 
 One story in STAR order (situation, task, action, result, what remains), read top to bottom in
-about a minute, in the language of the conversation. Every section is 1-3 short sentences or
-at most 3 bullets, and every sentence is about what a user, a client or a caller of the product
-sees, never about the code or the process. `result` shows ONE piece of evidence, the strongest,
-with one sentence above it. No details, no collapsed parts, no lists of tests, no file names, no
-numbers that are not the evidence, no diffs, no code, no list of commits, no restating the
-spec. Anything else the reader wants, they ask for in the conversation: the last line names
-what can be asked for. The look is calm: one narrow column, no cards, no table of contents,
-colour only on the state marks in the header. `vdoc.py check` enforces the order and warns
-when a section runs long.
+about a minute, in the language of the conversation. The light rule is about TEXT: every prose
+paragraph is at most 2 short sentences, every list outside the evidence at most 3 bullets, and
+the prose of the whole page at most 250 words. Every sentence is about what a user, a client or
+a caller of the product sees, never about the code or the process. The evidence in `result` is
+not counted and is not trimmed: the reader should SEE how it looks, so show the screenshots,
+recordings, steps or table the kind of change calls for. No details, no collapsed parts, no
+lists of tests, no file names, no numbers that are not the evidence, no diffs, no code, no list
+of commits, no restating the spec. Anything else the reader wants, they ask for in the
+conversation: the last line names what can be asked for. The look is calm: one narrow column,
+no cards, no table of contents, colour only on the state marks in the header. `vdoc.py check`
+enforces the order and warns when the text runs long or `result` has no evidence.
 
 ## Sections, in order
 
@@ -62,13 +64,19 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
 4. `action`: what changed, at most 3 bullets, each named by its behaviour. A spec that was
    added or changed, or how the criteria are checked, is at most one sentence here, never a
    section of its own.
-5. `result`: one sentence saying what the evidence shows, then ONE piece of it, by kind of change:
-   - UI: one `media-pair` of the screen that changed (screenshot or the e2e video);
-   - behaviour: one real interaction as `steps`, or the `media-pair` of its video;
-   - a model's behaviour (a prompt, an agent, a writer): one small `table` of the evaluation
-     before and after, the setup and the number of runs in the sentence above;
+5. `result`: the evidence, by kind of change; each piece is opened by one short sentence
+   saying what it shows:
+   - UI: a `media-pair` per screen that changed (screenshot, and the video of the e2e test that
+     walks it), before and after;
+   - behaviour: one real interaction as `steps`, the same steps before and after, and the
+     `media-pair` of its video;
+   - a model's behaviour (a prompt, an agent, a writer): a `table` of the evaluation before and
+     after (the setup and the number of runs in one line above it), then the checks that guard
+     exactly the promised behaviour, run by run; a hand count of real answers when one exists;
    - new feature: the scenario and its video after only.
-   Numbers only from runs that happened; name the runs on request, never invent one.
+   Numbers only from runs that happened; name the runs on request, never invent one. Evidence is
+   looked at, not read: the light rule below does not count it, and the recordings are shown in
+   full (see "Where the recordings come from").
 6. `remaining`: what is left, at most 3 bullets: partial misses with their counts, and what
    fails for another reason (and whose task it is). One line ("Nic") when nothing remains.
 7. The last line: "Szczegóły na pytanie:" followed by what can be asked for (the runs, traces,

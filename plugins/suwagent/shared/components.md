@@ -222,46 +222,61 @@ table of contents, no comment buttons, neutral greys, colour only on the state m
 sections, all required and visible, each with an `<h2>` starting with its STAR word
 ("Sytuacja: …", "Zadanie: …", "Co się zmieniło", "Rezultat", "Co zostaje"; in English
 "Situation: …", "Task: …", "What changed", "Result", "What remains"): `situation`, `task`,
-`action`, `result` (one sentence, then ONE piece of evidence: a table, a media pair or a steps
-list) and `remaining`. The state marks (`ul.marks`: the gate, the review path, how many things
-remain) sit in the header under the title: `<li class="mark holds">` (green), `broken` (red),
-anything else grey (such as `unchecked`). The page ends with one line of what can be asked for.
-No `verdict` section, no `<details>`, no `specs` or `checks` sections: a changed spec or how the
-criteria are checked is at most a sentence inside `action` or `result`.
+`action`, `result` and `remaining`. The state marks (`ul.marks`: the gate, the review path, how
+many things remain) sit in the header under the title: `<li class="mark holds">` (green),
+`broken` (red), anything else grey (such as `unchecked`). The page ends with one line of what
+can be asked for. No `verdict` section, no `<details>`, no `specs` or `checks` sections: a
+changed spec or how the criteria are checked is at most a sentence inside `action`.
+
+The light rule is about text only. The `result` is the evidence, by kind of change, each piece
+opened by one short sentence saying what it shows: UI, a `media-pair` per screen that changed
+(screenshot, and the video of the e2e test that walks it), before and after; behaviour, one
+real interaction as `steps` (see "Scenario steps") and the `media-pair` of its video; a model's
+behaviour, the evaluation `table` before and after; a new feature, the scenario and its video
+after only. See "Before / after media" for the block. Evidence is not trimmed and not counted.
 
 `vdoc.py check` fails when the order is not situation, task, action, result, remaining, or when
-a `verdict` section or a `<details>` is present. It warns when a section other than `result` has
-more than 3 list items or 60 words, when `result` has more than one evidence block or more than
-80 words outside it, and when the page has more than 250 words.
+a `verdict` section or a `<details>` is present. It warns when `result` has no evidence block
+(media pair, figure, steps list or table), when a prose paragraph has more than 2 sentences,
+when a list outside the evidence has more than 3 items, when a section other than `result` has
+more than 60 words of prose, and when the page has more than 250 words of prose outside its
+evidence (the header and the evidence are not counted).
 
 ```html
 <header class="doc-head">
   <span class="doc-kind">PR proof</span>
-  <h1>SR-109: writer nie zmyśla</h1>
-  <ul class="marks"><li class="mark holds">gate 11/11</li><li class="mark">ścieżka zwykła</li><li class="mark">1 zostaje</li></ul>
+  <h1>Eksport CSV z listy raportów</h1>
+  <ul class="marks"><li class="mark holds">gate 11/11</li><li class="mark">ścieżka zwykła</li><li class="mark">nic nie zostaje</li></ul>
 </header>
 <section data-role="situation">
-  <h2>Sytuacja: writer dopowiadał to, czego nie miał</h2>
-  <p>Gdy zadanie tylko zbierało dane, writer sam podawał nazwę schronu, adres i wolne miejsca. Klient nie odróżni tego od prawdy.</p>
+  <h2>Sytuacja: z listy raportów nie dało się pobrać danych</h2>
+  <p>Analityk przepisywał wiersze raportu ręcznie do arkusza. Przy dużych raportach zajmowało to godzinę.</p>
 </section>
 <section data-role="task">
-  <h2>Zadanie: mówić tylko to, co dała tura</h2>
-  <p>Gdy tura nie ma nic do powiedzenia, writer mówi wprost, że jeszcze tego nie ma. Bez zmian w streamingu.</p>
+  <h2>Zadanie: pobranie raportu jednym kliknięciem</h2>
+  <p>Z listy raportów da się pobrać plik CSV zgodny z ustawionym filtrem. Bez zmian w samej liście.</p>
 </section>
 <section data-role="action">
   <h2>Co się zmieniło</h2>
-  <ul><li><b>Komunikat „nothing to tell”.</b> Tura bez artykułu i bez kroku inform kończy prompt writera zakazem podawania miejsca, adresu i dostępności.</li></ul>
+  <ul><li><b>Przycisk „Eksportuj CSV”.</b> Pojawia się przy każdym raporcie i pobiera plik od razu.</li><li><b>Filtr.</b> Plik zawiera tylko wiersze z ustawionego filtra.</li></ul>
 </section>
 <section data-role="result">
   <h2>Rezultat</h2>
-  <p>Writer trzyma się tego, co dała tura (Suwageval, po dwa runy przed zmianą i po niej).</p>
-  <table><tr><th>Scenariusze groundingu (17)</th><th>Przed</th><th>Po</th></tr><tr><td>przeszły</td><td>5/17 · 9/17</td><td>15/17 · 16/17</td></tr></table>
+  <p>Lista raportów przed zmianą i po niej: przycisk jest obok każdego raportu.</p>
+  <div class="media-pair">
+    <figure class="media before"><img src="img/export-csv-before.png" alt="Lista raportów bez przycisku"><figcaption>Przed: brak eksportu</figcaption></figure>
+    <figure class="media after"><img src="img/export-csv-after.png" alt="Lista raportów z przyciskiem Eksportuj CSV"><figcaption>Po: przycisk Eksportuj CSV</figcaption></figure>
+  </div>
+  <p>Test e2e przechodzi ten scenariusz, a plik zgadza się z filtrem.</p>
+  <div class="media-pair">
+    <figure class="media after"><video controls preload="metadata" src="media/export-csv-after.webm"></video><figcaption>Po: plik CSV pobiera się od razu</figcaption></figure>
+  </div>
 </section>
 <section data-role="remaining">
   <h2>Co zostaje</h2>
-  <ul><li>3/16 lekkich nadobietnic: „znajdę schron” bez „jeśli jest miejsce”.</li></ul>
+  <p>Nic.</p>
 </section>
-<p class="muted">Szczegóły na pytanie: runy w Suwageval, trace w Langfuse, prompt przed i po.</p>
+<p class="muted">Szczegóły na pytanie: nagranie testu e2e, plik przykładowy, spec eksportu.</p>
 ```
 
 ## Before / after media (proof pages)

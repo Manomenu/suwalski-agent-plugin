@@ -68,8 +68,11 @@ EXPECTED = {
 REQUIRED = {"proof": ("situation", "task", "action", "result", "remaining")}
 # A proof page is one story in STAR order, light enough to read in a minute.
 PROOF_ORDER = ("situation", "task", "action", "result", "remaining")
-PROOF_LIMITS = {"items": 3, "words": 60, "result_words": 80, "page_words": 250}
+PROOF_LIMITS = {"items": 3, "words": 60, "sentences": 2, "page_words": 250}
+# Evidence is looked at, not read, so the light rule does not count it: tables, steps lists, figures (media pairs, shots).
 EVIDENCE_RE = re.compile(r'<table\b.*?</table>|<ol\b[^>]*\bclass="[^"]*\bsteps\b[^"]*"[^>]*>.*?</ol>|<figure\b.*?</figure>', re.S)
+HAS_EVIDENCE_RE = re.compile(r'<table\b|<figure\b|<img\b|<video\b|<ol\b[^>]*\bclass="[^"]*\bsteps\b|class="[^"]*\b(?:media-pair|shot)\b')
+SENTENCE_END_RE = re.compile(r'(?<=[.!?…])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„"(])')
 SECTION_RE = re.compile(r"<section\b([^>]*)>(.*?)</section>", re.S)
 SOURCE_RE = re.compile(r'<(?:video|source)\b[^>]*\bsrc="([^"]+)"')
 MEDIA_FOLDERS = ("img/", "media/")
@@ -351,23 +354,23 @@ def proof_problems(body):
         errors.append("a proof page has no <details>: every section is visible, and the reader asks for more in the conversation")
     lim = PROOF_LIMITS
     for role, inner in found:
-        if role == "result":
-            blocks = len(re.findall(r'<table\b|<ol\b[^>]*\bclass="[^"]*\bsteps\b|class="[^"]*\bmedia-pair\b', inner))
-            if blocks > 1:
-                warns.append(f'<section data-role="result"> has {blocks} evidence blocks (a table, a media pair or a steps list;'
-                             " max 1): keep the strongest")
-            n = words(EVIDENCE_RE.sub(" ", inner))
-            if n > lim["result_words"]:
-                warns.append(f'<section data-role="result"> has {n} words outside its evidence (max {lim["result_words"]}): cut it to one sentence above the evidence')
-        else:
-            items, n = len(re.findall(r"<li\b", inner)), words(inner)
-            if items > lim["items"]:
-                warns.append(f'<section data-role="{role}"> has {items} list items (max {lim["items"]}): keep the ones that matter')
-            if n > lim["words"]:
-                warns.append(f'<section data-role="{role}"> has {n} words (max {lim["words"]}): cut it to 1-3 short sentences')
-    total = words(body)
+        prose = EVIDENCE_RE.sub(" ", inner)
+        if role == "result" and not HAS_EVIDENCE_RE.search(inner):
+            warns.append('<section data-role="result"> has no evidence: show a media-pair (screenshots or video, before and after),'
+                         " a figure, a steps list or a table")
+        items = len(re.findall(r"<li\b", prose))
+        if items > lim["items"]:
+            warns.append(f'<section data-role="{role}"> has {items} list items outside its evidence (max {lim["items"]}): keep the ones that matter')
+        for para in re.findall(r"<p\b[^>]*>(.*?)</p>", prose, re.S):
+            n = len([s for s in SENTENCE_END_RE.split(re.sub(r"<[^>]+>", "", html.unescape(para)).strip()) if s.strip()])
+            if n > lim["sentences"]:
+                warns.append(f'<section data-role="{role}"> has a paragraph of {n} sentences (max {lim["sentences"]}): cut it to 1-2 short sentences')
+        if role != "result" and words(prose) > lim["words"]:
+            warns.append(f'<section data-role="{role}"> has {words(prose)} words of prose (max {lim["words"]}): cut it to 1-3 short sentences')
+    outside = EVIDENCE_RE.sub(" ", re.sub(r"<header\b.*?</header>", " ", body, flags=re.S))
+    total = words(outside)
     if total > lim["page_words"]:
-        warns.append(f"the page has {total} words (max {lim['page_words']}): a proof is read in a minute; the reader asks for the rest")
+        warns.append(f"the page has {total} words of prose outside its evidence (max {lim['page_words']}): a proof is read in a minute; the reader asks for the rest")
     return errors, warns
 
 
