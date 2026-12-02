@@ -1,6 +1,6 @@
 # Authoring a suwagent visual document
 
-Shared rules for `visual-spec`, `visual-plan`, `visual-recap`, `visual-deviation`, `visual-guardrails`, `agent-review` and the boards of `visual-readme`. The block catalog is in
+Shared rules for the pages of `visual-spec`, `visual-plan`, `visual-recap`, `visual-guardrails`, `agent-review` and `pr-proof` (the kinds spec, plan, recap, guardrails, review and proof) and for the boards of `visual-readme`. The block catalog is in
 `components.md` next to this file.
 
 ## Why the document exists
@@ -13,23 +13,23 @@ spatial, real names (files, functions, fields) instead of vague nouns, and nothi
 
 ## Where the files go
 
-One folder per kind. The spec, plan, recap, deviation, guardrails and review page of the same piece of work
-share one file name, so they find and link to each other:
+One folder per kind. The pages of the same piece of work share one file name, so they find and
+link to each other:
 
 ```
 docs/visual/spec/2026-10-25-export-csv.html
 docs/visual/plan/2026-10-25-export-csv.html
 docs/visual/recap/2026-10-25-export-csv.html
-docs/visual/deviation/2026-10-25-export-csv.html
 docs/visual/guardrails/2026-10-25-export-csv.html
 docs/visual/review/2026-10-25-export-csv.html
+docs/visual/proof/2026-10-25-export-csv.html
 docs/visual/recap/claude-artifacts.md      ← links to the published artifacts of this folder
 ```
 
 - `vdoc.py new KIND SLUG` picks the path. The slug is 2-5 kebab-case words. Reuse the slug of
   an existing spec or plan for the same work, and `new` reuses its date too.
 - If the project's CLAUDE.md / AGENTS.md names another location, pass it as `--root`.
-- Don't commit these files on your own initiative; they go in when the user commits.
+- Which pages are committed and which are gitignored is in `hooks/context/method.md`. Don't commit any on your own initiative; they go in when the user commits.
 
 ## Publishing mode
 
@@ -83,7 +83,7 @@ The helper is `${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py` (Python 3, standard librar
    1. Run `vdoc.py links <file>`. It says whether this file already has an artifact.
    2. Publish the local file with the Artifact tool, using `file_path` = the local `.html`:
       - **Not published yet**: give an `icon` (`list` for a spec, `map` for a plan, `report`
-        for a recap, `compare` for a deviation page, `shield` for a guardrails page, `review` for a review page) and a one-sentence `description`.
+        for a recap, `shield` for a guardrails page, `review` for a review page, `proof` for a PR proof) and a one-sentence `description`.
       - **Already published**: update **that** artifact by passing its URL as `url`, so the
         link stays the same. If the tool requires a read of the artifact first, read it, then
         publish the local file.
@@ -107,59 +107,45 @@ The helper is `${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py` (Python 3, standard librar
 
 ## The review loop
 
-Feedback arrives in one of three ways:
+Feedback arrives as comments on the artifact (read them with the artifact comments tool; load it
+through tool search if it's deferred), as pasted feedback (the page's **Copy feedback for the
+agent** puts the answers, per-section comments and Approve / Request changes verdict on the
+clipboard as a block starting `Feedback on <kind>:` / `Feedback do <kind>:`), or in plain chat.
+Whichever way:
 
-- **Comments on the artifact** (`artifact` mode). When the user comments on the page and sends
-  the comment to Claude, it reaches this session. Read the comments with the artifact
-  comments tool (load it through tool search if it's deferred).
-- **Pasted feedback.** The page's feedback bar collects answers to the open questions,
-  per-section comments and an Approve / Request changes verdict. **Copy feedback for the
-  agent** puts it on the clipboard as a block that starts with `Feedback on <kind>:` /
-  `Feedback do <kind>:`.
-- **Plain chat.**
+1. Answers to open questions become decisions: move each one out of the Open questions section into
+   the body as settled prose or a `callout decision`.
+2. Edit the **local file**, the source of truth, never only the artifact. Keep the document
+   standalone: no "as discussed", "changed after feedback", "in the previous version".
+3. Set the header `status`: `approved` when the user approved, `draft` while changes are pending.
+4. Run `check`, publish again to the **same** artifact and `register` (or `open` in local mode).
+   Reply with a short list of what changed.
 
-Whichever way it comes:
+## Quality bar
 
-1. Answers to open questions become decisions: move each one out of the Open questions
-   section and into the body as settled prose or a `callout decision`.
-2. Edit the **local file**, which is the source of truth. Never edit only the artifact. Keep
-   the document standalone: no "as discussed", "changed after feedback", "in the previous
-   version".
-3. Update the header `status`: `draft` → `approved` when the user approved; leave `draft`
-   while changes are pending.
-4. Run `check`, then publish again to the **same** artifact and `register` (or `open` in
-   local mode). Reply with a short list of what changed.
-
-## Quality bar (applies to all three)
-
-- **Lead with a TL;DR** of 2-4 sentences: what, why, and the one thing the reader must decide or
-  know. Someone who reads only the TL;DR should be able to say yes, no, or "wait".
-- **Concrete before abstract.** Open with a real example (an actual request, a real screen,
-  a real record) before architecture or tables.
-- **Ground everything in reality.** Read the real files first. A spec is grounded in real
-  behaviour and real data (an actual request, record or screen), never in paths or symbols:
-  it says what and why. A plan, a recap and the other pages name real paths, symbols, tables
-  and endpoints. Mark anything inferred rather than read as a `callout assumption`.
-- **One picture per real relationship.** Use a Mermaid diagram for flows, states, sequences
-  and architecture, and for UI a screenshot with numbered marks when the app runs (a
-  wireframe when it doesn't or doesn't exist yet). Don't draw a diagram that a sentence explains
-  better, and don't draw a chain A→B→C that is just a list.
-- **Decisions are explicit.** Every non-obvious choice gets a `callout decision` with its
-  reason. When alternatives were weighed, show them side by side (`cols`) with the chosen one
-  marked.
+- **TL;DR first**, 2-4 sentences: what, why, and the one thing the reader must decide or know.
+  Someone who reads only it can say yes, no, or "wait".
+- **Concrete before abstract.** Open with a real example (an actual request, screen or record)
+  before architecture or tables.
+- **Ground everything in reality.** Read the real files first. A spec says what and why in terms of
+  real behaviour and data, never paths or symbols; a plan, a recap and the other pages name real
+  paths, symbols, tables and endpoints. Mark anything inferred rather than read as a
+  `callout assumption`.
+- **One picture per real relationship.** A Mermaid diagram for flows, states, sequences and
+  architecture; for UI a screenshot with numbered marks when the app runs, a wireframe when it
+  doesn't. No diagram that a sentence explains better, and no chain A→B→C that is just a list.
+- **Decisions are explicit.** Every non-obvious choice gets a `callout decision` with its reason;
+  weighed alternatives go side by side (`cols`) with the chosen one marked.
 - **Open questions live in one place**: a single `questions` form at the end, each with a
-  recommended option and why it matters. Ask only what changes the work; decide the rest
-  yourself and say so. A document with no open questions is fine when nothing is open.
-- **No padding.** No marketing tone, no restating the TL;DR at the end, no generic risks
-  ("bugs may occur"), no sections that only say "N/A". Leave out a section that has nothing
-  to say.
-- **Size.** Aim for 5-10 minutes of reading. Put long detail in collapsed `<details>` or
-  tabs, not in the main flow.
-- **Abstract over code.** The user doesn't read code to judge the work: explain behaviour,
-  roles and flows in words and pictures. Never show diffs. Show code only as a short contract
-  (a signature, type or schema the reader must agree on), and only in a spec or plan.
-- **Both themes.** Use only the template's classes and CSS variables (`var(--ok)` etc.), and
-  never hard-coded colors, so the page reads in light and dark mode.
+  recommended option and why it matters. Ask only what changes the work; decide the rest and say so.
+- **No padding.** No marketing tone, no restated TL;DR, no generic risks ("bugs may occur"), no
+  section that only says "N/A": leave it out. Aim for 5-10 minutes of reading; long detail goes in
+  collapsed `<details>` or tabs.
+- **Abstract over code.** Explain behaviour, roles and flows in words and pictures. Never show
+  diffs. Code only as a short contract (a signature, type or schema the reader must agree on), and
+  only in a spec or plan.
+- **Both themes.** Only the template's classes and CSS variables (`var(--ok)`), never hard-coded
+  colors.
 
 ## Boards: pages that become pictures
 
@@ -196,11 +182,11 @@ doesn't change when the plugin does. To give an older page the current blocks an
 run `vdoc.py refresh <page>`: it swaps the frame for the current template's and keeps the
 `<html>` tag, the title and the content.
 
-## Header (same for all three)
+## Header (same for every kind)
 
 ```html
 <header class="doc-head">
-  <span class="doc-kind">Plan</span>  <!-- Spec / Plan / Recap / Deviation / Guardrails / Review, in the document's language -->
+  <span class="doc-kind">Plan</span>  <!-- Spec / Plan / Recap / Guardrails / Review / PR proof, in the document's language -->
   <h1>Eksport raportów do CSV</h1>
   <div class="doc-meta">
     <span><b>Status:</b> <span class="status draft">draft</span></span>

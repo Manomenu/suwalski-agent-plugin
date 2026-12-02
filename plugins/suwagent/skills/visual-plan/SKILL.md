@@ -10,17 +10,13 @@ argument-hint: "[what to plan, or a path to a spec / a text plan]"
 A plan says **how** the change gets built, concretely enough that the user can approve it, or
 redirect it, before any code exists. It builds on an approved spec when one exists.
 
-Before writing, read these two files. They hold the rules shared by all three visual skills
+Before writing, read these two files. They hold the rules shared by the visual skills
 and the HTML blocks:
 
-- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: where the file goes, the steps
-  (`vdoc.py new` → write → `check` → publish + `register`), the review loop, and the quality bar
+- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off), the review loop and the quality bar
 - `${CLAUDE_PLUGIN_ROOT}/shared/components.md`: the block catalog
 
-
-Publishing mode: **${user_config.publish_mode}**. It is `artifact` (publish as a claude.ai
-artifact and record it in `claude-artifacts.md`) or `local`; see "Publishing mode" in
-authoring.md. If a placeholder shows here instead of a value, use `artifact`.
+Publishing mode: **${user_config.publish_mode}** (`artifact` or `local`; see authoring.md; if a placeholder shows, use `artifact`).
 
 What to plan: $ARGUMENTS (if empty, use the change being discussed in the conversation).
 

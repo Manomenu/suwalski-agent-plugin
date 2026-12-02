@@ -34,16 +34,16 @@ Requirements: `git` and `python3` (standard library only).
 </picture>
 
 You don't have to remember any command: the agent offers each page in one line when a task is big
-enough. Every page is a self-contained HTML file in `docs/visual/<spec|plan|recap|deviation|guardrails|review>/`, and by
+enough. Every page is a self-contained HTML file in `docs/visual/<spec|plan|recap|guardrails|review|proof>/`, and by
 default also a private claude.ai artifact you can open and comment on from any device.
 
-Five skills carry the method around the pages. `/suwagent:task-triage` sizes a task before anything
-else (S: a ticket and a test, M: a delta in the feature's living spec, L: a spec and a plan) and names
-the spec it belongs to. `/suwagent:criteria-triage` then routes each acceptance criterion on its own
-(a new spec, an existing spec, an edit or removal of an existing criterion, or nowhere), so a feature's
-criteria don't all land in one new file by default. `/suwagent:spec-review` checks a written spec against
-a checklist before you approve it: should it exist at all, are the guardrails of its criteria at the public boundary
-and worth their cost, does its prose repeat a criterion. The PR proof tells a reviewer which of two paths a finished change
+`/suwagent:task-triage` is the one step before a spec. It sizes a task (S: a ticket and a test, M: a
+delta in the feature's living spec, L: a spec and a plan), names the spec it belongs to and, on M and L,
+routes each acceptance criterion on its own (a new spec, an existing spec, an edit or removal of an
+existing criterion, or nowhere), so a feature's criteria don't all land in one new file by default. You
+confirm in a word. When `/suwagent:visual-spec` has written a spec, it checks it before the hand-off:
+are the guardrails of its criteria at the public boundary and worth their cost, does its prose repeat a
+criterion. The PR proof tells a reviewer which of two paths a finished change
 takes: ordinary (read the spec, the guardrails page and the recap; a separate agent reads the diff) or
 careful (read the diff too), decided by a short always-careful list, not by a ladder of trust levels.
 A reviewer reads what a task changed in the specs from the spec files' diff in the merge request, never a link to the living spec, which also
@@ -53,8 +53,8 @@ holds whatever other tasks added.
 against the spec and writes `docs/visual/review/`, findings with `file:line` and a severity, scope
 beyond the spec included, and never re-judges the concept.
 
-`/suwagent:visual-deviation` is the short alternative to a recap: only where the build departs from
-the spec, each difference with what was promised, what was built, why, and keep / fix / decide.
+`/suwagent:visual-recap deviations` is the short alternative to a full recap: only where the build departs
+from the spec, each difference with what was promised, what was built, why, and keep / fix / decide.
 Use it when you know the spec and don't need the whole story.
 
 `/suwagent:visual-guardrails` checks that the code can't drift away from the spec unnoticed: for every
@@ -123,8 +123,8 @@ runner has no plugin, so a pinned file is what gives the same answer on a laptop
 What it cannot see: whether a guardrail would really fail when the behaviour breaks. That is what
 `/suwagent:visual-guardrails` checks before a merge.
 
-**What goes into git.** Recommended: only the final spec is committed; plans, recaps, deviation,
-guardrails and review pages are working pages of one task and go in `.gitignore`. When the task is finished, the spec
+**What goes into git.** Recommended: only the final spec is committed; plans, recaps,
+guardrails, review and PR proof pages are working pages of one task and go in `.gitignore`. When the task is finished, the spec
 is rewritten as if it had assumed the accepted deviations from the start, so the committed spec
 describes what was built, with no history of how it got there.
 
@@ -132,9 +132,9 @@ describes what was built, with no history of how it got there.
 # suwagent: working pages of one task
 docs/visual/plan/
 docs/visual/recap/
-docs/visual/deviation/
 docs/visual/guardrails/
 docs/visual/review/
+docs/visual/proof/
 ```
 
 The agent offers to add these lines when it writes a plan, recap, guardrails or review page in a repository that doesn't
@@ -281,10 +281,10 @@ After editing the plugin in a running session, run `/reload-plugins`.
 .claude-plugin/marketplace.json     the catalog: lists the plugins in this repository
 plugins/suwagent/
   .claude-plugin/plugin.json        manifest: name, description, userConfig
-  skills/visual-{spec,plan,recap,deviation,guardrails}/  the visual document skills (SKILL.md each)
+  skills/visual-{spec,plan,recap,guardrails}/  the visual document skills (SKILL.md each)
   skills/visual-readme/             the README told in pictures, from a board page
   skills/mandatory-docs/            docs-before-code procedure
-  skills/task-triage/ criteria-triage/ spec-review/ agent-review/   the method around the pages
+  skills/task-triage/ agent-review/   the method around the pages
   skills/autopilot/ orchestrate/ limit-guard/   ways of working
   skills/mr-chain/                  a feature delivered as stacked MRs
   skills/update/                    updates the installed plugin

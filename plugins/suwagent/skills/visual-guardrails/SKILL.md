@@ -21,14 +21,11 @@ the gate is not a guardrail yet.
 Before writing, read these two files. They hold the rules shared by the visual skills and
 the HTML blocks:
 
-- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: where the file goes, the steps
-  (`vdoc.py new` → write → `check` → publish + `register`), the review loop, and the quality bar
+- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off), the review loop and the quality bar
 - `${CLAUDE_PLUGIN_ROOT}/shared/components.md`: the block catalog, especially "Table",
   "Checklist", "Tags", "Callouts" and "Open questions"
 
-Publishing mode: **${user_config.publish_mode}**. It is `artifact` (publish as a claude.ai
-artifact and record it in `claude-artifacts.md`) or `local`; see "Publishing mode" in
-authoring.md. If a placeholder shows here instead of a value, use `artifact`.
+Publishing mode: **${user_config.publish_mode}** (`artifact` or `local`; see authoring.md; if a placeholder shows, use `artifact`).
 
 What to check: $ARGUMENTS
 

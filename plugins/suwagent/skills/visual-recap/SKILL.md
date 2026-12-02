@@ -1,8 +1,8 @@
 ---
 name: visual-recap
-description: Explain finished work (the current branch, a commit range, a PR, or uncommitted changes) to its reviewer as a visual recap HTML page at a high level, without code or diffs. It covers what now exists, how it works (elements and their roles, a walkthrough of a real scenario, and where they help class and sequence diagrams of the real types), the acceptance criteria with the check that guards each, deviations from the spec while they are undecided, and where a reviewer should look. Use after implementing a larger change, before review or merge, and when the user asks for a recap, a summary of changes, "co zrobiłeś", "podsumuj zmiany", "jak to zaimplementowałeś".
-when_to_use: Work on a multi-file change has just been finished or a branch is ready for review; or the user says "visual recap", "recap", "podsumowanie", "pokaż co się zmieniło", "wyjaśnij implementację", "review this branch/PR".
-argument-hint: "[branch | base...head | PR number | commit]"
+description: Explain finished work (the current branch, a commit range, a PR, or uncommitted changes) to its reviewer as a visual recap HTML page at a high level, without code or diffs. It covers what now exists, how it works (elements and their roles, a walkthrough of a real scenario, and where they help class and sequence diagrams of the real types), the acceptance criteria with the check that guards each, deviations from the spec while they are undecided, and where a reviewer should look. With the argument `deviations` it writes only the deviations, not the whole story. Use after implementing a larger change, before review or merge, and when the user asks for a recap, a summary of changes, "co zrobiłeś", "podsumuj zmiany", "jak to zaimplementowałeś".
+when_to_use: Work on a multi-file change has just been finished or a branch is ready for review; or the user says "visual recap", "recap", "podsumowanie", "pokaż co się zmieniło", "wyjaśnij implementację", "review this branch/PR"; or, with `deviations`, the user asks how the work differs from the spec or plan ("odstępstwa", "deviations", "co zrobiłeś inaczej niż w specu", "rozbieżności") and a full recap is more than needed.
+argument-hint: "[deviations] [branch | base...head | PR number | commit]"
 ---
 
 # Visual recap
@@ -13,20 +13,19 @@ implementation **without reading code**. There are no diffs and no code listings
 the code, and the page explains it in behaviour, roles, flows and pictures. The recap reports
 and doesn't sell, so failures, gaps and shortcuts go in plainly.
 
-Before writing, read these two files. They hold the rules shared by all three visual skills
+Before writing, read these two files. They hold the rules shared by the visual skills
 and the HTML blocks:
 
-- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: where the file goes, the steps
-  (`vdoc.py new` → write → `check` → publish + `register`), the review loop, and the quality bar
+- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off), the review loop and the quality bar
 - `${CLAUDE_PLUGIN_ROOT}/shared/components.md`: the block catalog, especially "Elements and
   their roles" and "Walkthrough"
 
-
-Publishing mode: **${user_config.publish_mode}**. It is `artifact` (publish as a claude.ai
-artifact and record it in `claude-artifacts.md`) or `local`; see "Publishing mode" in
-authoring.md. If a placeholder shows here instead of a value, use `artifact`.
+Publishing mode: **${user_config.publish_mode}** (`artifact` or `local`; see authoring.md; if a placeholder shows, use `artifact`).
 
 What to recap: $ARGUMENTS
+
+A first word `deviations` in the arguments means the **deviations-only recap**: see the section of
+that name below; the rest of the arguments choose the work as usual.
 
 ## Scope
 
@@ -95,16 +94,58 @@ a tiny change that is clearer described in one sentence.
    Explain how that check keeps the criterion true: what it sets up, what it asserts, and what
    break turns it red. A criterion with no check that guards it says so. Without a spec, list
    what the change claims to do, with evidence.
-5. `deviations`: **only while undecided**. Each place the work departs from the spec: what
-   the spec says, what was built, and a recommendation (keep it and update the spec, or fix
-   the code). The section is temporary: once the user decides, an accepted deviation goes
-   into the spec and a rejected one into the code, and the section is removed.
+5. `deviations`: **only while undecided**. Each place the work departs from the spec, as
+   described in "Deviations" below. The section is temporary: once the user decides, an accepted
+   deviation goes into the spec and a rejected one into the code, and the section is removed.
 6. `review`: **Where to look carefully**. The 2-4 places where a bug would hide: tricky logic,
    concurrency, security, a migration, a shortcut taken. Describe each in words (`file:line`
    as a reference, not a code excerpt) and say why it is risky.
 
 Only when the user asks for them: `stats` (counts of elements, tests, criteria) and `files`
 (the `files` map grouped by area).
+
+## Deviations
+
+Where does what was built differ from what was agreed, and why? The baseline is the spec, then
+the plan (`docs/visual/spec/`, `docs/visual/plan/`, or one given as a path, a link or text). What
+matches is a number in the TL;DR, nothing more. Go through the baseline item by item and check
+each against the code, the tests and, for UI, the running app; then go through the changed files
+and find what no item asked for. Every difference is one entry:
+
+- **kind**: `changed` (built differently), `dropped` (not built, on purpose), `partial` (started,
+  not finished), `added` (built without being in the spec or plan);
+- **source**: the item it departs from (a criterion, a scenario, a plan step or decision), named
+  as that document names it;
+- **promised / built**: both in plain words, at the level of behaviour;
+- **why**: from this conversation, commit messages, code comments or an autopilot decision log. When
+  none can be found, say the reason is unknown in a `callout assumption`; never invent one;
+- **impact**: what it changes for a user, a caller, the data or compatibility, and whether a criterion
+  now fails (a `fail` needs the test, command or `file:line` that shows it);
+- **recommendation**: `keep` (better; update the spec), `fix` (change the code to match the spec),
+  or `decide` (a real trade-off that is the user's call).
+
+Leave out what changes no behaviour or decision: a renamed private helper, a file split unlike the
+plan's file map, steps in another order. The page reports and doesn't defend: a deviation without
+a good reason is shown as one.
+
+**Deviations-only recap.** The same recap page kind, 2-4 minutes of reading, with only these
+sections: the header (nav links from `vdoc.py links`), `tldr` (counts that matter, such as 9 of 12
+criteria as specified and 1 needing a decision; 🟢 none that matter or all `keep`, 🟡 some need the
+user's decision, 🔴 a criterion fails or a promise to users is broken), `deviations` (a summary
+`table` first, worst first, with `tag`s for kind and recommendation; then per deviation an `<h3>`
+and a `cols` of **Spec/Plan** vs **Built**, the built side `chosen` only on `keep`, the why as a
+`callout decision`, the impact; a Mermaid diagram only when a flow or structure changed), `added`
+(a `table`, kept apart so scope creep is visible), `unfinished` (`dropped` and `partial` as a
+`checks` list with `data-status` and `evidence`) and `questions` (one fieldset per `decide`, and
+per `keep` that changes a promise to users, with the recommended option marked). No spec and no
+plan: stop, say in one line there is nothing to compare against, and suggest the full recap; never
+reconstruct a spec from the code. No deviations: no page, one line with the count and the evidence
+(e.g. "12/12 criteria as specified"), and offer the full recap.
+
+**After the user decides**, what they want fixed goes back to implementation, and the deviations
+they keep go into the **final spec**: rewritten, once the task is finished, as if it had assumed them
+from the start, with no "changed from" notes and no link to this page. The final spec is the only
+page of the task that is committed.
 
 ## UI changes
 
@@ -124,4 +165,4 @@ hard-to-undo ones first.
 ## Hand-off
 
 Follow the hand-off step in authoring.md. Start the chat summary with the same 🟢/🟡/🔴 as
-the TL;DR, and say what's needed from the user (review, merge approval, an answer).
+the TL;DR, and say what's needed from the user (review, merge approval, an answer, decisions on deviations).

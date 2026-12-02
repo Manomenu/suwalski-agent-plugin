@@ -18,22 +18,18 @@ exists, a task is a **delta** in it: criteria added, changed or dropped, edited 
 no changelog and no "changed from" notes; the chat message names the delta, git keeps the
 history. A new spec is written only for a new feature (`/suwagent:task-triage` tells which).
 
-One task can do both: `/suwagent:criteria-triage` routes each criterion to a new spec, to an
-existing spec, or nowhere, and finds existing criteria to edit or remove. Unless this task already
-has a confirmed routing, run it before writing any criteria, then write exactly what it settled: a
-page per new spec, a delta in each existing spec, and nothing for what it sent nowhere.
+One task can do both: `/suwagent:task-triage` routes each criterion to a new spec, to an existing
+spec, or nowhere, and finds existing criteria to edit or remove. Unless this task already has a
+confirmed routing, run it before writing any criteria, then write exactly what it settled: a page per
+new spec, a delta in each existing spec, and nothing for what it sent nowhere.
 
-Before writing, read these two files. They hold the rules shared by all three visual skills
+Before writing, read these two files. They hold the rules shared by the visual skills
 and the HTML blocks:
 
-- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: where the file goes, the steps
-  (`vdoc.py new` → write → `check` → publish + `register`), the review loop, and the quality bar
+- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off), the review loop and the quality bar
 - `${CLAUDE_PLUGIN_ROOT}/shared/components.md`: the block catalog
 
-
-Publishing mode: **${user_config.publish_mode}**. It is `artifact` (publish as a claude.ai
-artifact and record it in `claude-artifacts.md`) or `local`; see "Publishing mode" in
-authoring.md. If a placeholder shows here instead of a value, use `artifact`.
+Publishing mode: **${user_config.publish_mode}** (`artifact` or `local`; see authoring.md; if a placeholder shows, use `artifact`).
 
 What to specify: $ARGUMENTS (if empty, use the change being discussed in the conversation).
 
@@ -114,17 +110,41 @@ Leave out a section that has nothing to say. Never write one that only says "N/A
 Mark what is not permanent so the reader knows: a `tag` "optional" on sections 7a and 7b, and a `tag` "temporary" on the Open questions (they disappear
 once answered; the answer goes into the text).
 
+## Self-check before the hand-off
+
+Run both checks on the criteria the task added or edited. Fix what they find, then state the result
+in the hand-off, one line per check.
+
+1. **Are the guardrails at the boundary, and worth their cost?** Each criterion's guardrail belongs
+   at the public boundary: the UI through a headless browser (a real browser only for how it looks),
+   the HTTP API, the CLI, or a library's public API, because that test is also what CI records for
+   the PR proof. A criterion guarded only by a unit test is a finding: either the promise is a
+   product promise (move its guardrail to the boundary) or it is not (drop it from the spec; the unit
+   test stays, without an id). Then the cost: the run time from the test runner's timings or the last
+   CI log (run the guardrails only, never the whole suite, when no timing exists). A slow boundary
+   test is a cost, not a defect; for each slow one say what makes it slow (a real browser where a
+   headless one would do, a real database where the API test could seed less, waiting on timers) and
+   whether the criterion is worth that cost: keep it, make it cheaper, or reword or drop the
+   criterion. With no guardrails yet (spec before code), judge the planned kind (e2e, integration,
+   unit) from the criterion's wording and say it is a forecast.
+2. **Is the text redundant?** Read the prose around the criteria. Cut a passage that restates a
+   criterion in other words (the criterion is the promise). A passage that states an observable rule
+   no criterion holds becomes a criterion with a guardrail, or it is an unchecked promise. A passage
+   that describes how instead of what belongs in the plan. Keep prose that explains *why*, or that a
+   criterion cannot say (a sketch, a scenario's context).
+
 ## Hand-off
 
-Follow the hand-off step in authoring.md. End by asking the user to review the page and
-comment on it or paste the feedback. Once the spec is approved (status `approved`), suggest
-`/suwagent:visual-plan` as the next step. Don't start planning or coding before that.
+Follow the hand-off step in authoring.md, and add the one-line result of each self-check. End by
+asking the user to review the page and comment on it or paste the feedback. Once the spec is
+approved (status `approved`), suggest `/suwagent:visual-plan` as the next step. Don't start planning
+or coding before that.
 
 ## When the task is finished
 
 The spec is the one page of the task that is committed, and it is committed as the **final
 spec**: rewritten so that it reads as if it had assumed the deviations the user accepted (see
-`/suwagent:visual-deviation`) from the start, with no history of what changed. Its acceptance
+`/suwagent:visual-recap deviations`) from the start, with no history of what changed. Its acceptance
 criteria then describe what was built and verified.
 
 Send a reviewer the spec files' diff in the merge request, not a link to this page: a living spec moves as

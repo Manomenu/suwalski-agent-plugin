@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Helper for suwagent visual documents (visual-spec, visual-plan, visual-recap, visual-deviation,
+"""Helper for suwagent visual documents (visual-spec, visual-plan, visual-recap,
 visual-guardrails, agent-review) and boards.
 
     vdoc.py new KIND SLUG --title T [--lang pl]   create docs/visual/KIND/<date>-SLUG.html from the template
@@ -34,7 +34,7 @@ from array import array
 from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "shared" / "template.html"
-KINDS = ("spec", "plan", "recap", "deviation", "guardrails", "review", "proof")
+KINDS = ("spec", "plan", "recap", "guardrails", "review", "proof")
 LABELS = {"proof": "PR proof"}  # nav link text where capitalize() would read wrong
 BOARD = "board"
 REGISTRY = "claude-artifacts.md"
@@ -61,7 +61,6 @@ EXPECTED = {
     "spec": ["tldr", "problem", "behaviour", "acceptance", "questions"],
     "plan": ["tldr", "approach", "files", "steps", "verification", "questions"],
     "recap": ["tldr", "how", "acceptance", "review"],
-    "deviation": ["tldr", "deviations"],
     "guardrails": ["tldr", "gate", "coverage"],
     "review": ["tldr", "findings"],
     "proof": ["tldr", "gate"],
