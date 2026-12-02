@@ -19,7 +19,7 @@ comment button from it.
 Roles: `tldr`, `problem`, `scenarios`, `behaviour`, `ui`, `data`, `acceptance`,
 `approach`, `architecture`, `files`, `code`, `steps`, `verification`, `risks`, `changes`,
 `deviations`, `review`, `followups`, `questions`; on a proof page `gate` (the CI result, required together
-with `tldr`), `scenario`, `ui`, `behaviour`, `review`, `simplify`, `exceptions`. Use any other role you need.
+with `tldr`), `scenario`, `ui`, `behaviour`, `review`, `simplify`, `exceptions`; on a review page `findings`, `guards` (the guard candidates), `scope`. Use any other role you need.
 
 ## TL;DR
 

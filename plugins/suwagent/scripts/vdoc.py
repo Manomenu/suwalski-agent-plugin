@@ -62,7 +62,7 @@ EXPECTED = {
     "plan": ["tldr", "approach", "files", "steps", "verification", "questions"],
     "recap": ["tldr", "how", "acceptance", "review"],
     "guardrails": ["tldr", "gate", "coverage"],
-    "review": ["tldr", "findings"],
+    "review": ["tldr", "findings", "guards"],
     "proof": ["tldr", "gate"],
 }
 REQUIRED = {"proof": ("tldr", "gate")}

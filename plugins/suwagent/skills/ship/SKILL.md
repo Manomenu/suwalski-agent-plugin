@@ -42,18 +42,20 @@ snapshots of the `visual` step, `AGENTS.md`.
    `.changeset/` holds a changeset, run `pnpm changeset version` and commit, so the merge
    publishes with no second pull request. Then run `suwgate ship`. Red: fix it, rerun only the failed step with
    `suwgate step <id>`, then `suwgate ship` again. Green writes the ship record; only then
-   push. Never run the full gate (`suwgate check`) yourself: CI runs it once.
+   push. `suwgate check` is for CI, not for you (method.md, section 5).
 5. **Push and open the pull request** with the repository's tools (`gh pr create` or what
    `AGENTS.md` names). Every new commit needs `suwgate ship` again before the next push.
 6. **Wait for CI**: `gh pr checks --watch` (or `gh run watch --exit-status`). Red: read the
    failed job's log, fix, `suwgate step` for what failed, `suwgate ship`, push, wait again.
    The same failure twice after a real fix: stop and report with the log lines.
 7. **Review.** Run `/suwagent:agent-review` on the branch: a separate reviewer with a clean
-   context. A blocker or should-fix finding: fix it and go back to step 4.
+   context. A blocker or should-fix finding: fix it and go back to step 4. Keep the page's guard
+   candidates (finding and guard) for the hand-back.
 8. **PR proof.** Run `/suwagent:pr-proof` for the kind from step 2. A refactor gets no page:
    add "Behaviour unchanged: <kind>, CI green" to the pull request description instead.
-9. **Hand back** in at most 5 lines: the pull request link, the PR proof link, the kind of
-   change, what simplify removed, and anything that waits on the user. Do not merge: the user
+9. **Hand back** in at most 6 lines: the pull request link, the PR proof link, the kind of
+   change, what simplify removed, the review's guard candidates (finding · guard, or "none"), and
+   anything that waits on the user. Do not merge: the user
    approves the pull request.
 
 ## Stop and report instead of guessing

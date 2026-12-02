@@ -25,12 +25,25 @@ class ReviewKind(unittest.TestCase):
         text = page.read_text(encoding="utf-8")
         self.assertIn('data-kind="review"', text)
         body = ('<section data-role="tldr"><h2>TL;DR</h2><p>🟢 0 blockers.</p></section>\n'
-                '<section data-role="findings"><h2>Findings</h2><p>None.</p></section>')
+                '<section data-role="findings"><h2>Findings</h2><p>None.</p></section>\n'
+                '<section data-role="guards"><h2>Guard candidates</h2><p>None.</p></section>')
         page.write_text(text.replace("<!-- CONTENT START -->\n\n<!-- CONTENT END -->",
                                      f"<!-- CONTENT START -->\n{body}\n<!-- CONTENT END -->"), encoding="utf-8")
         checked = vdoc("check", str(page), cwd=self.root)
         self.assertEqual(0, checked.returncode, checked.stdout + checked.stderr)
         self.assertNotIn("WARN", checked.stdout)
+
+    def test_check_warns_when_a_review_has_no_guards_section(self):
+        created = vdoc("new", "review", "export-csv", "--title", "Export CSV review", "--date", "2026-10-25", cwd=self.root)
+        self.assertEqual(0, created.returncode, created.stderr)
+        page = self.root / "docs" / "visual" / "review" / "2026-10-25-export-csv.html"
+        body = ('<section data-role="tldr"><h2>TL;DR</h2><p>x</p></section>\n'
+                '<section data-role="findings"><h2>Findings</h2><p>None.</p></section>')
+        page.write_text(page.read_text(encoding="utf-8").replace("<!-- CONTENT START -->\n\n<!-- CONTENT END -->",
+                        f"<!-- CONTENT START -->\n{body}\n<!-- CONTENT END -->"), encoding="utf-8")
+        checked = vdoc("check", str(page), cwd=self.root)
+        self.assertEqual(0, checked.returncode)
+        self.assertIn('data-role="guards"', checked.stdout)
 
     def test_new_refuses_an_unknown_kind_and_names_review_among_the_known_ones(self):
         created = vdoc("new", "notes", "export-csv", "--title", "Notes", cwd=self.root)
