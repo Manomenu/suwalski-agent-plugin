@@ -142,7 +142,7 @@ docs/visual/review/
 docs/visual/proof/
 ```
 
-The agent offers to add these lines when it writes a plan, recap, guardrails or review page in a repository that doesn't
+The agent offers to add these lines when it writes a plan, recap, guardrails, review or PR proof page in a repository that doesn't
 ignore them yet.
 
 This is what one looks like — [the recap of this repository](docs/visual/recap/2026-10-25-suwagent-plugin.html), in Polish:

@@ -1,4 +1,4 @@
-"""vdoc.py knows the proof kind: `new proof` creates the page in docs/visual/proof/, `check` needs tldr and gate, and lists its media."""
+"""vdoc.py knows the proof kind: `new proof` creates the page in docs/visual/proof/, `check` needs situation, task, action and result, and lists its media."""
 import subprocess
 import sys
 import tempfile
@@ -29,25 +29,31 @@ class ProofKind(unittest.TestCase):
     def test_new_proof_page_lands_in_its_folder(self):
         self.assertIn('data-kind="proof"', self.page.read_text(encoding="utf-8"))
 
-    def test_check_accepts_a_page_with_tldr_and_gate(self):
-        self.fill('<section data-role="tldr"><h2>TL;DR</h2><p>Done.</p></section>\n'
-                  '<section data-role="gate"><h2>Gate</h2><p>CI green.</p></section>')
+    def test_check_accepts_a_star_page(self):
+        self.fill('<section data-role="situation"><h2>S</h2><p>x</p></section>\n'
+                  '<section data-role="task"><h2>T</h2><p>x</p></section>\n'
+                  '<section data-role="action"><h2>A</h2><p>x</p></section>\n'
+                  '<section data-role="remaining"><h2>R</h2><p>Nic.</p></section>\n'
+                  '<section data-role="result"><h2>Result</h2><p>Before and after.</p></section>')
         checked = vdoc("check", str(self.page), cwd=self.root)
         self.assertEqual(0, checked.returncode, checked.stdout + checked.stderr)
         self.assertNotIn("WARN", checked.stdout)
 
-    def test_check_fails_without_tldr_and_gate(self):
+    def test_check_fails_without_the_star_sections(self):
         self.fill('<section data-role="scenario"><h2>Scenario</h2><p>x</p></section>')
         checked = vdoc("check", str(self.page), cwd=self.root)
         self.assertNotEqual(0, checked.returncode)
-        self.assertIn('data-role="tldr"', checked.stdout)
-        self.assertIn('data-role="gate"', checked.stdout)
+        for role in ("situation", "task", "action", "result"):
+            self.assertIn(f'data-role="{role}"', checked.stdout)
 
     def test_check_lists_media_under_img_and_media(self):
         (self.page.parent / "media").mkdir()
         (self.page.parent / "media" / "after.mp4").write_bytes(b"x")
-        self.fill('<section data-role="tldr"><h2>TL;DR</h2><p>Done.</p></section>\n'
-                  '<section data-role="gate"><h2>Gate</h2><div class="media-pair"><figure class="media after">'
+        self.fill('<section data-role="situation"><h2>S</h2><p>x</p></section>\n'
+                  '<section data-role="task"><h2>T</h2><p>x</p></section>\n'
+                  '<section data-role="action"><h2>A</h2><p>x</p></section>\n'
+                  '<section data-role="remaining"><h2>R</h2><p>Nic.</p></section>\n'
+                  '<section data-role="result"><h2>Result</h2><div class="media-pair"><figure class="media after">'
                   '<video controls preload="metadata" src="media/after.mp4"></video><figcaption>Po</figcaption>'
                   '</figure></div></section>')
         checked = vdoc("check", str(self.page), cwd=self.root)
@@ -55,8 +61,11 @@ class ProofKind(unittest.TestCase):
         self.assertIn("media/after.mp4", checked.stdout)
 
     def test_check_rejects_a_missing_or_misplaced_video(self):
-        self.fill('<section data-role="tldr"><h2>TL;DR</h2><video src="clip.mp4"></video></section>\n'
-                  '<section data-role="gate"><h2>Gate</h2><video src="media/none.mp4"></video></section>')
+        self.fill('<section data-role="situation"><h2>S</h2><video src="clip.mp4"></video></section>\n'
+                  '<section data-role="task"><h2>T</h2><p>x</p></section>\n'
+                  '<section data-role="action"><h2>A</h2><p>x</p></section>\n'
+                  '<section data-role="remaining"><h2>R</h2><p>Nic.</p></section>\n'
+                  '<section data-role="result"><h2>Result</h2><video src="media/none.mp4"></video></section>')
         checked = vdoc("check", str(self.page), cwd=self.root)
         self.assertNotEqual(0, checked.returncode)
         self.assertIn("clip.mp4", checked.stdout)

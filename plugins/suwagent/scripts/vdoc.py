@@ -63,9 +63,9 @@ EXPECTED = {
     "recap": ["tldr", "how", "acceptance", "review"],
     "guardrails": ["tldr", "gate", "coverage"],
     "review": ["tldr", "findings", "guards"],
-    "proof": ["tldr", "gate"],
+    "proof": ["situation", "task", "action", "result", "remaining"],
 }
-REQUIRED = {"proof": ("tldr", "gate")}
+REQUIRED = {"proof": ("situation", "task", "action", "result")}
 SOURCE_RE = re.compile(r'<(?:video|source)\b[^>]*\bsrc="([^"]+)"')
 MEDIA_FOLDERS = ("img/", "media/")
 
