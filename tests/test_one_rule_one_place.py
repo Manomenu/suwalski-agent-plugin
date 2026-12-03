@@ -11,6 +11,8 @@ RULES = {
     "do not offer again after a no": ("don't offer it again for that task", CONTEXT + "visual-workflow.md"),
     "first principles over the usual way": ("which wins only on its merits", CONTEXT + "working-with-user.md"),
     "the order of improving anything": ("question the requirement, delete, simplify, speed up", CONTEXT + "first-principles.md"),
+    "a test must be able to fail": ("Judge it against two imagined edits", CONTEXT + "engineering.md"),
+    "what proves a finding": ("A `blocker` needs `ran`", "agents/reviewer.md"),
     "the three-circle status line": ("🟢 <what is done> when the requested work is finished", CONTEXT + "quick-recap.md"),
 }
 TEXT_SUFFIXES = {".md", ".json", ".sh", ".py", ".html"}
