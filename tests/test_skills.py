@@ -85,6 +85,21 @@ class Skills(unittest.TestCase):
                              encoding="utf-8", env={"PATH": "/usr/bin:/bin"}, check=True).stdout
         self.assertIn(as_shell_path(PLUGIN / "hooks" / "context" / "method.md"), out)
 
+    def test_first_principles_are_always_on_and_the_hook_names_their_file(self):
+        import subprocess
+        env = {"PATH": "/usr/bin:/bin", "CLAUDE_PLUGIN_OPTION_SUGGEST_VISUAL_DOCS": "false",
+               "CLAUDE_PLUGIN_OPTION_QUICK_RECAP": "false", "CLAUDE_PLUGIN_OPTION_MANDATORY_DOCS": "false"}
+        out = subprocess.run(["sh", str(PLUGIN / "scripts" / "session-context.sh")], capture_output=True, text=True,
+                             encoding="utf-8", env=env, check=True).stdout
+        self.assertIn('First principles, never "as always"', out)
+        self.assertIn(as_shell_path(PLUGIN / "hooks" / "context" / "first-principles.md"), out)
+        procedure = (PLUGIN / "hooks" / "context" / "first-principles.md").read_text(encoding="utf-8")
+        for phrase in ("Name the goal", "Separate what is fixed from what is habit", "Delete before improving",
+                       "Compare with the usual way", "Propose, never rebuild silently"):
+            self.assertIn(phrase, procedure)
+        for skill in ("autopilot", "visual-plan"):
+            self.assertIn("hooks/context/first-principles.md", (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8"))
+
 
 
 class SessionContext(unittest.TestCase):

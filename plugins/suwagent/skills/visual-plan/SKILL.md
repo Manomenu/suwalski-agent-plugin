@@ -58,7 +58,9 @@ Leave out a section that has nothing to say.
    meta line.
 2. `tldr`: the approach in 2-4 sentences.
 3. `approach`: the key decisions (`callout decision`), the options weighed (`cols`), and the
-   scope cut (in / deferred).
+   scope cut (in / deferred). The approach is derived as
+   `${CLAUDE_PLUGIN_ROOT}/hooks/context/first-principles.md` says; the usual way is one of the
+   options weighed, with the reason it won or lost.
 4. `architecture`: a Mermaid diagram of the parts and how data or control moves after the
    change. Use a before/after pair in `cols` when the structure itself changes. A
    `sequenceDiagram` when the order of calls is the point. Skip it for changes with no
