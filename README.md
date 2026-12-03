@@ -295,6 +295,8 @@ Plugins installed on your machine are not loaded in cloud sessions (claude.ai/co
 ```bash
 claude --plugin-dir ./plugins/suwagent        # try local changes without installing
 claude plugin validate .                      # check the marketplace and the plugin
+python3 -m unittest discover -s tests         # the tests CI runs, about ten seconds
+git config core.hooksPath .githooks           # once per clone: a push is refused while they are red
 python3 plugins/suwagent/scripts/vdoc.py check docs/visual/recap/2026-10-25-suwagent-plugin.html
 python3 plugins/suwagent/scripts/vdoc.py render docs/visual/board/readme.html   # redraw the README pictures
 ```

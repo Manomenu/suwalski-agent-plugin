@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuses a push while the tests are red: the same tests CI runs, about ten seconds.
+# Turn it on once per clone: git config core.hooksPath .githooks
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if ! out=$(python3 -m unittest discover -s tests 2>&1); then
+    printf '%s\n' "$out" | tail -25
+    echo "pre-push: the tests are red (above): fix them, then push again" >&2
+    exit 1
+fi

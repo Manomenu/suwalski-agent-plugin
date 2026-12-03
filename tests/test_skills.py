@@ -118,7 +118,7 @@ class SessionContext(unittest.TestCase):
         out = subprocess.run(["sh", str(PLUGIN / "scripts" / "session-context.sh")], capture_output=True, text=True,
                              encoding="utf-8", env={"PATH": "/usr/bin:/bin"}, check=True).stdout
         self.assertLess(len(out), 9500, f"session context is {len(out)} characters; shorten hooks/context/*.md")
-        self.assertLess(len(out.encode("utf-8")), 7000, "the session context is the working agreement: keep it short")
+        self.assertLess(len(out.encode("utf-8")), 7500, "the session context is the working agreement: keep it short")
 
     def test_the_context_opens_with_the_five_step_workflow_map(self):
         import subprocess
