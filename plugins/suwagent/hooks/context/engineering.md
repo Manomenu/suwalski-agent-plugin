@@ -1,5 +1,9 @@
 # Engineering rules
 
+**The aim is less code, and better code.** A change is judged by what it leaves behind, not by how
+much it adds: the best version of a change is often smaller than the first one that worked. Go deep
+before going fast.
+
 How this user wants code written, in every repository. The SessionStart hook points here; read this
 file before writing or changing code. The reviewer reads the same file and judges the diff against
 it, so a rule skipped while building comes back as a finding.

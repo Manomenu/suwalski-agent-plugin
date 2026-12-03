@@ -13,6 +13,8 @@ RULES = {
     "the order of improving anything": ("question the requirement, delete, simplify, speed up", CONTEXT + "first-principles.md"),
     "a test must be able to fail": ("Judge it against two imagined edits", CONTEXT + "engineering.md"),
     "what proves a finding": ("A `blocker` needs `ran`", "agents/reviewer.md"),
+    "promise only what matters": ("a promise nobody would mind seeing broken is written nowhere", CONTEXT + "method.md"),
+    "the aim of the engineering rules": ("The aim is less code, and better code", CONTEXT + "engineering.md"),
     "the three-circle status line": ("🟢 <what is done> when the requested work is finished", CONTEXT + "quick-recap.md"),
 }
 TEXT_SUFFIXES = {".md", ".json", ".sh", ".py", ".html"}

@@ -57,6 +57,9 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
 - **Acceptance criteria are the contract.** Each one is observable and checkable (a user
   action and the visible result, or an input and its output), concrete enough that
   `/visual-recap` can later mark it pass or fail with evidence.
+- **Only promises that matter** (method.md, section 3). Before writing a criterion ask: would the
+  owner or a user notice and mind if this broke? If not, leave it out everywhere: no criterion, no
+  sentence in the prose, no test with an id. A detail of how it happens to be built is not a promise.
 - **Every criterion has an id**, `AC-<feature>-<n>` (`AC-export-csv-3`), shown at the start of its
   item. Tests and lint rules name the id, so each criterion can be traced to the guardrails that
   keep it true (`/suwagent:visual-guardrails`, and a project's own check when it has one). Write the
