@@ -353,6 +353,20 @@ keeps the code working after each one.
 </ul>
 ```
 
+In a spec the criteria are grouped by situation, each group under an `<h3>`, and a criterion is its
+id, a bold lead in plain words and the full sentence:
+
+```html
+<h3>Gdy eksportujesz</h3>
+<ul class="checks">
+  <li><code>AC-export-csv-1</code> <b>Eksport widzi tylko analityk i wyżej.</b> Przycisk „Eksportuj” jest widoczny dla ról <code>analyst</code> i <code>admin</code>, a dla pozostałych nie ma go na stronie.</li>
+</ul>
+<h3>Gdy plik jest za duży</h3>
+<ul class="checks">
+  <li><code>AC-export-csv-4</code> <b>Ponad 100 000 wierszy idzie mailem.</b> Zamiast pobrania pojawia się „Wyślemy plik na adres …”.</li>
+</ul>
+```
+
 In a spec, the items have no status: they are the contract, and each starts with its id
 `AC-<feature>-<n>`, which `vdoc.py ids` assigns. On a spec page the template adds, in the
 browser only, a button per criterion and one for all of them that copy a prompt asking an LLM

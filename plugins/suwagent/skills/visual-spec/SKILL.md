@@ -1,6 +1,6 @@
 ---
 name: visual-spec
-description: Write a visual specification of WHAT to build and WHY (problem, scenarios, behaviour, UI sketches, acceptance criteria, open questions) as an HTML page the user reviews and approves in the browser, before any plan or code. Use before a larger change, a new feature, or any change of behaviour whose requirements are not yet pinned down, and when the user asks for a spec, specification, requirements, "spisz wymagania" or "zrób specyfikację".
+description: Write a visual specification of WHAT to build and WHY (why it is needed, pictures of it at work, acceptance criteria grouped by situation, what is left out and why, open questions) as an HTML page the user reviews and approves in the browser, before any plan or code. Use before a larger change, a new feature, or any change of behaviour whose requirements are not yet pinned down, and when the user asks for a spec, specification, requirements, "spisz wymagania" or "zrób specyfikację".
 when_to_use: The user describes a feature or change in a few sentences and the details (edge cases, scope, UX, data) are still open; or the user says "visual spec", "spec", "specyfikacja", "wymagania", "co dokładnie ma robić".
 argument-hint: "[what to specify]"
 ---
@@ -47,7 +47,7 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
   "today", "currently", "as before", "no longer", "now also": a sentence about the state
   before the change is true for one task and false the day it ships, so the spec starts to
   rot at merge. Where the old behaviour matters to the why, it goes into **Rejected
-  approaches** (section 7b) as one option that was weighed and not kept, with its reason.
+  approaches** (the last lasting part) as one option that was weighed and not kept, with its reason.
 - **Ask little, up front.** Ask a clarifying question in chat only when the answer changes the
   whole shape of the spec (up to 3, batched). Everything else goes in as a recommended
   default in the Open questions form.
@@ -66,47 +66,43 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
   silently guard the new text. `check` fails on a criterion without an id, with two, or with an id
   another spec of the folder defines.
 
-## Sections, in order
+## The page, in order
 
-Leave out a section that has nothing to say; never write one that only says "N/A". Block syntax is in
-components.md.
+Three lasting parts and two that come and go. A promise lives only in a criterion: what would have
+been an edge-case table, a contract section or a rule in prose is a criterion, or it is not promised.
+Never write a part that only says "N/A". Block syntax is in components.md.
 
 1. **Header** (authoring.md), `doc-kind` "Spec", status `draft`.
-2. `tldr`: 2-4 sentences: the change, who it's for, why now.
-3. `problem`: the need the feature answers, from the side of the user or API caller, with a real
-   example (a real request, record or screen), never paths or symbols. A lasting reason (who needs
-   what, what must hold for them), not a picture of the system before the change: that goes to
-   Rejected approaches.
-4. `scenarios`: 2-5, each with a real user and real data, the steps and the outcome. The first is
-   the main happy path.
-5. `behaviour`: rules and flow. A Mermaid `flowchart` or `stateDiagram-v2` when there are branches or
-   states, and a table of edge cases (situation → expected behaviour): empty, too large, no
-   permission, concurrent edit, network failure, invalid input.
-6. `ui`: only if something visible changes. Wireframes of the entry point before/after and one per
-   new state (empty, loading, error, success), with real labels in the user's language.
-7. `data`: only if what a user, an API caller or another system sends or gets changes (a field, an
-   API, a file format, an event): a table of fields with types and meaning, or an `erDiagram`, in the
-   terms of the one who sends or gets them.
-7a. `contract`: only when other repositories or modules consume the feature: what it promises them
-   and why. Never a list of consumers: it is a snapshot of other repositories' state and rots the
-   moment one upgrades. Who a breaking change affects is found when the change is made (the owner's
-   CI diff, tickets), not kept in the spec.
-7b. `decisions`: only when something was chosen between options. One sentence per decision: what was
-   chosen and why not otherwise. Close with **Rejected approaches**: a `cols` block of `rejected`
-   items, one per option not taken, each with a real example of how it fails and the reason. The
-   behaviour before the change is one of them when it explains the why ("Routes only at the root:
-   behind a proxy that keeps <code>/bot</code>, every call is 404"), told as an option, not as
-   "today". Something a reader would expect but that is left out is a decision too: say what is out
-   and why. A decision that concerns several features goes to `docs/adr/` as its own file, linked
-   from the spec; a decision is never edited, a change of mind is a new sentence or file that says
-   what it supersedes.
-8. `acceptance`: a `checks` list without statuses, 4-12 items, each starting with its id.
-9. `risks`: real risks and assumptions (`callout risk` / `callout assumption`), including rollout and
-   migration concerns when users or data are affected.
-10. `questions`: the single Open questions form, each question with a recommended answer.
+2. `problem`, titled "Po co" / "Why": who needs what and why, in two or three sentences, with one
+   real example (a real request, record or screen), never paths or symbols. A lasting reason, not a
+   picture of the system before the change: that goes to the last part.
+3. `scenarios`, titled "Jak to wygląda" / "What it looks like", **optional**: pictures that show the
+   criteria at work, in the order a person meets them. A `flow` of the steps is the usual one; a
+   wireframe when something visible changes, a diagram when there are branches or states, a table of
+   fields when what someone sends or gets changes. Each picture names the ids it shows and states no
+   promise of its own: a sentence here that promises something no criterion holds is a mistake.
+4. `acceptance`, titled "Co obiecujemy" / "What we promise": the contract. Group the criteria by
+   situation ("Gdy szukasz adresu", "Gdy coś się nie uda") with an `<h3>` per group, in the order of
+   use, not in the order they were written. Each criterion opens with its id, then a bold lead of at
+   most 12 words that says the promise in plain words, then the full sentence with the exact values a
+   test needs. One promise per criterion: a sentence that holds several is split, and each part gets
+   its own id from `vdoc.py ids`. Everything stays in this one section, and nothing inside it carries
+   a `data-role`: the gate reads the ids from here.
+5. `decisions`, titled "Czego nie obiecujemy i dlaczego" / "What we do not promise, and why",
+   **optional**: what was chosen between options (one sentence each: what, and why not otherwise),
+   what a reader would expect but is left out, what another spec owns, and the lasting limits. Close
+   with **Rejected approaches** when there are any: a `cols` block of `rejected` items, each with a
+   real example of how it fails. The behaviour before the change is one of them when it explains the
+   why, told as an option, not as "today". A decision that concerns several features goes to
+   `docs/adr/` as its own file, linked from here; a decision is never edited, a change of mind is a
+   new sentence or file that says what it supersedes.
+6. `questions`, titled "Do rozstrzygnięcia" / "To decide", **temporary**: the single Open questions
+   form, each question with a recommended answer. The answer goes into the text once given and the
+   part disappears.
 
-Mark what is not permanent: a `tag` "optional" on sections 7a and 7b, a `tag` "temporary" on the
-Open questions (the answer goes into the text once given).
+A risk of the rollout or the migration belongs to the plan, not here: it is about one task and is
+false the day the change ships. An older spec keeps its sections (`tldr`, `behaviour`, `ui`, `data`,
+`contract`, `risks`) and still passes `check`; move it to this shape when a task changes it anyway.
 
 ## Self-check before the hand-off
 
