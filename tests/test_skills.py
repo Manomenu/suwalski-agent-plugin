@@ -97,6 +97,14 @@ class Skills(unittest.TestCase):
         for phrase in ("Name the goal", "Separate what is fixed from what is habit", "Delete before improving",
                        "Compare with the usual way", "Propose, never rebuild silently"):
             self.assertIn(phrase, procedure)
+        self.assertIn("engineering.md beside it", out)
+        rules = (PLUGIN / "hooks" / "context" / "engineering.md").read_text(encoding="utf-8")
+        self.assertEqual(list(range(1, 18)), [int(n) for n in re.findall(r"^(\d+)\. \*\*", rules, re.M)])
+        review = (SKILLS / "agent-review" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/hooks/context/engineering.md", review)
+        reviewer = (PLUGIN / "agents" / "reviewer.md").read_text(encoding="utf-8")
+        for phrase in ("engineering rules file whose path your brief", "`proof`: how far you got", "no findings is a valid result"):
+            self.assertIn(phrase, reviewer)
         for skill in ("autopilot", "visual-plan"):
             self.assertIn("hooks/context/first-principles.md", (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8"))
 

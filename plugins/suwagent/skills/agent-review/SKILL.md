@@ -27,7 +27,8 @@ tree when the branch has no commits of its own).
 
 - **A separate reviewer.** Start the agent `suwagent:reviewer` (the Agent tool, `subagent_type`
   `suwagent:reviewer`; a different model from the author when one is available) with the
-  branch, merge request or range to read, the spec's slug and the guardrails page. It has a
+  branch, merge request or range to read, the spec's slug, the guardrails page and the path of the
+  engineering rules, `${CLAUDE_PLUGIN_ROOT}/hooks/context/engineering.md`. It has a
   clean context and no tool that edits files, so it cannot change the code: it reports. Its rules (diff
   level only, evidence, severities) are in `agents/reviewer.md`; do not restate them to it.
   This session never reviews the change it wrote and writes the page from the reviewer's report. If
@@ -50,7 +51,8 @@ tree when the branch has no commits of its own).
 2. `tldr`: 🟢 (nothing above nit), 🟡 (should-fix findings) or 🔴 (a blocker), the counts per
    severity, and in one sentence whether the diff stays inside the spec.
 3. `findings`: one `<h3>` per finding, worst first: severity `tag`, `file:line`, what is wrong,
-   the failure scenario, the fix in one sentence, and `Guard:` with the guard. A `Code with
+   the failure scenario, `Proof:` (ran, read or guess, with the command or the path through the code),
+   the fix in one sentence, and `Guard:` with the guard. A `Code with
    notes` block only when a few lines make the finding clearer than words.
 4. `guards`: the guard candidates, findings whose guard is not `none`, as a short `table`
    (finding · guard · where it would live). With none, one sentence says so.

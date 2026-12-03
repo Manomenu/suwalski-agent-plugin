@@ -1,14 +1,14 @@
 #!/bin/sh
 # SessionStart hook: prints the user's working agreement, which Claude Code adds to the context.
 # The first part is always on; each other part has its own switch in /plugin → suwagent → Configure.
-# The method and the first-principles procedure are not printed (hook output is capped at 10,000
+# The method, the first-principles procedure and the engineering rules are not printed (hook output is capped at 10,000
 # characters): the hook names each file and the agent reads it when a task needs it.
 dir="$(cd "$(dirname "$0")/../hooks/context" && pwd)"
 part() { [ "$1" = "false" ] || { cat "$dir/$2"; echo; }; }
 # The workflow map opens the context, before anything about pages or skills.
 [ "${CLAUDE_PLUGIN_OPTION_SUGGEST_VISUAL_DOCS:-true}" = "false" ] || part true workflow-map.md
 part true working-with-user.md
-echo "How to reason from first principles is in $dir/first-principles.md (read it before proposing an approach)."
+echo "How to reason from first principles is in $dir/first-principles.md (read it before proposing an approach); how to write code is in engineering.md beside it (read it before writing or changing code; the reviewer judges the diff against it)."
 if [ "${CLAUDE_PLUGIN_OPTION_SUGGEST_VISUAL_DOCS:-true}" != "false" ]; then
     echo "The method is described in $dir/method.md (read it at the start of any task bigger than a one-liner)."
     part true visual-workflow.md
