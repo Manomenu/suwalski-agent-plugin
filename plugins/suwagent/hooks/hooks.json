@@ -1,5 +1,5 @@
 {
-  "description": "Add the user's working agreement to the context at session start, ask before a merge into the main branch or a force-push, and keep a failing visual page from ending a turn",
+  "description": "Add the user's working agreement to the context at session start and its standing rules to every subagent, ask before a merge into the main branch or a force-push, and keep a failing visual page from ending a turn",
   "hooks": {
     "SessionStart": [
       {
@@ -12,6 +12,20 @@
               "${CLAUDE_PLUGIN_ROOT}/scripts/session-context.sh"
             ],
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/subagent-context.py"
+            ],
+            "timeout": 5
           }
         ]
       }

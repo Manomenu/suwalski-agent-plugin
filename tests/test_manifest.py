@@ -64,5 +64,26 @@ class Manifest(unittest.TestCase):
                     self.assertRegex(head, r"\ndescription: \S")
 
 
+    def test_every_subagent_gets_the_standing_rules_with_paths_that_exist(self):
+        import subprocess
+        import sys
+        for _, folder in plugins():
+            hooks = json.loads((folder / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+            self.assertIn("subagent-context.py", json.dumps(hooks["SubagentStart"]))
+            out = subprocess.run([sys.executable, str(folder / "scripts" / "subagent-context.py")], capture_output=True,
+                                 text=True, encoding="utf-8", check=True).stdout
+            output = json.loads(out)["hookSpecificOutput"]
+            self.assertEqual("SubagentStart", output["hookEventName"])
+            rules = output["additionalContext"]
+            self.assertNotIn("{dir}", rules)
+            self.assertLess(len(rules), 2000, "every subagent pays for these rules: keep them short")
+            named = re.findall(r"(/\S+\.md)", rules)
+            self.assertEqual(2, len(named))
+            for path in named:
+                self.assertTrue(Path(path.rstrip(".:")).is_file(), path)
+            for phrase in ("Never ask the person a question", "ran (the command), read (file:line) or guess"):
+                self.assertIn(phrase, rules)
+
+
 if __name__ == "__main__":
     unittest.main()
