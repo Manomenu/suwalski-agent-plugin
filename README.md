@@ -240,7 +240,8 @@ The working agreement is plain Markdown that a `SessionStart` hook adds to every
 
 | File | Part |
 | :- | :- |
-| [`working-with-user.md`](plugins/suwagent/hooks/context/working-with-user.md) | language, length, pictures over prose, no raw code, honest status (always on) |
+| [`working-with-user.md`](plugins/suwagent/hooks/context/working-with-user.md) | language, length, pictures over prose, no raw code, first principles, honest status (always on) |
+| [`first-principles.md`](plugins/suwagent/hooks/context/first-principles.md) | how to reason from first principles instead of "as always": the five steps, where it stops and where it comes from; read by the agent before it proposes an approach (the rule itself is one line of `working-with-user.md`) |
 | [`workflow-map.md`](plugins/suwagent/hooks/context/workflow-map.md) | how a task runs, in five numbered steps; opens the session context |
 | [`visual-workflow.md`](plugins/suwagent/hooks/context/visual-workflow.md) | when to offer each page, which way of working to recommend, and a pointer to the method |
 | [`method.md`](plugins/suwagent/hooks/context/method.md) | the method, read by the agent when a task needs it (not printed at session start, which Claude Code caps at 10,000 characters): sizing, one living spec per feature, criteria as guardrails, contracts on boundaries, the gate, two review paths, brownfield order, where each thing lives in a repository |

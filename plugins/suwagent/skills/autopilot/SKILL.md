@@ -40,7 +40,8 @@ input needed, and the next command or file to look at.
 
 ## Decision rules
 
-1. Reuse what the codebase already does before inventing anything.
+1. Derive the approach from first principles (`${CLAUDE_PLUGIN_ROOT}/hooks/context/first-principles.md`);
+   between options that reach the goal equally well, reuse what the codebase already does.
 2. Prefer local, reversible changes with a small blast radius.
 3. Keep scope to what was asked. Note ideas for later in the recap; don't build them.
 4. Correctness and readability over cleverness.
