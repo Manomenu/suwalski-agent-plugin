@@ -88,11 +88,11 @@ class StopHook(unittest.TestCase):
 
 
 class HooksJson(unittest.TestCase):
-    def test_the_three_events_are_wired_with_exec_form_and_the_plugin_root(self):
+    def test_the_four_events_are_wired_with_exec_form_and_the_plugin_root(self):
         hooks = json.loads((SCRIPTS.parent / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
-        self.assertEqual({"SessionStart", "PreToolUse", "Stop"}, set(hooks))
+        self.assertEqual({"SessionStart", "SubagentStart", "PreToolUse", "Stop"}, set(hooks))
         self.assertEqual("Bash", hooks["PreToolUse"][0]["matcher"])
-        for event, script in (("PreToolUse", "guard-merge.py"), ("Stop", "stop-visual-check.py")):
+        for event, script in (("PreToolUse", "guard-merge.py"), ("Stop", "stop-visual-check.py"), ("SubagentStart", "subagent-context.py")):
             handler = hooks[event][0]["hooks"][0]
             self.assertEqual(["${CLAUDE_PLUGIN_ROOT}/scripts/" + script], handler["args"])
             self.assertTrue((SCRIPTS / script).is_file())
