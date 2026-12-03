@@ -59,9 +59,9 @@ What to check: $ARGUMENTS
 - **No spec: stop.** Say in one line that there is nothing to measure coverage against, and
   suggest `/suwagent:visual-spec`. Never reconstruct criteria from the code and then find
   them covered by the same code.
-- **What counts as a criterion.** Every item of the spec's `acceptance` list. Also the rows of
-  the edge-case table in `behaviour` and the main scenario in `scenarios`, as their own rows
-  under the criterion they belong to, because these are what breaks quietly.
+- **What counts as a criterion.** Every item of the spec's `acceptance` list. In an older spec
+  also the rows of the edge-case table in `behaviour` and the main scenario in `scenarios`, as their
+  own rows under the criterion they belong to, because these are what breaks quietly.
 
 ## Find the gate, once
 
@@ -111,7 +111,7 @@ A guardrail that addresses a criterion and a guardrail that is good are differen
   or limit the criterion names), not only that the code ran without throwing;
 - it exercises the real part the criterion is about; a mock of that very part, or a snapshot
   accepted without reading, doesn't count;
-- it covers the criterion's stated limits and edge cases (the `behaviour` rows), not only the
+- it covers the criterion's stated limits and edge cases (in an older spec, the `behaviour` rows), not only the
   happy path;
 - it is deterministic: no sleeps, order dependence or data that changes run to run.
 
