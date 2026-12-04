@@ -70,6 +70,18 @@ where it says otherwise.
 17. **Assert what a caller can observe**: a return value, an error type, state read back, what an
     outside system received. Not a private helper, a call order or a message text.
 
+## Tools for agents
+
+18. **Use the project's tools before building one.** Before writing a helper (a recorder, a seeder,
+    a script that starts or checks something), look for the project's own: its AGENTS.md, its
+    `.claude/skills/`, and the scripts these name (`--help`). *Test: did you look before you built?*
+19. **A helper enters the project only when the next task would use it too.** Its case comes in
+    arguments, not in its code; it answers `--help`, and a message about what is missing says the
+    fix; nothing there does the same already. Then it goes where the project's AGENTS.md puts
+    agents' scripts, as a proposal in the report or `TODO.md`, and the owner decides. Anything
+    narrower stays in the scratchpad and goes with the session. *Test: would a different task call
+    it unchanged, with other arguments?*
+
 ## Where it comes from
 
 Most of these are the principles of Lauren Tan's pstack (github.com/cursor/plugins, MIT), restated

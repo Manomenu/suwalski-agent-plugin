@@ -99,7 +99,7 @@ class Skills(unittest.TestCase):
             self.assertIn(phrase, procedure)
         self.assertIn("engineering.md beside it", out)
         rules = (PLUGIN / "hooks" / "context" / "engineering.md").read_text(encoding="utf-8")
-        self.assertEqual(list(range(1, 18)), [int(n) for n in re.findall(r"^(\d+)\. \*\*", rules, re.M)])
+        self.assertEqual(list(range(1, 20)), [int(n) for n in re.findall(r"^(\d+)\. \*\*", rules, re.M)])
         review = (SKILLS / "agent-review" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("${CLAUDE_PLUGIN_ROOT}/hooks/context/engineering.md", review)
         reviewer = (PLUGIN / "agents" / "reviewer.md").read_text(encoding="utf-8")

@@ -15,6 +15,9 @@ RULES = {
     "what proves a finding": ("A `blocker` needs `ran`", "agents/reviewer.md"),
     "promise only what matters": ("a promise nobody would mind seeing broken is written nowhere", CONTEXT + "method.md"),
     "the aim of the engineering rules": ("The aim is less code, and better code", CONTEXT + "engineering.md"),
+    "use the project's tools before building one": ("Use the project's tools before building one", CONTEXT + "engineering.md"),
+    "when a helper enters the project": ("A helper enters the project only when the next task would use it too", CONTEXT + "engineering.md"),
+    "a real model is recorded locally": ("CI never records what a real model does", "skills/pr-proof/SKILL.md"),
     "the three-circle status line": ("🟢 <what is done> when the requested work is finished", CONTEXT + "quick-recap.md"),
 }
 TEXT_SUFFIXES = {".md", ".json", ".sh", ".py", ".html"}

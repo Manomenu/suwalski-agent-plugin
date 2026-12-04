@@ -105,7 +105,9 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
 
 ## Where the recordings come from
 
-Nothing is run again: the tests already ran once, in CI.
+No test is run again: the tests already ran once, in CI. A recording the project's own recorder
+makes is not a test run, and it is how a model's real behaviour is shown: a gate runs on stand-in
+models, so CI never records what a real model does.
 
 **Handed-over recordings win over searching.** When the caller (the project's ship flow, or the
 user) names where the recordings are (folders with the after and the before recordings, or run
@@ -122,10 +124,16 @@ hand with no sources given.
   the pull request (a gate that stamps trees records this as a commit status), read the
   commit's statuses (`gh api repos/{owner}/{repo}/commits/<sha>/statuses`) and take the run
   the status's target URL names. A test that is new in this pull request has no before.
+- **A project recorder**: when the project's AGENTS.md names a command that records the running
+  product (a conversation, a screen walked through), it is the source for what CI cannot record,
+  and above all for a real model's behaviour. Run it against the product of the branch, say in one
+  line of `result` that the recording is local, not CI's, and on which model and setup it ran.
+  Before that the product must run as the project says (AGENTS.md names how); the recorder's
+  `--help` says what it needs.
 - Copy the files you show into `media/` next to the page, named after the page, and pass each
   in `files` when publishing.
-- No recording of a screen the change added or changed (no e2e test walks it, or the repository
-  has none): the page still shows how it looks. Take screenshots of the real running product
+- No recording of a screen the change added or changed (no e2e test walks it, the repository
+  has none, and no project recorder can record it): the page still shows how it looks. Take screenshots of the real running product
   yourself, one per state of the scenario (`vdoc.py shot`, or this session's browser tool; see
   "Screenshots" in authoring.md), say in one line of `result` that they are your own and not
   CI's, and put the missing e2e test into `remaining`, because the boundary test is what
