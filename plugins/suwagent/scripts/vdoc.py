@@ -87,7 +87,6 @@ SENTENCE_END_RE = re.compile(r'(?<=[.!?…])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„"(])'
 SECTION_RE = re.compile(r"<section\b([^>]*)>(.*?)</section>", re.S)
 FILE_NAME_RE = re.compile(r"(?<![\w@/])(?:[\w.-]+/)*[\w-]+\.(?:cs|csproj|sln|razor|tsx?|jsx?|mjs|cjs|vue|py|go|rs|java|kt|rb|php"
                           r"|sql|sh|ps1|json|ya?ml|toml|ini|env|md|html|css|scss|xml|lock)\b")
-IDENTIFIER_RE = re.compile(r"\b\w+\(\)|\b[a-z]+(?:_[a-z0-9]+)+\b|\b[a-z]+[A-Z]\w*\b|\b[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+){2,}\b")
 SOURCE_RE = re.compile(r'<(?:video|source)\b[^>]*\bsrc="([^"]+)"')
 MEDIA_FOLDERS = ("img/", "media/")
 VIDEO_SUFFIXES = (".webm", ".mp4", ".mov", ".mkv")
@@ -397,7 +396,7 @@ def proof_problems(body):
                 warns.append(f'<section data-role="{role}"> has a paragraph of {n} sentences (max {lim["sentences"]}): cut it to 1-2 short sentences')
         if role != "result" and words(prose) > lim["words"]:
             warns.append(f'<section data-role="{role}"> has {words(prose)} words of prose (max {lim["words"]}): cut it to 1-3 short sentences')
-    errors += code_problems(body)
+    errors += file_name_problems(body)
     outside = EVIDENCE_RE.sub(" ", re.sub(r"<header\b.*?</header>", " ", body, flags=re.S))
     total = words(outside)
     if total > lim["page_words"]:
@@ -405,21 +404,15 @@ def proof_problems(body):
     return errors, warns
 
 
-def code_problems(body):
-    """Errors for words of the code on a proof page: its reader judges behaviour, so the page names no file, no
-    identifier and no code, outside the evidence (a console of a command-line product, a contract shown as a figure)."""
-    prose = EVIDENCE_RE.sub(" ", body)
-    captions = " ".join(re.findall(r"<figcaption\b[^>]*>(.*?)</figcaption>", body, re.S))
-    text = prose + " " + captions
-    found = re.findall(r"<code\b[^>]*>(.*?)</code>", text, re.S)
+def file_name_problems(body):
+    """Errors for file names on a proof page: its reader judges behaviour, not where it lives in the repository.
+    Commands and code stay allowed: the owner asks for changes to them too."""
+    text = EVIDENCE_RE.sub(" ", body) + " " + " ".join(re.findall(r"<figcaption\b[^>]*>(.*?)</figcaption>", body, re.S))
     plain_text = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style|svg)\b.*?</\1>", " ", text, flags=re.S)))
-    found += [m[0] for m in FILE_NAME_RE.finditer(plain_text)]
-    found += IDENTIFIER_RE.findall(plain_text)
-    terms = list(dict.fromkeys(html.unescape(re.sub(r"<[^>]+>", "", t)).strip() for t in found))
-    if not terms:
+    names = list(dict.fromkeys(m[0] for m in FILE_NAME_RE.finditer(plain_text)))
+    if not names:
         return []
-    return [f"a proof page names files or code ({', '.join(terms[:6])}): say what a user sees instead; a contract the"
-            " reader must accept goes in a <figure> as evidence"]
+    return [f"a proof page names files ({', '.join(names[:6])}): say what changed for the user instead"]
 
 
 def last_change_s(video):
@@ -442,8 +435,8 @@ def still_problems(page_dir, sources):
     for src in videos:
         last = last_change_s(page_dir / src)
         if last is not None and last <= STILL_AFTER_S:
-            errors.append(f"recording {src}: nothing moves after its first second: show that state as a screenshot,"
-                          " or record the walk that changes it")
+            errors.append(f"recording {src}: the whole recording shows one still screen (nothing changes once it has"
+                          " loaded): show it as a screenshot, or record the walk that changes it")
     return errors, []
 
 

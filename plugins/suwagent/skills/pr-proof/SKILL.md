@@ -134,7 +134,7 @@ hand with no sources given.
   Before that the product must run as the project says (AGENTS.md names how); the recorder's
   `--help` says what it needs.
   A recording walks what changes; a state that does not move is a screenshot, and a long page is
-  scrolled to its end (`show-it.md`).
+  scrolled to what it shows (`show-it.md`).
 - Copy the files you show into `media/` next to the page, named after the page, and pass each
   in `files` when publishing.
 - No recording of a screen the change added or changed (no e2e test walks it, the repository

@@ -239,18 +239,17 @@ class NoTableOfContents(unittest.TestCase):
 
 
 class PlainProof(ProofPage, unittest.TestCase):
-    def test_check_refuses_file_names_and_code_in_the_text(self):
-        for words in ("<p>Zmiana w <code>Threads.tsx</code>.</p>", "<p>Poprawka w pliku record.ts.</p>",
-                      "<p>Metoda saveThesis() zapisuje.</p>", "<p>Pole thesis_text jest krótsze.</p>"):
+    def test_check_refuses_file_names_in_the_text(self):
+        for words in ("<p>Zmiana w <code>Threads.tsx</code>.</p>", "<p>Poprawka w pliku record/record.ts.</p>"):
             with self.subTest(words=words):
                 self.fill(star(result(f"{words}<table><tr><td>1</td></tr></table>")))
                 checked = vdoc("check", str(self.page), cwd=self.root)
                 self.assertNotEqual(0, checked.returncode, checked.stdout)
-                self.assertIn("a proof page names files or code", checked.stdout)
+                self.assertIn("a proof page names files", checked.stdout)
 
-    def test_check_accepts_plain_words_and_code_inside_the_evidence(self):
-        self.fill(star(result("<p>Lista pokazuje nowe wątki.</p><figure><pre><code>suwgate check</code></pre>"
-                              "<figcaption>Konsola po zmianie</figcaption></figure>")))
+    def test_check_accepts_commands_and_code_in_the_text(self):
+        self.fill(star(result("<p>Teraz <code>just tmux-dev start</code> startuje kontenery, a saveThesis() sprawdza długość.</p>"
+                              "<table><tr><td>1</td></tr></table>")))
         checked = vdoc("check", str(self.page), cwd=self.root)
         self.assertEqual(0, checked.returncode, checked.stdout)
 
@@ -266,7 +265,11 @@ class StillRecording(ProofPage, unittest.TestCase):
     def test_check_refuses_a_recording_in_which_nothing_moves(self):
         checked = self.page_with("color=c=white:s=320x240:r=25")
         self.assertNotEqual(0, checked.returncode, checked.stdout)
-        self.assertIn("nothing moves after its first second: show that state as a screenshot", checked.stdout)
+        self.assertIn("the whole recording shows one still screen", checked.stdout)
+
+    def test_check_accepts_a_recording_that_moves_only_late(self):
+        checked = self.page_with("color=c=white:s=320x240:r=25:d=2[a];testsrc=s=320x240:r=25:d=1[b];[a][b]concat[out0]")
+        self.assertEqual(0, checked.returncode, checked.stdout)
 
     def test_check_accepts_a_recording_that_moves(self):
         checked = self.page_with("testsrc=s=320x240:r=25")
