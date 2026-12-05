@@ -62,6 +62,36 @@ class Diagrams(unittest.TestCase):
         self.assertNotIn("mermaid@", template)
         self.assertNotIn("renderDiagrams", template)
 
+    def test_the_template_shows_a_drawn_diagram_whole_and_lets_the_reader_zoom_and_drag_it(self):
+        template = TEMPLATE.read_text(encoding="utf-8")
+        for needle in ('figure.diagram[data-mermaid]', '.diagram .dg svg { display: block; max-width: 100%; height: auto;',
+                       'setAttribute("viewBox"', '"wheel"', "{ passive: false }", "e.ctrlKey && !e.metaKey", '"dblclick"',
+                       '"pointerdown"', "setPointerCapture", 'Escape:', '"0": fit', "ArrowLeft", "fig.tabIndex = 0",
+                       'class: "dg-zoom"', 'class: "dg-hint"', ".diagram:hover .dg-hint, .diagram:focus-within .dg-hint",
+                       "dgHint:", "DG_MAX = 4"):
+            self.assertIn(needle, template)
+        self.assertNotIn("overflow-x: auto; }\n.diagram .dg svg", template, "a drawn diagram no longer scrolls sideways")
+        self.assertNotIn("transition", template[template.index("/* drawn into the page"):template.index("/* before/after media:")])
+
+    def test_edge_labels_sit_on_an_opaque_page_coloured_background(self):
+        template = TEMPLATE.read_text(encoding="utf-8")
+        self.assertIn(".diagram .dg svg .edgeLabel rect, .diagram .dg svg .labelBkg { fill: var(--paper) !important;", template)
+        self.assertIn("opacity: 1 !important", template)
+
+    def test_a_drawn_figure_carries_what_the_zoom_script_reads(self):
+        figure = vdoc_module.drawn_figure("stateDiagram-v2\n  [*] --> A", "",
+                                          {"light": '<svg width="10" height="5" viewBox="0 0 10 5"></svg>',
+                                           "dark": '<svg width="10" height="5" viewBox="0 0 10 5"></svg>'})
+        self.assertRegex(figure, r'^<figure class="diagram" data-mermaid="[0-9a-f]+">')
+        self.assertIn('<div class="dg dg-light"><svg width="10" height="5" viewBox="0 0 10 5">', figure)
+
+    def test_the_rule_says_a_diagram_is_shown_whole_and_zoomed(self):
+        rule = (TEMPLATE.parent / "rules" / "show-it.md").read_text(encoding="utf-8")
+        self.assertIn("a drawn diagram is shown whole and the reader zooms and drags it", rule)
+        block = (TEMPLATE.parent / "blocks" / "diagram.md").read_text(encoding="utf-8")
+        self.assertIn("shown whole, fitted to the column", block)
+        self.assertNotIn("scrolls sideways", block)
+
     def test_check_fails_on_a_diagram_not_drawn_and_names_the_command(self):
         root, page = self.page(STATES)
         checked = vdoc("check", str(page), cwd=root)
@@ -85,6 +115,8 @@ class Diagrams(unittest.TestCase):
         again = vdoc("diagrams", str(page), cwd=root)
         self.assertEqual(0, again.returncode)
         self.assertEqual(text, page.read_text(encoding="utf-8"))
+        for svg in re.findall(r"<svg\b[^>]*>", body):
+            self.assertRegex(svg, r'width="\d+"[\s\S]*height="\d+"[\s\S]*viewBox="', "the zoom reads the size and the viewBox")
 
     @unittest.skipUnless(browser(), "no headless Chrome or Firefox installed: drawing diagrams is not tested")
     def test_a_broken_diagram_stops_with_mermaids_message_and_writes_nothing(self):

@@ -17,5 +17,6 @@ in its skill.
   command-line product, a short example. The reader sees what it is about before reading how.
 - **A comparison is a table, not a paragraph.** Rows and columns compare at a glance.
 - **Evidence is never trimmed and not counted by the text limits.** It is looked at, not read.
-- **Text inside a picture is never smaller than the page's text; a wide picture scrolls or
-  stacks, it does not shrink.** A shrunk picture cannot be read.
+- **A picture built from page blocks keeps the page's text size: a wide one stacks, it never
+  shrinks; a drawn diagram is shown whole and the reader zooms and drags it.** A shrunk picture
+  cannot be read, and a diagram cut off at the edge cannot be followed.

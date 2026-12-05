@@ -23,7 +23,7 @@ RULES = {
     "a list item opens with a short bold lead": ("a bold lead of at most 12 words", PAGE_RULES + "light-text.md"),
     "the state marks answer one question": ("does anything wait on me", PAGE_RULES + "linear-page.md"),
     "every change gets a before/after picture": ("gets a before/after picture of what it is about", PAGE_RULES + "show-it.md"),
-    "a picture is never shrunk": ("never smaller than the page's text", PAGE_RULES + "show-it.md"),
+    "a picture is never shrunk": ("keeps the page's text size: a wide one stacks", PAGE_RULES + "show-it.md"),
     "the answer stays in chat": ("Do not rewrite the page to hold the answer", PAGE_RULES + "details-on-request.md"),
 }
 TEXT_SUFFIXES = {".md", ".json", ".sh", ".py", ".html"}
