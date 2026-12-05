@@ -1,17 +1,15 @@
 ---
 name: visual-recap
-description: Explain finished work (the current branch, a commit range, a PR, or uncommitted changes) to its reviewer as a visual recap HTML page at a high level, without code or diffs. It covers what now exists, how it works (elements and their roles, a walkthrough of a real scenario, and where they help class and sequence diagrams of the real types), the acceptance criteria with the check that guards each, deviations from the spec while they are undecided, and where a reviewer should look. With the argument `deviations` it writes only the deviations, not the whole story. Use after implementing a larger change, before review or merge, and when the user asks for a recap, a summary of changes, "co zrobiłeś", "podsumuj zmiany", "jak to zaimplementowałeś".
-when_to_use: Work on a multi-file change has just been finished or a branch is ready for review; or the user says "visual recap", "recap", "podsumowanie", "pokaż co się zmieniło", "wyjaśnij implementację", "review this branch/PR"; or, with `deviations`, the user asks how the work differs from the spec or plan ("odstępstwa", "deviations", "co zrobiłeś inaczej niż w specu", "rozbieżności") and a full recap is more than needed.
-argument-hint: "[deviations] [branch | base...head | PR number | commit]"
+description: Hand over work that is not one pull request (an autopilot run across repositories, a session that opened several pull requests, an investigation) as a visual recap page the owner reads after being away. It answers three questions, always in this order, in one calm column: what is done (one item per finished thing, with its pull request or PR proof, and before/after pictures where something changed visibly), what was decided without the owner (hardest to undo first) and what is left for them (numbered, verb first), under state marks that say at a glance whether anything waits on the owner. One pull request gets its PR proof instead. With the argument `deviations` it writes only where the build departs from the spec or plan.
+when_to_use: An autopilot or orchestrate run has finished, a session opened several pull requests or touched several repositories, or an investigation is done and the owner was away; or the user says "visual recap", "recap", "podsumowanie", "co zrobiłeś", "co się działo", "zdaj raport"; or, with `deviations`, the user asks how the work differs from the spec or plan ("odstępstwa", "deviations", "co zrobiłeś inaczej niż w specu", "rozbieżności").
+argument-hint: "[deviations] [what to recap: this session, a run, a range of pull requests]"
 ---
 
 # Visual recap
 
-A recap explains finished work the way a colleague would at a whiteboard: what now exists,
-how it works, and whether it does what was promised. The reader should understand the
-implementation **without reading code**: you read the code, and the page explains it in
-behaviour, roles, flows and pictures. The recap reports and doesn't sell, so failures, gaps and
-shortcuts go in plainly.
+The recap is the hand-off of work that is not one pull request. The owner opens it after being
+away and wants three answers: what is done, what was decided without them, and what waits on them.
+It reports and doesn't sell: what failed, was skipped or was not verified is said plainly.
 
 ## Read before writing
 
@@ -19,90 +17,49 @@ shortcuts go in plainly.
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/linear-page.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
-- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off), the review loop and the quality bar
-- `${CLAUDE_PLUGIN_ROOT}/shared/components.md`: the block catalog, especially "Elements and
-  their roles" and "Walkthrough"
+- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off)
+- `${CLAUDE_PLUGIN_ROOT}/shared/kinds/recap.html`: the skeleton `vdoc.py new recap <slug>` starts the page
+  from; its comments name the block files of `${CLAUDE_PLUGIN_ROOT}/shared/blocks/` that fit each part
 
 Publishing mode: **${user_config.publish_mode}** (`artifact` or `local`; see authoring.md; if a placeholder shows, use `artifact`).
 
-What to recap: $ARGUMENTS
+What to recap: $ARGUMENTS (empty: everything this session did). A first word `deviations` means
+the deviations-only recap, below.
 
-A first word `deviations` in the arguments means the **deviations-only recap**: see the section of
-that name below; the rest of the arguments choose the work as usual.
+## When not to write one
 
-## Scope
+- **One pull request**: its PR proof (`/suwagent:pr-proof`) is the page. Say so in one line.
+- **A tiny change**: one sentence in chat.
 
-- **No argument.** Recap the whole piece of work from this conversation: everything changed
-  on the current branch since it left the base branch (`git merge-base HEAD main`, or
-  `master`/the project's base), plus uncommitted changes. That includes later fixes and
-  follow-ups, not only the last step. Leave out unrelated changes that were already there
-  before the work started.
-- **A PR number.** Use `gh pr diff <n>` and `gh pr view <n>`. **A range or commit.** Use it as
-  given.
-- Exclude `docs/visual/**` (the documents themselves).
-- Find the spec and plan of this work in `docs/visual/spec/` and `docs/visual/plan/`, matched by
-  the conversation or the slug. If they exist, create the recap with the **same slug** and read
-  both: the recap is checked against them.
+## Gather, once
 
-## Understand it, once
+List every pull request, merge and repository the work touched (`gh pr list --author @me`,
+`gh pr view <n>`, `git log`), the decision log of an autopilot run, and what was run with its real
+result. A claim with no run behind it is marked unverified, never passed.
 
-```bash
-git diff --stat <base>...HEAD        # footprint
-git log --oneline <base>..HEAD
-git diff <base>...HEAD -- <file>     # read the files that carry the change
-```
+## The parts, in order
 
-Read the change in one pass and take notes **at the level of behaviour**: which elements are
-new or changed and what each is responsible for, how a request or piece of data now moves
-through them, what a user sees differently, which decisions were made in the code, and what
-is fragile. Then write from the notes.
+Create the page with `vdoc.py new recap <slug> --title "…" --lang pl|en` and replace the
+skeleton's placeholders. Headings in Polish: "Zrobione", "Jak to się łączy", "Zdecydowane bez
+Ciebie", "Zostaje dla Ciebie".
 
-**Verification is evidence, not memory.** Report what was run and its real result: the
-commands from this conversation, or run the project's tests, type check and lint now if
-that's cheap. Never mark a criterion `pass` without evidence. If something wasn't verified,
-say so.
+1. **Header**: `doc-kind` "Recap", the title as the outcome, a meta line (date, how many
+   repositories and pull requests), and the state marks (`blocks/marks.md`), such as "5 of 5
+   merged", "CI green", "1 unverified", "3 wait for you".
+2. `done`: one item per finished thing (`blocks/leads.md`): a bold lead saying what is true now,
+   one sentence, a link to its pull request or PR proof. Under it, as `show-it.md` says: a visible
+   change carries before/after pictures (`blocks/media-pair.md`), a changed order of events a small
+   before/after sequence (`blocks/seq.md`), a change with no trace on screen one sentence saying so.
+3. `links` (optional): only when things connect across repositories, such as a released package
+   and who uses it now (`blocks/links.md`). Left out otherwise.
+4. `decided`: each decision made without the owner as a bold lead, one sentence and a grey note
+   on how hard it is to undo (`blocks/leads.md`), the hardest first. "Nic" / "Nothing" when none.
+5. `remaining`: what waits on the owner, numbered, verb first (`blocks/actions.md`). "Nic" /
+   "Nothing" when nothing.
+6. The last line: what can be asked for ("Szczegóły na pytanie: …").
 
-## Who reads it
-
-The reader is the reviewer of the change. When a spec exists, the reader knows it: refer to
-its criteria by id and to the spec instead of repeating its requirements, but write every
-sentence so it is understood on its own. When there is no spec, the recap stands alone.
-Never assume the reader knows the plan: no "step 3 of the plan", no plan vocabulary the recap
-doesn't explain. Write in the language of the conversation.
-
-## Sections, in order
-
-Skip the recap entirely (say so in one line) for a tiny change that is clearer described in
-one sentence.
-
-1. **Header**, `doc-kind` "Recap", status `done` (or `draft` if work remains), with the branch
-   and range in the meta line.
-2. `tldr`: what now exists and the verdict in 1-3 sentences, with a 🟢 (done and verified),
-   🟡 (done, something pending) or 🔴 (broken or blocked) at the start. If something was not
-   run or does not pass, say it here in one sentence.
-3. `how`: **How it works**: the new or changed elements and their roles, and a walkthrough of
-   one real scenario through them, including the main failure path. Recommended when they
-   carry meaning for this change, never drawn for their own sake:
-   - a Mermaid `classDiagram` of the real types from the diff (their names as in the code)
-     and how they use each other;
-   - a `sequenceDiagram` of one real call through those types;
-   - a `stateDiagram-v2` for new states, a before/after pair in `cols` when the structure
-     itself changed.
-4. `acceptance`: if a spec exists, every acceptance criterion as a `checks` item, starting
-   with its id (`AC-<feature>-<n>`), with `data-status` and `evidence`: the test or check that
-   guards it, with its repository-relative path and line (`tests/export/test_csv.py:42`).
-   Explain how that check keeps the criterion true: what it sets up, what it asserts, and what
-   break turns it red. A criterion with no check that guards it says so. Without a spec, list
-   what the change claims to do, with evidence.
-5. `deviations`: **only while undecided**. Each place the work departs from the spec, as
-   described in "Deviations" below. The section is temporary: once the user decides, an accepted
-   deviation goes into the spec and a rejected one into the code, and the section is removed.
-6. `review`: **Where to look carefully**. The 2-4 places where a bug would hide: tricky logic,
-   concurrency, security, a migration, a shortcut taken. Describe each in words (`file:line`
-   as a reference, not a code excerpt) and say why it is risky.
-
-Only when the user asks for them: `stats` (counts of elements, tests, criteria) and `files`
-(the `files` map grouped by area).
+No TL;DR, no walkthrough of the code, no criteria table, no diagrams of types: a pull request's
+own proof holds what is about that pull request. `vdoc.py check` holds the order of the parts.
 
 ## Deviations
 
@@ -128,7 +85,7 @@ Leave out what changes no behaviour or decision: a renamed private helper, a fil
 plan's file map, steps in another order. The page reports and doesn't defend: a deviation without
 a good reason is shown as one.
 
-**Deviations-only recap.** The same recap page kind, 2-4 minutes of reading, with only these
+**Deviations-only recap.** The same recap page kind, with its own sections in place of the skeleton's three parts (`check` knows it by its `tldr`), 2-4 minutes of reading, with only these
 sections: the header (nav links from `vdoc.py links`), `tldr` (counts that matter, such as 9 of 12
 criteria as specified and 1 needing a decision; 🟢 none that matter or all `keep`, 🟡 some need the
 user's decision, 🔴 a criterion fails or a promise to users is broken), `deviations` (a summary
@@ -147,20 +104,6 @@ they keep go into the **final spec**: rewritten, once the task is finished, as i
 from the start, with no "changed from" notes and no link to this page. The final spec is the only
 page of the task that is committed.
 
-## UI changes
-
-When rendered UI changed, add a `ui` section after `how`, shown as `show-it.md` says, with the
-"Screenshot with numbered marks" block: shoot the running app with `vdoc.py shot` (or a browser
-tool of this session), frame and number every changed element, and explain it in the legend. A
-sketch is a wireframe grounded in the code.
-
-## Autopilot
-
-When the work ran under autopilot, add a `decisions` section before `review`: a `table` of
-every decision from the decision log (question, choice, why, how hard to undo), the
-hard-to-undo ones first.
-
 ## Hand-off
 
-Follow the hand-off step in authoring.md. Start the chat summary with the same 🟢/🟡/🔴 as
-the TL;DR, and say what's needed from the user (review, merge approval, an answer, decisions on deviations).
+Follow the hand-off step in authoring.md: the link, and in one line what waits on the user.

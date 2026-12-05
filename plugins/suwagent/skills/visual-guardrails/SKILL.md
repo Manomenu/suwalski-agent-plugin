@@ -8,7 +8,7 @@ argument-hint: "[which spec, in plain words | all]"
 # Visual guardrails
 
 A guardrails page answers one question: **if someone breaks what the spec promises, will the
-gate notice?** A recap checks that the criteria pass today; this page checks that something
+gate notice?** A test run shows that the criteria pass today; this page checks that something
 keeps checking them tomorrow. For each acceptance criterion it names the guardrail that
 guards it, shows that the guardrail runs on the gate, and judges whether it really asserts
 the criterion. What has no guardrail gets a proposal for one.
@@ -159,7 +159,7 @@ Keep it to 3-5 minutes of reading.
 7. `questions`: one fieldset with a checkbox per proposed guardrail, the recommended ones
    marked `data-recommended`, so the user picks which gaps to fill.
 
-No code and no diffs: `file:line` as a reference only, as in a recap.
+No code and no diffs: `file:line` as a reference only.
 
 ## After the user decides
 

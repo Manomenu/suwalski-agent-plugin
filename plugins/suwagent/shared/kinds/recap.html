@@ -1,0 +1,46 @@
+<!-- A recap: the hand-off of work that is not one pull request. Three parts, always in this order: done, decided,
+     remaining (links, when used, between done and decided). Each comment below names the blocks that usually fit;
+     any other block of shared/blocks/ may be used too. Replace every placeholder, write in the conversation's
+     language, and delete these comments. -->
+<header class="doc-head">
+  <span class="doc-kind">Recap</span>
+  <h1>The outcome, in one line</h1>
+  <div class="doc-meta"><span>YYYY-MM-DD</span><span>N repositories, N pull requests</span></div>
+  <!-- State marks: blocks/marks.md -->
+  <ul class="marks">
+    <li class="mark holds">N of N merged</li>
+    <li class="mark waits">N wait for you</li>
+  </ul>
+</header>
+
+<section data-role="done">
+  <h2>Done</h2><!-- pl: Zrobione -->
+  <!-- One item per finished thing: blocks/leads.md, the link to its pull request or PR proof at the end of the
+       sentence. Under an item: a visible change → blocks/media-pair.md (screenshots; a sketch is a wireframe from
+       components.md); a changed order of events → blocks/seq.md, before and after in blocks/media-pair.md;
+       no trace on screen → one sentence that says so. -->
+  <ul class="leads">
+    <li><b>What is true now.</b> One sentence. <a class="where" href="#">repository #N</a></li>
+  </ul>
+</section>
+
+<!-- Optional, only when things connect across repositories: a section with data-role "links" here, titled
+     "How it connects" (pl: Jak to się łączy), holding blocks/links.md. Otherwise leave it out. -->
+
+<section data-role="decided">
+  <h2>Decided without you</h2><!-- pl: Zdecydowane bez Ciebie -->
+  <!-- Each decision: blocks/leads.md with a note on how hard it is to undo; hardest first. None: <p>Nothing.</p> (pl: Nic.) -->
+  <ul class="leads">
+    <li><b>The decision.</b> One sentence why.<span class="note">Undo: how hard, and what it takes.</span></li>
+  </ul>
+</section>
+
+<section data-role="remaining">
+  <h2>Left for you</h2><!-- pl: Zostaje dla Ciebie -->
+  <!-- What waits on the owner, verb first: blocks/actions.md. Nothing: <p>Nothing.</p> (pl: Nic.) -->
+  <ol class="leads">
+    <li><b>Do this.</b> One sentence why it waits on you.</li>
+  </ol>
+</section>
+
+<p class="muted">Details on request: what can be asked for.</p><!-- pl: Szczegóły na pytanie: … -->

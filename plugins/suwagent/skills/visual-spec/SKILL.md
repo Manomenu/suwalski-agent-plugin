@@ -59,7 +59,7 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
   system sees it (a public API, a file format, an event that others depend on).
 - **Acceptance criteria are the contract.** Each one is observable and checkable (a user
   action and the visible result, or an input and its output), concrete enough that
-  `/visual-recap` can later mark it pass or fail with evidence.
+  a test can later show it passes or fails.
 - **Only promises that matter** (method.md, section 3). Before writing a criterion ask: would the
   owner or a user notice and mind if this broke? If not, leave it out everywhere: no criterion, no
   sentence in the prose, no test with an id. A detail of how it happens to be built is not a promise.

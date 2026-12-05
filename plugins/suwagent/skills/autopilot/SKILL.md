@@ -73,6 +73,6 @@ has the question you would have asked, the choice made, why, and how easy it is 
 ## Finish
 
 Write a visual recap with the `visual-recap` skill without asking first, because the user
-expects it. It adds a **Decisions made without you** section (role `decisions`): a table of
-every logged decision with its reason and how hard it is to undo, the risky ones first. End
-the chat message with the recap link and the status line.
+expects it. Every logged decision goes into its `decided` part ("Decided without you"), with
+its reason and how hard it is to undo, the hardest first; what waits on the user goes into
+`remaining`. End the chat message with the recap link and the status line.

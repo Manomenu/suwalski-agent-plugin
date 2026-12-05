@@ -127,7 +127,7 @@ report its commits per branch. Under `/suwagent:orchestrate` the main session me
   is 0 for every branch.
 - **Give the MR table** (branch, MR number, target). Tooling often targets the default branch: tell
   the user to set each target to the previous chain branch.
-- **One recap:** `/suwagent:visual-recap` of the whole chain (base to `Bn`), with a per-MR table.
+- **One recap:** `/suwagent:visual-recap` of the whole chain (base to `Bn`), one `done` item per MR.
 
 ## 10. git-town for the mechanics
 

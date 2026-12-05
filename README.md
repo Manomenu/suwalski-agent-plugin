@@ -42,7 +42,7 @@ default also a private claude.ai artifact you can open and comment on from any d
 `/suwagent:visual-spec` first reads the living specs and routes each acceptance criterion on its own (a new spec, an existing spec, an edit or removal of an existing criterion, or nowhere), in a line of chat, so a feature's criteria don't all land in one new file by default; it waits only when a criterion would change or remove an existing promise. When `/suwagent:visual-spec` has written a spec, it checks it before the hand-off:
 are the guardrails of its criteria at the public boundary and worth their cost, does its prose repeat a
 criterion. The PR proof (`/suwagent:pr-proof`) is a short, calm story in STAR order (situation, task, action, result, what remains), with the gate, the review path and what remains as state marks under the title and the evidence (before/after screenshots and recordings, steps or a table) as the result. It tells a reviewer which of two paths a finished change
-takes: ordinary (read the spec, the guardrails page and the recap; a separate agent reads the diff) or
+takes: ordinary (read the spec and the guardrails page; a separate agent reads the diff) or
 careful (read the diff too), decided by a short always-careful list, not by a ladder of trust levels.
 A reviewer reads what a task changed in the specs from the spec files' diff in the merge request, never a link to the living spec, which also
 holds whatever other tasks added.
@@ -54,9 +54,12 @@ beyond the spec included, and never re-judges the concept.
 
 A finished change goes to a pull request through the project's ship flow when it has one, as its `AGENTS.md` says; `/suwagent:pr-proof` is the page you read, and `agent-review` is the page that reads the diff for you.
 
-`/suwagent:visual-recap deviations` is the short alternative to a full recap: only where the build departs
-from the spec, each difference with what was promised, what was built, why, and keep / fix / decide.
-Use it when you know the spec and don't need the whole story.
+`/suwagent:visual-recap` is the hand-off of work that is not one pull request (an autopilot run across
+repositories, a session with several pull requests, an investigation), read after being away: what is
+done, what was decided without you (hardest to undo first) and what is left for you, under state marks
+that say whether anything waits on you. One pull request gets its PR proof instead.
+`/suwagent:visual-recap deviations` writes only where the build departs from the spec, each difference
+with what was promised, what was built, why, and keep / fix / decide.
 
 `/suwagent:visual-guardrails` checks that the code can't drift away from the spec unnoticed: for every
 acceptance criterion it finds the guardrail on your gate (CI, check script, pre-commit) that would fail
@@ -141,7 +144,7 @@ docs/visual/proof/
 The agent offers to add these lines when it writes a plan, recap, guardrails, review or PR proof page in a repository that doesn't
 ignore them yet.
 
-This is what one looks like — [the recap of this repository](docs/visual/recap/2026-10-25-suwagent-plugin.html), in Polish:
+This is what a page of the earlier, card-style layout looks like — [an older recap of this repository](docs/visual/recap/2026-10-25-suwagent-plugin.html), in Polish:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/recap-dark.png">

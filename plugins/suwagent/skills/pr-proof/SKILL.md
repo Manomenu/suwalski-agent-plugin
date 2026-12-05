@@ -14,8 +14,8 @@ argument-hint: "[pull request number | empty for the current branch's] [recordin
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md` (the page workflow) and
-  `${CLAUDE_PLUGIN_ROOT}/shared/components.md`, especially "PR proof (STAR)", "Before / after
-  media" and "Scenario steps"
+  `${CLAUDE_PLUGIN_ROOT}/shared/components.md`, especially "PR proof (STAR)" and "Scenario steps";
+  the blocks `${CLAUDE_PLUGIN_ROOT}/shared/blocks/marks.md` and `${CLAUDE_PLUGIN_ROOT}/shared/blocks/media-pair.md`
 
 Publishing mode: **${user_config.publish_mode}** (`artifact` or `local`; see authoring.md;
 a placeholder here means `artifact`).

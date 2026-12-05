@@ -132,7 +132,7 @@ writing; a page kind's own parts, order and word budget are in its skill:
 
 What the rule files do not say:
 
-- **TL;DR first**, 2-4 sentences: what, why, and the one thing the reader must decide or know.
+- **TL;DR first** (a PR proof and a recap have their state marks instead), 2-4 sentences: what, why, and the one thing the reader must decide or know.
   Someone who reads only it can say yes, no, or "wait".
 - **Concrete before abstract.** Open with a real example (an actual request, screen or record)
   before architecture or tables.
@@ -178,7 +178,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py" render docs/visual/board/readme.
   pictures with the picture blocks rather than Mermaid.
 
 `vdoc.py shot` takes the same options for any suwagent page: `--only <id or data-role>`
-shoots one section of a spec, plan or recap (`--only tldr`, `--only how`), `--theme light|dark|both`, `--scale 2`, `--crop`.
+shoots one section of a spec, plan or recap (`--only tldr`, `--only done`), `--theme light|dark|both`, `--scale 2`, `--crop`.
 
 ## Older pages
 

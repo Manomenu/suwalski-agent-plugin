@@ -181,17 +181,19 @@ class ProofKind(unittest.TestCase):
         for needle in (".media-pair", ".media-toggle", 'before: "Przed"', 'after: "Po"', 'before: "Before"', 'after: "After"'):
             self.assertIn(needle, text)
 
-    def test_proof_page_is_calm_in_its_own_kind_only(self):
+    def test_proof_and_recap_pages_are_calm_in_their_own_kinds_only(self):
         css = TEMPLATE.read_text(encoding="utf-8")
-        for needle in ('[data-kind="proof"] .layout { max-width: 808px; }',
-                       '[data-kind="proof"] main > section { background: none; border: 0; border-radius: 0; box-shadow: none;',
-                       '[data-kind="proof"] .doc-head { background: none; border: 0;'):
-            self.assertIn(needle, css)
+        calm = ':is([data-kind="proof"], [data-kind="recap"]) {'
+        block = css[css.index(calm):css.index("\n}\n", css.index(calm))]
+        for needle in ("& .layout { max-width: 808px; }",
+                       "& main > section { background: none; border: 0; border-radius: 0; box-shadow: none;",
+                       "& .doc-head { background: none; border: 0;"):
+            self.assertIn(needle, block)
         rules = [line for line in css.splitlines() if "proof" in line and "{" in line]
-        self.assertTrue(all(line.lstrip().startswith(('[data-kind="proof"]', "/*")) for line in rules), rules)
-        self.assertNotRegex("\n".join(l for l in css.splitlines() if l.startswith('[data-kind="proof"]')), r"#[0-9a-fA-F]{3,8}\b|rgb\(")
-        self.assertIn('proof = root.dataset.kind === "proof"', css)
-        self.assertIn("board || proof) return", css)
+        self.assertTrue(all(line.lstrip().startswith(('[data-kind="proof"]', calm, "/*")) for line in rules), rules)
+        self.assertNotRegex(block, r"#[0-9a-fA-F]{3,8}\b|rgb\(")
+        self.assertIn('calm = ["proof", "recap"].includes(root.dataset.kind)', css)
+        self.assertIn("board || calm) return", css)
         self.assertNotIn('[data-role="verdict"]', css)
         self.assertNotIn('[data-kind="proof"] details', css)
 

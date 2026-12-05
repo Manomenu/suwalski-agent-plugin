@@ -60,6 +60,6 @@ review the final change as a whole. Resolve disagreements between subagents your
 
 ## Finish
 
-Report like any task under the working agreement: for a larger change, offer (or, under
-autopilot, write) the visual recap, and end with the status line. Mention in one line how
+Report like any task under the working agreement: when the work spans more than one pull
+request, offer (or, under autopilot, write) the visual recap, and end with the status line. Mention in one line how
 the work was split: how many subagents, on which models.

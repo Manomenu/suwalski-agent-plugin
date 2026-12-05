@@ -86,4 +86,4 @@ Follow the hand-off step in authoring.md, and name the areas the work will touch
 the plan is the approval request, so don't also ask "does this look good?". After approval
 (status `approved`), implement it, re-reading the plan page before each major step. If the
 work has to depart from the plan, update the page first and say so in chat. When the
-implementation is done and verified, suggest `/suwagent:visual-recap`.
+implementation is done and verified, it goes to a pull request with its PR proof (`/suwagent:pr-proof`).

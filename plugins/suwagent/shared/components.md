@@ -2,6 +2,8 @@
 
 Every block the template renders. Write plain HTML with these classes inside the content
 area. Labels such as "Decision" or "Done when:" come from the page language (`--lang`).
+Some blocks have a small file of their own in `blocks/` next to this one (state marks, lead
+lists, numbered actions, before/after media, sequences, links); they are described there only.
 
 ## Section
 
@@ -19,7 +21,8 @@ page has none). No page has a table of contents.
 Roles: `tldr`, `problem`, `scenarios`, `behaviour`, `ui`, `data`, `acceptance`,
 `approach`, `architecture`, `files`, `code`, `steps`, `verification`, `risks`, `changes`,
 `deviations`, `review`, `followups`, `questions`; on a proof page `situation`, `task`, `action`, `result` and `remaining`
-(all required, in that order; see "PR proof (STAR)"); on a review page `findings`, `guards` (the guard candidates), `scope`. Use any other role you need.
+(all required, in that order; see "PR proof (STAR)"); on a recap `done`, `links` (optional), `decided` and `remaining`
+(in that order; the skeleton `kinds/recap.html` lays them out); on a review page `findings`, `guards` (the guard candidates), `scope`. Use any other role you need.
 
 ## TL;DR
 
@@ -112,8 +115,8 @@ error, success).
 ## Screenshot with numbered marks
 
 A real screenshot of the UI with numbered frames on the elements that matter and a legend
-under it. Use it in a recap whenever rendered UI changed (and in a spec or plan to show the
-current state). It shows the reader exactly where on the screen to look, which a wireframe
+under it. Use it when rendered UI changed and the reader must find where (and in a spec or plan
+to show the current state). It shows the reader exactly where on the screen to look, which a wireframe
 can't. Take the image with `vdoc.py shot` (see authoring.md) and save it next to the page in
 `img/`, named after the page: `docs/visual/recap/img/2026-10-25-export-csv-1.png`.
 
@@ -159,8 +162,8 @@ can't. Take the image with `vdoc.py shot` (see authoring.md) and save it next to
 ```
 
 `data-change`: `added`, `modified`, `deleted`, `renamed`, `unchanged` (shown for context).
-In a plan, `why` says what will change; in a recap, it says what did change and `stat` gives
-the line counts.
+In a plan, `why` says what will change; after the work, it says what did change and `stat`
+gives the line counts.
 
 ## Code with notes
 
@@ -185,9 +188,9 @@ export async function streamCsv(rows: AsyncIterable<Row>, out: Writable) {
 Optional: `data-lang` when the file extension doesn't say it, `data-title`, and `data-summary`
 (one line under the header). Use code sparingly. The user doesn't want to read code, so show
 only a contract the reader has to agree on (a new signature, type, schema or config shape),
-at most ~15 lines, and never a full implementation. Recaps show no code and no diffs.
+at most ~15 lines, and never a full implementation. Recaps and PR proofs show no code and no diffs.
 
-## Elements and their roles (recaps, plans)
+## Elements and their roles (plans)
 
 Explain each moving part in plain words: what it is responsible for, what it takes in and
 gives out, and what it talks to. This replaces reading the code.
@@ -200,7 +203,7 @@ gives out, and what it talks to. This replaces reading the code.
 </div>
 ```
 
-## Walkthrough (recaps)
+## Walkthrough (plans)
 
 A numbered "what happens when…" story of one real scenario through the new code. Reuses
 the `steps` list. Each step is one sentence of behaviour with the responsible element in
@@ -221,9 +224,8 @@ A proof page is one story in STAR order, laid out as `rules/linear-page.md` says
 comment buttons. Five sections, all required and visible, each with an `<h2>` starting with its
 STAR word ("Sytuacja: …", "Zadanie: …", "Co się zmieniło", "Rezultat", "Co zostaje"; in English
 "Situation: …", "Task: …", "What changed", "Result", "What remains"): `situation`, `task`,
-`action`, `result` and `remaining`. The state marks (`ul.marks`: the gate, the review path, how
-many things remain) sit in the header under the title: `<li class="mark holds">` (green),
-`broken` (red), anything else grey (such as `unchecked`). The page ends with one line of what
+`action`, `result` and `remaining`. The state marks (`blocks/marks.md`: the gate, the review path,
+how many things remain) sit in the header under the title. The page ends with one line of what
 can be asked for (`rules/details-on-request.md`). No `verdict` section, no `<details>`, no
 `specs` or `checks` sections: a changed spec or how the criteria are checked is at most a
 sentence inside `action`.
@@ -232,7 +234,7 @@ The `result` is the evidence, by kind of change, each piece opened by one short 
 what it shows: UI, a `media-pair` per screen that changed (screenshot, and the video of the e2e
 test that walks it), before and after; behaviour, one real interaction as `steps` (see "Scenario
 steps") and the `media-pair` of its video; a model's behaviour, the evaluation `table` before
-and after; a new feature, the scenario and its video after only. See "Before / after media" for the block, `rules/show-it.md` for what is shown and
+and after; a new feature, the scenario and its video after only. See `blocks/media-pair.md` for the block, `rules/show-it.md` for what is shown and
 from which source, and the pr-proof skill for where the recordings come from.
 
 `vdoc.py check` fails when the order is not situation, task, action, result, remaining, or when
@@ -279,29 +281,11 @@ evidence (the header and the evidence are not counted).
 <p class="muted">Szczegóły na pytanie: nagranie testu e2e, plik przykładowy, spec eksportu.</p>
 ```
 
-## Before / after media (proof pages)
+## Before / after media
 
-One recording or screenshot of the behaviour before the change and one after it. Wide screens show
-both side by side; at 700px and below a "Przed"/"Po" toggle (labels follow the page language, built
-by the script, never written by hand) shows one at a time, "after" first. With only the `after`
-figure it takes the full width. Each figure holds a `<video controls preload="metadata">` or an
-`<img>` and a `<figcaption>`. Files go under `img/` or `media/` next to the page; `vdoc.py check`
-lists them for publishing.
+Described in `blocks/media-pair.md`.
 
-```html
-<div class="media-pair">
-  <figure class="media before">
-    <video controls preload="metadata" src="media/2026-10-25-export-csv/before.webm"></video>
-    <figcaption>Przed: przycisk nic nie robi</figcaption>
-  </figure>
-  <figure class="media after">
-    <video controls preload="metadata" src="media/2026-10-25-export-csv/after.webm"></video>
-    <figcaption>Po: plik CSV pobiera się od razu</figcaption>
-  </figure>
-</div>
-```
-
-### Scenario steps (proof pages)
+## Scenario steps (proof pages)
 
 One interaction scenario, the same steps before and after: the existing `steps` list, once, above
 the media pair. Each step is one user action or observation, no code.
@@ -368,9 +352,9 @@ id, a bold lead in plain words and the full sentence:
 In a spec, the items have no status: they are the contract, and each starts with its id
 `AC-<feature>-<n>`, which `vdoc.py ids` assigns. On a spec page the template adds, in the
 browser only, a button per criterion and one for all of them that copy a prompt asking an LLM
-how the guardrails of those ids check them; never write such buttons into the file. A recap or guardrails page
-quotes the same id for the same criterion. In a recap, give each one a
-status and evidence (a test name, a command and its output, a file:line).
+how the guardrails of those ids check them; never write such buttons into the file. A guardrails page
+quotes the same id for the same criterion and gives each one a status and evidence (a test name, a
+command and its output, a file:line).
 
 ## Table
 

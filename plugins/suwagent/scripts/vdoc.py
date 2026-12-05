@@ -3,7 +3,8 @@
 visual-guardrails, agent-review) and boards.
 
     vdoc.py new KIND SLUG --title T [--lang pl]   create docs/visual/KIND/<date>-SLUG.html from the template
-                                                  (KIND board: docs/visual/board/SLUG.html, a page of picture panels)
+                                                  (KIND board: docs/visual/board/SLUG.html, a page of picture panels;
+                                                  a kind with shared/kinds/KIND.html starts from that skeleton)
     vdoc.py check PATH                            report problems that would break the page
     vdoc.py open PATH                             open the local page in the default browser
     vdoc.py links PATH                            the page's published artifact URL and its sibling documents
@@ -34,6 +35,7 @@ from array import array
 from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "shared" / "template.html"
+SKELETONS = TEMPLATE.parent / "kinds"  # <kind>.html: the content a new page of that kind starts from
 KINDS = ("spec", "plan", "recap", "guardrails", "review", "proof")
 LABELS = {"proof": "PR proof"}  # nav link text where capitalize() would read wrong
 BOARD = "board"
@@ -60,14 +62,15 @@ FIREFOXES = ("firefox", "/Applications/Firefox.app/Contents/MacOS/firefox", r"C:
 EXPECTED = {
     "spec": ["acceptance"],
     "plan": ["tldr", "approach", "files", "steps", "verification", "questions"],
-    "recap": ["tldr", "how", "acceptance", "review"],
+    "recap": ["done", "decided", "remaining"],
     "guardrails": ["tldr", "gate", "coverage"],
     "review": ["tldr", "findings", "guards"],
     "proof": ["situation", "task", "action", "result", "remaining"],
 }
-REQUIRED = {"proof": ("situation", "task", "action", "result", "remaining")}
-# A proof page is one story in STAR order, light enough to read in a minute.
-PROOF_ORDER = ("situation", "task", "action", "result", "remaining")
+REQUIRED = {"proof": ("situation", "task", "action", "result", "remaining"), "recap": ("done", "decided", "remaining")}
+# A proof page is one story in STAR order, light enough to read in a minute; a recap answers what is done, what was
+# decided without the owner and what is left for them, with how things connect between the first two when they do.
+ORDER = {"proof": REQUIRED["proof"], "recap": ("done", "links", "decided", "remaining")}
 PROOF_LIMITS = {"items": 3, "words": 60, "sentences": 2, "page_words": 250}
 # Evidence is looked at, not read, so the light rule does not count it: tables, steps lists, figures (media pairs, shots).
 EVIDENCE_RE = re.compile(r'<table\b.*?</table>|<ol\b[^>]*\bclass="[^"]*\bsteps\b[^"]*"[^>]*>.*?</ol>|<figure\b.*?</figure>', re.S)
@@ -135,6 +138,10 @@ def cmd_new(a):
     source = html.escape(dest.as_posix())
     text = text.replace('<html lang="en" data-lang="en" data-kind="plan" data-source="">',
                         f'<html lang="{a.lang}" data-lang="{a.lang}" data-kind="{a.kind}" data-source="{source}">', 1)
+    skeleton = SKELETONS / f"{a.kind}.html"
+    if skeleton.is_file():
+        body = skeleton.read_text(encoding="utf-8").strip().replace("YYYY-MM-DD", date)
+        text = text.replace("<!-- CONTENT START -->\n\n", f"<!-- CONTENT START -->\n{body}\n", 1)
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(text, encoding="utf-8")
     print(f"created {dest}")
@@ -142,7 +149,11 @@ def cmd_new(a):
         print("next: put one <section id=\"…\"> per picture between <!-- CONTENT START --> and <!-- CONTENT END -->,"
               " then `vdoc.py render` it")
         return
-    print("next: replace the empty line between <!-- CONTENT START --> and <!-- CONTENT END --> with the document body")
+    if skeleton.is_file():
+        print(f"next: replace the placeholders of the {a.kind} skeleton between <!-- CONTENT START --> and <!-- CONTENT END -->;"
+              " its comments name the blocks that fit each part")
+    else:
+        print("next: replace the empty line between <!-- CONTENT START --> and <!-- CONTENT END --> with the document body")
     if existing:
         print("siblings for the header nav: run `vdoc.py links` on the new file")
 
@@ -338,15 +349,21 @@ def words(html_text):
     return len(re.sub(r"<[^>]+>", " ", html.unescape(text)).split())
 
 
+def order_problems(kind, roles):
+    """An error when the required parts of a kind are all there but not in its order (an optional part in its place)."""
+    order, required = ORDER[kind], REQUIRED[kind]
+    known = [r for r in roles if r in order]
+    if all(r in roles for r in required) and known != [r for r in order if r in known]:
+        wanted = ", ".join(r if r in required else f"{r} (optional)" for r in order)
+        return [f"a {kind} page's sections come in this order: {wanted} (found: {', '.join(known)})"]
+    return []
+
+
 def proof_problems(body):
-    """(errors, warnings) of a proof page: STAR order, no verdict section, no <details>, and short enough to read in a minute."""
+    """(errors, warnings) of a proof page: no verdict section, no <details>, and short enough to read in a minute."""
     found = [(attrs(m[1]).get("data-role"), m[2]) for m in SECTION_RE.finditer(body)]
     roles = [r for r, _ in found]
     errors, warns = [], []
-    known = [r for r in roles if r in PROOF_ORDER]
-    if all(r in roles for r in PROOF_ORDER) and known != list(PROOF_ORDER):
-        errors.append("a proof page's sections come in this order: situation, task, action, result, remaining"
-                      f" (found: {', '.join(known)})")
     if "verdict" in roles:
         errors.append('a proof page has no <section data-role="verdict">: the state marks go in the header, under the title,'
                       " and the story starts with the situation")
@@ -412,21 +429,26 @@ def cmd_check(a):
     sections = re.findall(r"<section\b([^>]*)>", body)
     if not sections:
         errors.append("no <section> elements: every part of the document is a <section> with an <h2>")
-    roles = {attrs(s).get("data-role") for s in sections}
+    ordered = [attrs(s).get("data-role") for s in sections]
+    roles = set(ordered)
     if kind == BOARD:
         for s in sections:
             if not attrs(s).get("id"):
                 errors.append("a board <section> has no id: `render` names each picture after it")
-    for role in EXPECTED.get(kind, []):
+    # A recap with a TL;DR is an older recap or a deviations-only one: it keeps its own sections.
+    legacy = kind == "recap" and "tldr" in roles
+    for role in [] if legacy else EXPECTED.get(kind, []):
         if role in REQUIRED.get(kind, ()):
             if role not in roles:
                 errors.append(f'a {kind} page needs <section data-role="{role}">')
         elif role not in roles:
             warns.append(f'no <section data-role="{role}">; fine only when the {kind} truly has nothing for it')
+    if kind in ORDER and not legacy:
+        errors += order_problems(kind, ordered)
     if kind == "proof":
-        order_errors, order_warns = proof_problems(body)
-        errors += order_errors
-        warns += order_warns
+        proof_errors, proof_warns = proof_problems(body)
+        errors += proof_errors
+        warns += proof_warns
     if body.count("<section") != body.count("</section>"):
         errors.append("unbalanced <section> tags")
     for q in re.findall(r"<fieldset\b.*?</fieldset>", body, re.S):
