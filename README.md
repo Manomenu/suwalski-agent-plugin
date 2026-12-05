@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/hero-dark.png">
-  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → plan → recap, a 🟢🟡🔴 status line, hooks that ask before a merge, docs before code. 6 kinds of page, 13 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
+  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → plan → recap, a 🟢🟡🔴 status line, hooks that ask before a merge, docs before code. 4 kinds of page, 12 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
 </picture>
 
 **New here, or lost? Read the one-page guide first:** [docs/guide.md](docs/guide.md): how a person works in five steps, and what the agent actually sees, what stops it and what is only a request. The same page in the browser: <https://claude.ai/artifact/DYhKHcTSKcTCosorShCWNs> (the owner's private artifact); its source is [docs/visual/board/guide.html](docs/visual/board/guide.html).
@@ -32,27 +32,29 @@ Requirements: `git` and `python3` (standard library only).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/flow-dark.png">
-  <img alt="One larger task: Spec (one living spec per feature: what and why, each criterion routed to a new spec, an existing spec or nowhere, criteria with ids, decisions and rejected approaches; approve) → Plan (how, approve) → Build (only after approval, docs first, optionally autopilot or orchestrate, limit-guard) → Recap (what was built, criteria checked, the guardrails page: does each criterion have a check that fails), or recap deviations (only what differs) → Review and ship (agent-review reads the diff and names a guard per finding, pr-proof shows before and after, the project's ship flow is the only way to a pull request, you approve and merging asks you). On every page: comment, answer questions, Approve or Request changes, Copy feedback for the agent. In git: plan, recap, guardrails, review and proof pages in .gitignore, only the final spec committed. Answers end with a status line: 🟢 done, 🟡 pending, 🔴 waiting for you." src="docs/visual/board/img/readme/flow-light.png" width="100%">
+  <img alt="One larger task: Spec (one living spec per feature: what and why, each criterion routed to a new spec, an existing spec or nowhere, criteria with ids, decisions and rejected approaches; approve) → Plan (how, approve) → Build (only after approval, docs first, optionally autopilot or orchestrate, limit-guard) → Recap (what was built, criteria checked), or recap deviations (only what differs) → Review and ship (agent-review reads the diff and its tests and names a guard per finding, pr-proof shows before and after, the project's ship flow is the only way to a pull request, you approve and merging asks you). On every page: comment, answer questions, Approve or Request changes, Copy feedback for the agent. In git: plan, recap and proof pages in .gitignore, only the final spec committed. Answers end with a status line: 🟢 done, 🟡 pending, 🔴 waiting for you." src="docs/visual/board/img/readme/flow-light.png" width="100%">
 </picture>
 
 You don't have to remember any command: the agent offers each page in one line when a task is big
-enough. Every page is a self-contained HTML file in `docs/visual/<spec|plan|recap|guardrails|review|proof>/`, and by
+enough. Every page is a self-contained HTML file in `docs/visual/<spec|plan|recap|proof>/`, and by
 default also a private claude.ai artifact you can open and comment on from any device.
 
 `/suwagent:visual-spec` first reads the living specs and routes each acceptance criterion on its own (a new spec, an existing spec, an edit or removal of an existing criterion, or nowhere), in a line of chat, so a feature's criteria don't all land in one new file by default; it waits only when a criterion would change or remove an existing promise. When `/suwagent:visual-spec` has written a spec, it checks it before the hand-off:
 are the guardrails of its criteria at the public boundary and worth their cost, does its prose repeat a
 criterion. The PR proof (`/suwagent:pr-proof`) is a short, calm story in STAR order (situation, task, action, result, what remains), with the gate, the review path and what remains as state marks under the title and the evidence (before/after screenshots and recordings, steps or a table) as the result. It tells a reviewer which of two paths a finished change
-takes: ordinary (read the spec and the guardrails page; a separate agent reads the diff) or
+takes: ordinary (read the spec; a separate agent reads the diff) or
 careful (read the diff too), decided by a short always-careful list, not by a ladder of trust levels.
 A reviewer reads what a task changed in the specs from the spec files' diff in the merge request, never a link to the living spec, which also
 holds whatever other tasks added.
 
 `/suwagent:agent-review` is that separate reviewer: the `reviewer` agent, which has no tool that edits
-files, reads the diff against the spec; the session writes `docs/visual/review/` from its report,
-findings with `file:line`, a severity and a `guard` (the lowest check that would have caught it), scope
-beyond the spec included, and never re-judges the concept.
+files, reads the diff against the spec and judges whether the tests of each criterion the diff touches
+would go red if the behaviour broke. Its findings come back in chat, blockers first, each with
+`file:line`, a severity, how it was proven and a `guard` (the lowest check that would have caught it),
+scope beyond the spec included; what is not fixed goes into the PR proof's remaining part. It never
+re-judges the concept.
 
-A finished change goes to a pull request through the project's ship flow when it has one, as its `AGENTS.md` says; `/suwagent:pr-proof` is the page you read, and `agent-review` is the page that reads the diff for you.
+A finished change goes to a pull request through the project's ship flow when it has one, as its `AGENTS.md` says; `/suwagent:pr-proof` is the page you read, and `agent-review` reads the diff for you.
 
 `/suwagent:visual-recap` is the hand-off of work that is not one pull request (an autopilot run across
 repositories, a session with several pull requests, an investigation), read after being away: what is
@@ -60,14 +62,6 @@ done, what was decided without you (hardest to undo first) and what is left for 
 that say whether anything waits on you. One pull request gets its PR proof instead.
 `/suwagent:visual-recap deviations` writes only where the build departs from the spec, each difference
 with what was promised, what was built, why, and keep / fix / decide.
-
-`/suwagent:visual-guardrails` checks that the code can't drift away from the spec unnoticed: for every
-acceptance criterion it finds the guardrail on your gate (CI, check script, pre-commit) that would fail
-if the criterion broke — a unit, integration or e2e test, a lint rule, a type check — and then checks
-that it is a good one: it asserts what the criterion promises, and for the key criteria the agent
-breaks the behaviour in a throwaway worktree to see the guardrail go red. The page is a criterion → guardrail matrix (guarded, weak, off the gate, none,
-manual only), and each gap gets a proposed guardrail with its kind, place and cost; you tick the ones
-to add. `/suwagent:visual-guardrails all` checks every spec in `docs/visual/spec/` at once.
 
 A spec page says what and why only, in the present tense: what the change replaces goes to its Rejected
 approaches, so the text stays true after the merge. Each criterion on the page has a button that copies a prompt
@@ -125,10 +119,10 @@ runner has no plugin, so a pinned file is what gives the same answer on a laptop
 `scripts/.internal/criteria.sh` (with `just criteria-update` to move the pin) and is the worked example.
 
 What it cannot see: whether a guardrail would really fail when the behaviour breaks. That is what
-`/suwagent:visual-guardrails` checks before a merge.
+the reviewer of `/suwagent:agent-review` judges for each criterion a change touches.
 
-**What goes into git.** Recommended: only the final spec is committed; plans, recaps,
-guardrails, review and PR proof pages are working pages of one task and go in `.gitignore`. When the task is finished, the spec
+**What goes into git.** Recommended: only the final spec is committed; plans, recaps
+and PR proof pages are working pages of one task and go in `.gitignore`. When the task is finished, the spec
 is rewritten as if it had assumed the accepted deviations from the start, so the committed spec
 describes what was built, with no history of how it got there.
 
@@ -136,12 +130,10 @@ describes what was built, with no history of how it got there.
 # suwagent: working pages of one task
 docs/visual/plan/
 docs/visual/recap/
-docs/visual/guardrails/
-docs/visual/review/
 docs/visual/proof/
 ```
 
-The agent offers to add these lines when it writes a plan, recap, guardrails, review or PR proof page in a repository that doesn't
+The agent offers to add these lines when it writes a plan, recap or PR proof page in a repository that doesn't
 ignore them yet.
 
 This is what a page of the earlier, card-style layout looks like — [an older recap of this repository](docs/visual/recap/2026-10-25-suwagent-plugin.html), in Polish:
@@ -155,12 +147,12 @@ This is what a page of the earlier, card-style layout looks like — [an older r
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/skills-dark.png">
-  <img alt="Visual documents: visual-spec (what and why), visual-plan (how), visual-recap (what was built; deviations: only the differences from the spec), pr-proof (what changes for a user, before and after), visual-guardrails (criterion → guardrail matrix, judged by a separate agent that did not write the code), agent-review (a separate reviewer reads the diff; you read this page, not the diff). Ways of working: mr-chain (you start it; stacked merge requests), autopilot (you start it), orchestrate (you start it; the main model decides, cheaper subagents do the volume), limit-guard (pauses near the plan's limits), mandatory-docs (automatic; official docs of the installed version), visual-readme (you start it), update (you start it)." src="docs/visual/board/img/readme/skills-light.png" width="100%">
+  <img alt="Visual documents: visual-spec (what and why), visual-plan (how), visual-recap (what was built; deviations: only the differences from the spec), pr-proof (what changes for a user, before and after), agent-review (a separate reviewer reads the diff and its tests; findings in chat, not the diff). Ways of working: mr-chain (you start it; stacked merge requests), autopilot (you start it), orchestrate (you start it; the main model decides, cheaper subagents do the volume), limit-guard (pauses near the plan's limits), mandatory-docs (automatic; official docs of the installed version), visual-readme (you start it), update (you start it)." src="docs/visual/board/img/readme/skills-light.png" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/choose-dark.png">
-  <img alt="Which one, when: a typo or question → just done; details still open → visual-spec; requirements clear → visual-plan; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work finished → visual-recap; only what differs from the spec → visual-recap deviations; is the spec really guarded on the gate → visual-guardrails; a change is ready for review → agent-review; the change is built and committed → the project's ship flow, then pr-proof; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
+  <img alt="Which one, when: a typo or question → just done; details still open → visual-spec; requirements clear → visual-plan; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work finished → visual-recap; only what differs from the spec → visual-recap deviations; a change is ready for review → agent-review; the change is built and committed → the project's ship flow, then pr-proof; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
 </picture>
 
 All skills are invoked as `/suwagent:<name>`. The agent starts `autopilot`, `orchestrate`, `mr-chain`, `visual-readme` and `update` only when you ask
@@ -219,8 +211,8 @@ Some of the working agreement is code, not a request to the model. Two hooks and
 | Tests of this repository | A rule stated in two plugin files, and a README that names a skill that is gone, misses one or counts wrong, fail the build. |
 
 **Review to guard.** Every `agent-review` finding names the `guard` that would have caught it before
-review: a type, a lint rule, a test at the public boundary, a hook, a guard of the project's gate, or none. The page
-lists the candidates and the hand-off counts them; the project's ship flow hands the list back to you, and you decide
+review: a type, a lint rule, a test at the public boundary, a hook, a guard of the project's gate, or none. The
+review counts the candidates; the project's ship flow hands the list back to you, and you decide
 which become rules. A new rule goes as low as it can.
 
 **Works well with.** The gate, `ship` and `garden` come from a separate plugin of the gate tool, [suwgate](https://github.com/Manomenu/suwgate); suwagent works alone without it.
@@ -310,7 +302,7 @@ After editing the plugin in a running session, run `/reload-plugins`.
 .claude-plugin/marketplace.json     the catalog: lists the plugins in this repository
 plugins/suwagent/
   .claude-plugin/plugin.json        manifest: name, description, userConfig
-  skills/visual-{spec,plan,recap,guardrails}/  the visual document skills (SKILL.md each)
+  skills/visual-{spec,plan,recap}/  the visual document skills (SKILL.md each)
   skills/visual-readme/             the README told in pictures, from a board page
   skills/mandatory-docs/            docs-before-code procedure
   skills/agent-review/ pr-proof/    the method around the pages
