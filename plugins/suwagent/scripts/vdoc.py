@@ -40,7 +40,7 @@ from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "shared" / "template.html"
 SKELETONS = TEMPLATE.parent / "kinds"  # <kind>.html: the content a new page of that kind starts from
-KINDS = ("spec", "plan", "recap", "proof")
+KINDS = ("spec", "plan", "recap", "proof", "prototype")
 LABELS = {"proof": "PR proof"}  # nav link text where capitalize() would read wrong
 BOARD = "board"
 REGISTRY = "claude-artifacts.md"
@@ -68,11 +68,17 @@ EXPECTED = {
     "plan": ["approach", "choices"],
     "recap": ["done", "decided", "remaining"],
     "proof": ["situation", "task", "action", "result", "remaining"],
+    "prototype": ["goal", "variants", "pick"],
 }
-REQUIRED = {"proof": ("situation", "task", "action", "result", "remaining"), "recap": ("done", "decided", "remaining")}
+REQUIRED = {"proof": ("situation", "task", "action", "result", "remaining"), "recap": ("done", "decided", "remaining"),
+            "prototype": ("goal", "variants", "pick")}
 # A proof page is one story in STAR order, light enough to read in a minute; a recap answers what is done, what was
 # decided without the owner and what is left for them, with how things connect between the first two when they do.
-ORDER = {"proof": REQUIRED["proof"], "recap": ("done", "links", "decided", "remaining")}
+ORDER = {"proof": REQUIRED["proof"], "recap": ("done", "links", "decided", "remaining"), "prototype": REQUIRED["prototype"]}
+# A prototype shows a few real looks of one screen side by side for the owner to pick from: fewer is no choice, more is
+# no longer looked at.
+VARIANTS = (3, 5)
+VARIANT_RE = re.compile(r'<figure\b[^>]*\bclass="[^"]*\bvariant\b[^"]*"[^>]*>(.*?)</figure>', re.S)
 PROOF_LIMITS = {"items": 3, "words": 60, "sentences": 2, "page_words": 250}
 # Evidence is looked at, not read, so the light rule does not count it: tables, steps lists, figures (media pairs, shots).
 EVIDENCE_RE = re.compile(r'<table\b.*?</table>|<ol\b[^>]*\bclass="[^"]*\bsteps\b[^"]*"[^>]*>.*?</ol>|<figure\b.*?</figure>', re.S)
@@ -393,6 +399,29 @@ def proof_problems(body):
     return errors, warns
 
 
+def prototype_problems(body):
+    """Errors of a prototype page: 3-5 variants, each a real screen (a picture or a recording, never a sketch), and one
+    question to pick from them with one option per variant."""
+    sections = {attrs(m[1]).get("data-role"): m[2] for m in SECTION_RE.finditer(body)}
+    variants = VARIANT_RE.findall(sections.get("variants", ""))
+    errors = []
+    low, high = VARIANTS
+    if not low <= len(variants) <= high:
+        errors.append(f'<section data-role="variants"> has {len(variants)} <figure class="variant"> (wanted {low}-{high}):'
+                      " show a few really different looks, each one a figure")
+    for i, inner in enumerate(variants, 1):
+        if re.search(r'class="[^"]*\bwire\b', inner):
+            errors.append(f"variant {i} is a sketch (wireframe): a variant is a real rendered screen, so build it in the app and"
+                          " show its screenshot or recording")
+        elif not re.search(r"<img\b|<video\b", inner):
+            errors.append(f"variant {i} has no screenshot or recording: show the variant as the app renders it")
+    radios = len(re.findall(r'<input\b[^>]*type="radio"', sections.get("pick", "")))
+    if radios != len(variants):
+        errors.append(f'<section data-role="pick"> offers {radios} options for {len(variants)} variants: one radio per variant,'
+                      " in a form of blocks/questions.md")
+    return errors
+
+
 def cmd_check(a):
     path = Path(a.path)
     text = path.read_text(encoding="utf-8")
@@ -448,6 +477,8 @@ def cmd_check(a):
             warns.append(f'no <section data-role="{role}">; fine only when the {kind} truly has nothing for it')
     if kind in ORDER and not legacy:
         errors += order_problems(kind, ordered)
+    if kind == "prototype":
+        errors += prototype_problems(body)
     if kind == "proof":
         proof_errors, proof_warns = proof_problems(body)
         errors += proof_errors

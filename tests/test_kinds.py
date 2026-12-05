@@ -40,7 +40,7 @@ def tracked_text_files():
 
 class Skeletons(unittest.TestCase):
     def test_every_kind_has_a_skeleton_whose_comments_name_only_block_files_that_exist(self):
-        for kind in ("spec", "plan", "recap", "proof"):
+        for kind in ("spec", "plan", "recap", "proof", "prototype"):
             with self.subTest(kind=kind):
                 skeleton = SHARED / "kinds" / f"{kind}.html"
                 comments = " ".join(re.findall(r"<!--(.*?)-->", skeleton.read_text(encoding="utf-8"), re.S))
@@ -78,7 +78,7 @@ class Skeletons(unittest.TestCase):
 class CalmColumnWithComments(unittest.TestCase):
     def test_every_kind_is_calm_and_only_spec_and_plan_get_comment_buttons(self):
         template = (SHARED / "template.html").read_text(encoding="utf-8")
-        self.assertIn(':is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"]) {', template)
+        self.assertIn(':is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"], [data-kind="prototype"]) {', template)
         self.assertIn('const commentable = ["spec", "plan"].includes(root.dataset.kind);', template)
         self.assertIn("if (!h || !commentable) return;", template)
         self.assertIn("document.body.append(bar)", template, "the feedback bar stays")

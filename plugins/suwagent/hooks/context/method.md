@@ -28,7 +28,7 @@ Review has two paths; on both the human reads the PR proof (/suwagent:pr-proof: 
 Before an agent touches legacy code it gets AGENTS.md as a map (about 100 lines, links deeper), CONTEXT.md in the modules about to be touched (purpose, traps, where to start; written by an agent, corrected by someone who knows the code), characterization tests recorded around that code before any change (they record today's behaviour without judging it; the agent records, never changes a tracked recording; a failing one is fixed in the code) and the gate script. Only then specs, only for what changes. New things grow as separate projects in the same solution, one per group of features, with a boundary enforced by an architecture test or analyzer, not as folders in existing projects and not as microservices; legacy reaches a module only through an adapter. Greenfield starts from the owner's template.
 
 ## 8. What is committed
-Only the final spec is committed. Plans, recaps and PR proof pages are working pages of one task and are gitignored: docs/visual/plan/, docs/visual/recap/, docs/visual/proof/. When an agent writes one in a repository whose .gitignore doesn't cover it (git check-ignore), it recommends those lines in one line (as visual-workflow.md says) and adds them only when the user agrees. The final spec is rewritten at the end of the task as if it had assumed the deviations the user accepted.
+Only the final spec is committed. Plans, recaps, PR proof and prototype pages are working pages of one task and are gitignored: docs/visual/plan/, docs/visual/recap/, docs/visual/proof/, docs/visual/prototype/. When an agent writes one in a repository whose .gitignore doesn't cover it (git check-ignore), it recommends those lines in one line (as visual-workflow.md says) and adds them only when the user agrees. The final spec is rewritten at the end of the task as if it had assumed the deviations the user accepted.
 
 ## Where each thing lives in a repository
 
@@ -40,4 +40,4 @@ Only the final spec is committed. Plans, recaps and PR proof pages are working p
 | the gate (check script, tests, lint, hooks) | the rules that are enforced | after every turn (quick), in the project's ship flow (quick + changed e2e), in CI (full) |
 | CONTEXT.md in a legacy module | purpose, traps, where to start | when the task enters the module |
 | the plugin's hooks and agent | enforced by the plugin, not asked: a merge into the main branch and a force-push ask the owner (PreToolUse); a changed visual page that fails `vdoc.py check` holds the turn open (Stop); the reviewer agent has no edit tool | always |
-| plans, recaps and PR proof pages | working pages of one task, gitignored (section 8) | never after the merge |
+| plans, recaps, PR proof and prototype pages | working pages of one task, gitignored (section 8) | never after the merge |
