@@ -14,13 +14,16 @@
     vdoc.py shot URL|PATH OUT.png [--size WxH]    screenshot a page with an installed headless browser
          [--only ID] [--theme T] [--scale N] [--crop]   one section of a suwagent page, themed, sharp, trimmed
     vdoc.py render PATH [OUTDIR] [--picture]      every <section id> of a page as <id>-light.png and <id>-dark.png
+    vdoc.py diagrams PATH                         draw the page's Mermaid sources into it as SVG, light and dark
 
 Standard library only, so it runs wherever python3 does.
 """
 
 import argparse
 import datetime
+import hashlib
 import html
+import http.server
 import json
 import re
 import shutil
@@ -28,6 +31,8 @@ import struct
 import subprocess
 import tempfile
 import sys
+import textwrap
+import threading
 import webbrowser
 import zlib
 from array import array
@@ -342,7 +347,7 @@ def cmd_criteria(a):
 
 def words(html_text):
     """The visible words of an HTML fragment."""
-    text = re.sub(r"<(script|style)\b.*?</\1>", " ", html_text, flags=re.S)
+    text = re.sub(r"<(script|style|svg)\b.*?</\1>", " ", html_text, flags=re.S)
     return len(re.sub(r"<[^>]+>", " ", html.unescape(text)).split())
 
 
@@ -408,6 +413,7 @@ def cmd_check(a):
     if '<script type="module">' not in text or "feedbackText" not in text:
         errors.append("the template's script block is missing or damaged; recreate the page with `vdoc.py new`")
     kind = (re.search(r'data-kind="([\w-]+)"', text) or [None, None])[1]
+    errors += diagram_problems(body, path)
     for raw in RAW_RE.finditer(body):
         at = attrs(raw[2])
         label = f"x-{raw[1]} {at.get('data-file') or ''}".strip()
@@ -470,7 +476,8 @@ def cmd_check(a):
             images.append(src)
     if kind == "spec":
         errors += spec_problems(path, body)
-    if re.search(r"<(?:html|head|body|style)[\s>]", body, re.I):
+    # a drawn diagram's SVG carries its own <style>, scoped to its id
+    if re.search(r"<(?:html|head|body|style)[\s>]", re.sub(r"<svg\b.*?</svg>", "", body, flags=re.S), re.I):
         errors.append("the content area contains <html>, <head>, <body> or <style>; use the template's classes")
     for e in errors:
         print("ERROR", e)
@@ -495,14 +502,15 @@ def cmd_open(a):
     print(url)
 
 
-def find_browser(choice):
+def find_browser(choice, purpose="a screenshot"):
     """An installed headless-capable browser as (kind, executable); kind is chrome or firefox."""
     names = {"chrome": [("chrome", n) for n in CHROMES], "firefox": [("firefox", n) for n in FIREFOXES]}
     for kind, name in names.get(choice) or names["chrome"] + names["firefox"]:
         exe = shutil.which(name) or (name if Path(name).is_file() else None)
         if exe:
             return kind, exe
-    sys.exit("no Chrome, Chromium, Edge or Firefox found; install one, or take the screenshot with a browser tool")
+    sys.exit(f"{purpose} needs Chrome, Chromium, Edge or Firefox and none was found: install one"
+             " (such as Firefox from your system's package manager, or Google Chrome) and run the command again")
 
 
 def png_read(path):
@@ -648,6 +656,187 @@ def cmd_render(a):
                   f'  <img alt="" src="{light.as_posix()}" width="100%">\n</picture>\n')
 
 
+# ---------- Mermaid diagrams, drawn into the page when it is written ----------
+# The reader's page loads no diagram library: `diagrams` renders every Mermaid source of a page to SVG in a
+# headless browser, once for each theme, and writes both into the page next to the source. The pinned build is
+# checked by its Subresource Integrity hash; render API: mermaid.parse / mermaid.render (mermaid.js.org, Usage).
+MERMAID = {"version": "12.4.1", "url": "https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js",
+           "sri": "sha384-z0cuOi4jvuyyFKlaE/uufTDT1IuX+FasUgwIYWcQpTQbzihEruzZs4waB7YMxREO"}
+BAKE = "1"  # bump when the drawing options change, so `diagrams` draws every page again
+DIAGRAM_RE = re.compile(
+    r'(?P<baked><figure class="diagram" data-mermaid="(?P<key>[0-9a-f]+)">.*?</figure>)'
+    r'|<script type="text/x-mermaid"(?P<sattrs>[^>]*)>(?P<script>.*?)</script>'
+    r'|<pre class="mermaid"(?P<pattrs>[^>]*)>(?P<pre>.*?)</pre>', re.S)
+BAKED_SRC_RE = re.compile(r'<script type="text/x-mermaid"([^>]*)>(.*?)</script>', re.S)
+# Each diagram type has its own useMaxWidth; off, an SVG keeps its natural size and the page scrolls it sideways.
+MERMAID_TYPES = ("flowchart", "sequence", "state", "class", "er", "gantt", "journey", "pie", "mindmap", "timeline",
+                 "gitGraph", "requirement", "quadrantChart", "xyChart", "sankey", "block", "architecture", "c4",
+                 "packet", "radar", "kanban", "treemap")
+BAKE_PAGE = """<!doctype html><html><head><meta charset="utf-8">
+<style>body { font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }</style>
+<script>
+function send(result) { return fetch("/done", { method: "POST", body: JSON.stringify(result) }); }
+function failed() { send({ fatal: "Mermaid VERSION did not load from URL: drawing diagrams needs network access to cdn.jsdelivr.net" }); }
+</script>
+<script src="URL" integrity="SRI" crossorigin="anonymous" onerror="failed()"></script>
+</head><body><script>
+async function draw() {
+  const jobs = await (await fetch("/jobs")).json(), sans = getComputedStyle(document.body).fontFamily, out = [];
+  const config = (theme, seed) => {
+    const c = { startOnLoad: false, securityLevel: "strict", deterministicIds: true, deterministicIDSeed: seed,
+                theme, fontFamily: sans, fontSize: 15, htmlLabels: false,
+                themeVariables: { fontFamily: sans, fontSize: "15px" } };
+    for (const t of TYPES) c[t] = { useMaxWidth: false };
+    c.flowchart.curve = "basis";
+    return c;
+  };
+  for (const job of jobs) {
+    const r = { key: job.key };
+    try {
+      mermaid.initialize(config("neutral", job.key));
+      await mermaid.parse(job.code);
+      for (const [name, theme] of [["light", "neutral"], ["dark", "dark"]]) {
+        mermaid.initialize(config(theme, job.key + name));
+        const box = document.createElement("div");
+        box.innerHTML = (await mermaid.render(`dg-${job.key}-${name}`, job.code)).svg;
+        const svg = box.querySelector("svg"), vb = (svg.getAttribute("viewBox") || "").split(/[\\s,]+/).map(Number);
+        if (vb.length === 4) { svg.setAttribute("width", Math.ceil(vb[2])); svg.setAttribute("height", Math.ceil(vb[3])); }
+        svg.style.removeProperty("max-width");
+        if (!svg.getAttribute("style")) svg.removeAttribute("style");
+        r[name] = svg.outerHTML;
+      }
+    } catch (e) { r.error = String((e && (e.message || e.str)) || e); }
+    out.push(r);
+  }
+  await send(out);
+}
+if (window.mermaid) draw().catch(e => send({ fatal: "drawing failed: " + e }));
+</script></body></html>"""
+
+
+def diagram_key(code):
+    """What a drawn diagram was drawn from: its source, the Mermaid version and the drawing options."""
+    return hashlib.sha256(f"{MERMAID['version']}/{BAKE}\n{code}".encode()).hexdigest()[:12]
+
+
+def diagram_source(m):
+    """(code, caption) of a DIAGRAM_RE match: an author's <script>/<pre> or the source kept in a drawn figure."""
+    if m["baked"]:
+        src = BAKED_SRC_RE.search(m["baked"])
+        raw, at = (src[2], attrs(src[1])) if src else ("", {})
+    elif m["script"] is not None:
+        raw, at = m["script"], attrs(m["sattrs"])
+    else:
+        raw, at = html.unescape(m["pre"]), attrs(m["pattrs"])
+    return textwrap.dedent(raw).strip("\n"), at.get("data-caption", "")
+
+
+def diagram_problems(body, path):
+    """Errors for diagrams the reader's page would show only as source: not drawn, or changed since."""
+    errors = []
+    for m in DIAGRAM_RE.finditer(body):
+        code, _ = diagram_source(m)
+        first = (code.splitlines() or [""])[0][:40]
+        if not m["baked"]:
+            errors.append(f'Mermaid diagram "{first}" is not drawn yet: run `vdoc.py diagrams {path}`'
+                          " (the reader's page draws no diagram itself)")
+        elif m["key"] != diagram_key(code):
+            errors.append(f'Mermaid diagram "{first}" changed after it was drawn: run `vdoc.py diagrams {path}`')
+    return errors
+
+
+def draw_diagrams(jobs, browser=None, timeout=90):
+    """{key: {"light": svg, "dark": svg} or {"error": message}} for jobs [{key, code}], drawn in a headless browser
+    that loads a local page; the page posts the SVGs back. No file of the user's is served."""
+    page = (BAKE_PAGE.replace("VERSION", MERMAID["version"]).replace("URL", MERMAID["url"])
+            .replace("SRI", MERMAID["sri"]).replace("TYPES", json.dumps(MERMAID_TYPES)))
+    done, box = threading.Event(), {}
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            body = page if self.path == "/" else json.dumps(jobs) if self.path == "/jobs" else None
+            self.send_response(200 if body is not None else 404)
+            self.send_header("Content-Type", "text/html; charset=utf-8" if self.path == "/" else "application/json")
+            self.end_headers()
+            self.wfile.write((body or "").encode())
+
+        def do_POST(self):
+            box["result"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            self.send_response(204)
+            self.end_headers()
+            done.set()
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_address[1]}/"
+    kind, exe = find_browser(browser, "drawing diagrams")
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "profile").mkdir()
+        cmd = ([exe, "--headless", "--disable-gpu", f"--user-data-dir={tmp}/profile", url] if kind == "chrome"
+               else [exe, "--headless", "--profile", f"{tmp}/profile", url])
+        proc = subprocess.Popen(cmd, cwd=tmp, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            finished = done.wait(timeout)
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+            server.shutdown()
+    if not finished:
+        sys.exit(f"{Path(exe).name} drew nothing in {timeout} s; check that it starts headless and can reach cdn.jsdelivr.net")
+    result = box["result"]
+    if isinstance(result, dict):
+        sys.exit(result["fatal"])
+    return {r["key"]: r for r in result}
+
+
+def drawn_figure(code, caption, svgs):
+    cap = html.escape(caption)
+    return (f'<figure class="diagram" data-mermaid="{diagram_key(code)}">\n'
+            f'<div class="dg dg-light">{svgs["light"]}</div>\n<div class="dg dg-dark">{svgs["dark"]}</div>\n'
+            + (f"<figcaption>{cap}</figcaption>\n" if caption else "")
+            + f'<script type="text/x-mermaid"{f" data-caption={chr(34)}{cap}{chr(34)}" if caption else ""}>\n{code}\n</script>\n</figure>')
+
+
+def cmd_diagrams(a):
+    path = Path(a.path)
+    text = path.read_text(encoding="utf-8")
+    m = CONTENT_RE.search(text)
+    if not m:
+        sys.exit(f"{path}: CONTENT START/END markers are missing")
+    found = list(DIAGRAM_RE.finditer(m[2]))
+    jobs = {}
+    for d in found:
+        code, _ = diagram_source(d)
+        if "</script" in code.lower():
+            sys.exit(f"{path}: a Mermaid source may not contain </script>")
+        if not d["baked"] or d["key"] != diagram_key(code):
+            jobs[diagram_key(code)] = code
+    if not jobs:
+        print(f"{path}: {len(found)} diagram(s), all drawn")
+        return
+    drawn = draw_diagrams([{"key": k, "code": c} for k, c in jobs.items()], a.browser, a.timeout)
+    failed = [(c, drawn[k]["error"]) for k, c in jobs.items() if "error" in drawn[k]]
+    for code, error in failed:
+        print(f'ERROR Mermaid diagram "{code.splitlines()[0][:40]}": {error}')
+    if failed:
+        sys.exit(f"{path}: nothing written; fix the diagram source and run `vdoc.py diagrams {path}` again")
+
+    def swap(d):
+        code, caption = diagram_source(d)
+        if d["baked"] and d["key"] == diagram_key(code):
+            return d[0]
+        return drawn_figure(code, caption, drawn[diagram_key(code)])
+    body = DIAGRAM_RE.sub(swap, m[2])
+    path.write_text(text[:m.start(2)] + body + text[m.end(2):], encoding="utf-8")
+    print(f"{path}: drew {len(jobs)} diagram(s) with Mermaid {MERMAID['version']}, light and dark")
+
+
 def cmd_links(a):
     path = Path(a.path)
     kind = kind_of(path)
@@ -730,6 +919,11 @@ def main():
         s.add_argument("--browser", choices=("chrome", "firefox"), help="default: the first one found, Chrome-family first")
         s.add_argument("--wait", type=int, default=3, help="seconds of page time for scripts to render (Chrome)")
     sh.set_defaults(fn=cmd_shot)
+    dg = sub.add_parser("diagrams")
+    dg.add_argument("path")
+    dg.add_argument("--browser", choices=("chrome", "firefox"), help="default: the first one found, Chrome-family first")
+    dg.add_argument("--timeout", type=int, default=90, help="seconds to wait for the browser to draw")
+    dg.set_defaults(fn=cmd_diagrams)
     a = p.parse_args()
     a.fn(a)
 

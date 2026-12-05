@@ -67,7 +67,8 @@ The helper is `${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py` (Python 3, standard librar
    PNG to the same place. Never shoot screens with real customer data or secrets for a page
    that gets published; use test data, or keep the page `local`.
 3. **Check it**, and fix every ERROR. A spec numbers its acceptance criteria first with
-   `vdoc.py ids <spec>`:
+   `vdoc.py ids <spec>`; a page with Mermaid diagrams draws them first with `vdoc.py diagrams <page>`
+   (`blocks/diagram.md`):
    ```bash
    python3 "${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py" check docs/visual/spec/2026-10-25-export-csv.html
    ```
@@ -134,9 +135,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py" render docs/visual/board/readme.
   `--picture` prints a `<picture>` snippet for each that switches with the reader's theme.
 - **Look at every picture** after rendering (open the PNG): a cut-off bottom (`render`
   warns), a card alone in a row (`--cols`), text that wraps badly.
-- Pictures are rendered with Firefox or Chrome. Mermaid diagrams load from a CDN after the
-  page; Chrome waits for them (`--wait`), Firefox may shoot before they appear, so draw
-  pictures with the picture blocks rather than Mermaid.
+- Pictures are rendered with Firefox or Chrome.
 
 `vdoc.py shot` takes the same options for any suwagent page: `--only <id or data-role>`
 shoots one section of a page (`--only acceptance`, `--only done`), `--theme light|dark|both`, `--scale 2`, `--crop`.

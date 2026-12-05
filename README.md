@@ -225,7 +225,7 @@ which become rules. A new rule goes as low as it can.
 </picture>
 
 - An artifact is private until you share it; its link is recorded in `docs/visual/<kind>/claude-artifacts.md`.
-- Pages load Mermaid and highlight.js from public CDNs; offline they still read, with diagram source in place of diagrams.
+- Diagrams are drawn into the page when it is written (`vdoc.py diagrams`, which loads a pinned Mermaid from cdn.jsdelivr.net in a headless Chrome or Firefox); the reader's page loads only highlight.js from a public CDN, and offline it still reads.
 - `limit-guard` keeps a usage snapshot in `~/.claude/suwagent/rate-limits.json`. No accounts or API keys.
 
 ## Make it yours
@@ -276,7 +276,7 @@ Plugins installed on your machine are not loaded in cloud sessions (claude.ai/co
 | :- | :- |
 | `/suwagent:` skills don't show up | `/reload-plugins`; if still missing, see the **Errors** tab in `/plugin` |
 | No spec offers or status line | check **Configure options**, then start a new session (the hook runs at session start) |
-| Diagrams show as source text | the page couldn't reach the Mermaid CDN (offline or blocked) |
+| Diagrams show as source text | the page was not drawn yet: run `vdoc.py diagrams <page>` (`check` says so) |
 | limit-guard says `UNKNOWN` | run `/suwagent:limit-guard setup` once; until then the agent works without the guard |
 | A page looks broken | `python3 plugins/suwagent/scripts/vdoc.py check <page.html>` lists what is wrong |
 
@@ -314,7 +314,7 @@ plugins/suwagent/
   shared/authoring.md               how a page is made, checked, published and handed over
   shared/rules/                     how every page reads: the words, the layout, the pictures
   shared/kinds/ shared/blocks/      a skeleton per page kind, and one small file per block
-  scripts/vdoc.py                   new / check / open / links / register / refresh / shot / render
+  scripts/vdoc.py                   new / check / open / links / register / refresh / shot / render / diagrams
   scripts/limits.py                 status line tap and usage check for limit-guard
   scripts/session-context.sh        prints the working agreement, part by part
   scripts/guard-merge.py            PreToolUse: ask before a merge or a force-push
