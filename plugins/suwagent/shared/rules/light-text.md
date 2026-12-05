@@ -17,4 +17,5 @@ The rules are about text only: the evidence is not counted (`show-it.md`).
 - **Every sentence is about what a user, a client or a caller of the product sees, never about
   the code or the process.** The reader judges behaviour, not how it was built.
 - **No file names, diffs, code or lists of commits**, unless a contract must be agreed: then a
-  short signature, type or schema the reader must accept. The rest is read in the diff.
+  short signature, type or schema the reader must accept, shown as a figure. The rest is read in the
+  diff. On a PR proof `vdoc.py check` refuses a file name or a word of the code in the text.

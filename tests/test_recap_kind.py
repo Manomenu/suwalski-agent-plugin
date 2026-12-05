@@ -76,13 +76,13 @@ class RecapKind(unittest.TestCase):
         self.assertNotEqual(0, checked.returncode)
         self.assertIn('a recap page needs <section data-role="decided">', checked.stdout)
 
-    def test_an_older_recap_and_a_deviations_only_recap_still_pass(self):
-        old = sec("tldr") + sec("how") + sec("acceptance") + sec("review")
-        deviations = sec("tldr") + sec("deviations") + sec("questions")
-        for body in (old, deviations):
-            with self.subTest(body=body[:40]):
-                checked = self.check(body)
-                self.assertEqual(0, checked.returncode, checked.stdout + checked.stderr)
+    def test_a_deviations_only_recap_passes(self):
+        checked = self.check(sec("deviations") + sec("questions"))
+        self.assertEqual(0, checked.returncode, checked.stdout + checked.stderr)
+
+    def test_a_recap_of_the_earlier_layout_is_refused(self):
+        checked = self.check(sec("tldr") + sec("how") + sec("acceptance") + sec("review"))
+        self.assertNotEqual(0, checked.returncode, checked.stdout)
 
     def test_a_board_gets_no_skeleton(self):
         vdoc("new", "board", "readme", "--title", "README", cwd=self.root)

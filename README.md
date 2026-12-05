@@ -141,13 +141,6 @@ docs/visual/prototype/
 The agent offers to add these lines when it writes a recap, PR proof or plan page in a repository that doesn't
 ignore them yet.
 
-This is what a page of the earlier, card-style layout looks like — [an older recap of this repository](docs/visual/recap/2026-10-25-suwagent-plugin.html), in Polish:
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/recap-dark.png">
-  <img alt="A real visual recap page: TL;DR, stats, a diagram of the plugin, and the feedback bar" src="docs/assets/recap-light.png" width="100%">
-</picture>
-
 ## The skills
 
 <picture>
@@ -297,7 +290,7 @@ claude --plugin-dir ./plugins/suwagent        # try local changes without instal
 claude plugin validate .                      # check the marketplace and the plugin
 python3 -m unittest discover -s tests         # the tests CI runs, about ten seconds
 git config core.hooksPath .githooks           # once per clone: a push is refused while they are red
-python3 plugins/suwagent/scripts/vdoc.py check docs/visual/recap/2026-10-25-suwagent-plugin.html
+python3 plugins/suwagent/scripts/vdoc.py check docs/visual/board/readme.html
 python3 plugins/suwagent/scripts/vdoc.py render docs/visual/board/readme.html   # redraw the README pictures
 ```
 
@@ -327,7 +320,7 @@ plugins/suwagent/
   scripts/stop-visual-check.py      Stop: a failing visual page does not end the turn
   hooks/hooks.json                  SessionStart, PreToolUse, Stop
   hooks/context/*.md                the working agreement
-docs/visual/                        visual documents of this repository (a real recap example)
+docs/visual/board/                  the boards the README and guide pictures are rendered from
 docs/visual/board/readme.html       the source of the README pictures → img/readme/<panel>-light/dark.png
 ```
 

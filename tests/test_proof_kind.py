@@ -1,6 +1,7 @@
 """vdoc.py knows the proof kind: `new proof` creates the page in docs/visual/proof/, `check` needs situation, task, action, result and remaining in that order (no verdict section, no <details>), warns when the page is not light, and lists its media. No page kind has a table of contents."""
 import git_env  # noqa: F401  (drops a hook's GIT_DIR before any test runs git)
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -33,7 +34,12 @@ def star(res=None):
 
 
 
-class ProofKind(unittest.TestCase):
+def video(path, source):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", source, "-t", "3", "-c:v", "libvpx", "-y", str(path)], check=True)
+
+
+class ProofPage:
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix="vdoc-proof-"))
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
@@ -46,6 +52,8 @@ class ProofKind(unittest.TestCase):
         self.page.write_text(re.sub(r"<!-- CONTENT START -->.*?<!-- CONTENT END -->",
                                     lambda m: f"<!-- CONTENT START -->\n{body}\n<!-- CONTENT END -->", text, flags=re.S), encoding="utf-8")
 
+
+class ProofKind(ProofPage, unittest.TestCase):
     def test_new_proof_page_lands_in_its_folder(self):
         self.assertIn('data-kind="proof"', self.page.read_text(encoding="utf-8"))
 
@@ -228,6 +236,41 @@ class NoTableOfContents(unittest.TestCase):
         self.assertIn('class="toc"', page.read_text(encoding="utf-8"))
         self.assertEqual(0, vdoc("refresh", str(page), cwd=root).returncode)
         self.assertNotIn('class="toc"', page.read_text(encoding="utf-8"))
+
+
+class PlainProof(ProofPage, unittest.TestCase):
+    def test_check_refuses_file_names_and_code_in_the_text(self):
+        for words in ("<p>Zmiana w <code>Threads.tsx</code>.</p>", "<p>Poprawka w pliku record.ts.</p>",
+                      "<p>Metoda saveThesis() zapisuje.</p>", "<p>Pole thesis_text jest krótsze.</p>"):
+            with self.subTest(words=words):
+                self.fill(star(result(f"{words}<table><tr><td>1</td></tr></table>")))
+                checked = vdoc("check", str(self.page), cwd=self.root)
+                self.assertNotEqual(0, checked.returncode, checked.stdout)
+                self.assertIn("a proof page names files or code", checked.stdout)
+
+    def test_check_accepts_plain_words_and_code_inside_the_evidence(self):
+        self.fill(star(result("<p>Lista pokazuje nowe wątki.</p><figure><pre><code>suwgate check</code></pre>"
+                              "<figcaption>Konsola po zmianie</figcaption></figure>")))
+        checked = vdoc("check", str(self.page), cwd=self.root)
+        self.assertEqual(0, checked.returncode, checked.stdout)
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg makes and reads the recordings")
+class StillRecording(ProofPage, unittest.TestCase):
+    def page_with(self, source):
+        video(self.page.parent / "media" / "walk.webm", source)
+        self.fill(star(result('<p>Przejście.</p><figure class="media after"><video controls src="media/walk.webm"></video>'
+                              "<figcaption>Po</figcaption></figure>")))
+        return vdoc("check", str(self.page), cwd=self.root)
+
+    def test_check_refuses_a_recording_in_which_nothing_moves(self):
+        checked = self.page_with("color=c=white:s=320x240:r=25")
+        self.assertNotEqual(0, checked.returncode, checked.stdout)
+        self.assertIn("nothing moves after its first second: show that state as a screenshot", checked.stdout)
+
+    def test_check_accepts_a_recording_that_moves(self):
+        checked = self.page_with("testsrc=s=320x240:r=25")
+        self.assertEqual(0, checked.returncode, checked.stdout)
 
 
 if __name__ == "__main__":
