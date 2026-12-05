@@ -28,8 +28,12 @@ Task: $ARGUMENTS
 - A secret, credential, account, paid service or private data is missing.
 - The next step is destructive, irreversible, or touches production: deleting data, a
   migration on a real database, a deploy, a force push, rewriting history.
-- **Merging, pushing or opening a PR.** Leave the work on its branch: the user approves
-  merges themselves.
+- **Merging a change that has a PR proof.** Take the finished work to a pull request with its
+  PR proof through the project's ship flow yourself (push, pull request, CI watched and
+  fixed, review, proof); that needs no question. Then stop: the agent merges once the user
+  agreed with the proof. A change with nothing to show is merged on a green CI. When the
+  user said not to wait for them, merge on a green CI and log it. The project's AGENTS.md
+  wins where it says otherwise.
 - The user explicitly reserved a decision for themselves.
 - Legal, security or privacy risk that a conservative local choice can't reduce.
 - The same verification fails again after a real investigation, and the next fix would be
