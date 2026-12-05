@@ -15,5 +15,5 @@ A recap uses it for `done` (each item ends with a link to its pull request or PR
 
 - `a.where` names the repository and the number, so the reader knows where it leads.
 - `span.note` is the grey line under the sentence: how hard to undo, or a consequence.
-- An item may hold a picture under its sentence: `media-pair.md`, `seq.md`.
+- An item may hold a picture under its sentence: `before-after.md`.
 - Numbered, for actions: `actions.md`.

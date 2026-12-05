@@ -56,29 +56,28 @@ What to plan: $ARGUMENTS (if empty, use the change being discussed in the conver
 ## Sections, in order
 
 1. **Header**, `doc-kind` "Plan", status `draft`, with `Zakres`/scope (≈ files, steps) in the
-   meta line.
-2. `tldr`: the approach in 2-4 sentences.
-3. `approach`: the key decisions (`callout decision`), the options weighed (`cols`), and the
+   meta line, the title as the outcome (the approach in one line) and the state marks
+   (`blocks/marks.md`), such as the open questions that wait on the owner.
+2. `approach`: the key decisions (`callout decision`), the options weighed (`cols`), and the
    scope cut (in / deferred). The approach is derived as
    `${CLAUDE_PLUGIN_ROOT}/hooks/context/first-principles.md` says; the usual way is one of the
    options weighed, with the reason it won or lost.
-4. `architecture`: a Mermaid diagram of the parts and how data or control moves after the
+3. `architecture`: a Mermaid diagram of the parts and how data or control moves after the
    change. Use a before/after pair in `cols` when the structure itself changes. A
    `sequenceDiagram` when the order of calls is the point. Skip it for changes with no
    structure to show.
-5. `files`: a `files` map of every file to add, change or delete, each with a `why`.
-6. `code`: only when the reader must agree on a contract: a new public signature, type,
+4. `files`: a `files` map of every file to add, change or delete, each with a `why`.
+5. `code`: only when the reader must agree on a contract: a new public signature, type,
    schema or config shape, as short `x-code` blocks (at most ~15 lines each) with notes.
-   Otherwise describe the new elements and their roles in words (see components.md). No
-   implementations.
-7. `steps`: an ordered `steps` list (usually 3-8). When the work is delivered as stacked MRs
+   Otherwise leave it out. No implementations.
+6. `steps`: an ordered `steps` list (usually 3-8). When the work is delivered as stacked MRs
    (`/suwagent:mr-chain`), add a `chain` section after it: the MR split as a `flow` and a table
    of index, branch, what it does and done-when.
-8. `verification`: the exact commands and the manual/end-to-end check. If a spec exists, map
+7. `verification`: the exact commands and the manual/end-to-end check. If a spec exists, map
    its acceptance criteria to how each will be checked (a `checks` list or a table).
-9. `risks`: real risks, each with a mitigation or rollback. Include migration and
+8. `risks`: real risks, each with a mitigation or rollback. Include migration and
    backward-compatibility concerns where data or callers exist.
-10. `questions`: the single Open questions form, each question with a recommended answer.
+9. `questions`: the single Open questions form, each question with a recommended answer.
 
 ## Hand-off
 

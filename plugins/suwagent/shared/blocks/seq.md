@@ -1,7 +1,7 @@
 # Sequence: who does what, in order
 
 A small picture of an order of events between several actors, drawn from page text. Use it when a
-change altered that order: one `seq` before and one after, in the two figures of `media-pair.md`.
+change altered that order: one `seq` before and one after, in the two sides of `before-after.md`.
 
 ```html
 <div class="media-pair">

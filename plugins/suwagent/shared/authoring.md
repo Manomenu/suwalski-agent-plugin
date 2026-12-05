@@ -1,6 +1,6 @@
 # Authoring a suwagent visual document
 
-Shared rules for the pages of `visual-spec`, `visual-plan`, `visual-recap`, `visual-guardrails`, `agent-review` and `pr-proof` (the kinds spec, plan, recap, guardrails, review and proof) and for the boards of `visual-readme`. The block catalog is in
+Shared rules for the pages of `visual-spec`, `visual-plan`, `visual-recap` and `pr-proof` (the kinds spec, plan, recap and proof) and for the boards of `visual-readme`. The block catalog is in
 `components.md` next to this file.
 
 ## Why the document exists
@@ -19,8 +19,6 @@ link to each other:
 docs/visual/spec/2026-10-25-export-csv.html
 docs/visual/plan/2026-10-25-export-csv.html
 docs/visual/recap/2026-10-25-export-csv.html
-docs/visual/guardrails/2026-10-25-export-csv.html
-docs/visual/review/2026-10-25-export-csv.html
 docs/visual/proof/2026-10-25-export-csv.html
 docs/visual/recap/claude-artifacts.md      ← links to the published artifacts of this folder
 ```
@@ -82,7 +80,7 @@ The helper is `${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py` (Python 3, standard librar
    1. Run `vdoc.py links <file>`. It says whether this file already has an artifact.
    2. Publish the local file with the Artifact tool, using `file_path` = the local `.html`:
       - **Not published yet**: give an `icon` (`list` for a spec, `map` for a plan, `report`
-        for a recap, `shield` for a guardrails page, `review` for a review page, `proof` for a PR proof) and a one-sentence `description`.
+        for a recap, `proof` for a PR proof) and a one-sentence `description`.
       - **Already published**: update **that** artifact by passing its URL as `url`, so the
         link stays the same. If the tool requires a read of the artifact first, read it, then
         publish the local file.
@@ -132,8 +130,6 @@ writing; a page kind's own parts, order and word budget are in its skill:
 
 What the rule files do not say:
 
-- **TL;DR first** (a PR proof and a recap have their state marks instead), 2-4 sentences: what, why, and the one thing the reader must decide or know.
-  Someone who reads only it can say yes, no, or "wait".
 - **Concrete before abstract.** Open with a real example (an actual request, screen or record)
   before architecture or tables.
 - **Ground everything in reality.** Read the real files first. A spec says what and why in terms of
@@ -147,8 +143,8 @@ What the rule files do not say:
   weighed alternatives go side by side (`cols`) with the chosen one marked.
 - **Open questions live in one place**: a single `questions` form at the end, each with a
   recommended option and why it matters. Ask only what changes the work; decide the rest and say so.
-- **No padding.** No marketing tone, no restated TL;DR, no generic risks ("bugs may occur").
-  Aim for 5-10 minutes of reading; long detail goes in collapsed `<details>` or tabs.
+- **No padding.** No marketing tone, no generic risks ("bugs may occur").
+  Aim for 5-10 minutes of reading.
 - **Both themes.** Only the template's classes and CSS variables (`var(--ok)`), never hard-coded
   colors.
 
@@ -178,7 +174,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py" render docs/visual/board/readme.
   pictures with the picture blocks rather than Mermaid.
 
 `vdoc.py shot` takes the same options for any suwagent page: `--only <id or data-role>`
-shoots one section of a spec, plan or recap (`--only tldr`, `--only done`), `--theme light|dark|both`, `--scale 2`, `--crop`.
+shoots one section of a spec, plan or recap (`--only approach`, `--only done`), `--theme light|dark|both`, `--scale 2`, `--crop`.
 
 ## Older pages
 
@@ -192,14 +188,15 @@ contents; a refreshed older page loses its side contents too.
 
 ```html
 <header class="doc-head">
-  <span class="doc-kind">Plan</span>  <!-- Spec / Plan / Recap / Guardrails / Review / PR proof, in the document's language -->
-  <h1>Eksport raportów do CSV</h1>
+  <span class="doc-kind">Plan</span>  <!-- Spec / Plan / Recap / PR proof, in the document's language -->
+  <h1>Eksport CSV strumieniem, bez limitu wierszy</h1>
   <div class="doc-meta">
     <span><b>Status:</b> <span class="status draft">draft</span></span>
     <span><b>Data:</b> 2026-10-25</span>
     <span><b>Branch:</b> <code>feature/export-csv</code></span>
     <span><b>Zakres:</b> ~6 plików, 4 kroki</span>
   </div>
+  <ul class="marks"><li class="mark waits">czeka na zatwierdzenie</li><li class="mark waits">2 pytania</li></ul>  <!-- blocks/marks.md -->
   <nav class="doc-nav">
     <a href="https://claude.ai/artifact/…">Spec</a>      <!-- the lines `vdoc.py links` prints -->
     <a aria-current="page">Plan</a>

@@ -16,11 +16,17 @@
 <section data-role="done">
   <h2>Done</h2><!-- pl: Zrobione -->
   <!-- One item per finished thing: blocks/leads.md, the link to its pull request or PR proof at the end of the
-       sentence. Under an item: a visible change → blocks/media-pair.md (screenshots; a sketch is a wireframe from
-       components.md); a changed order of events → blocks/seq.md, before and after in blocks/media-pair.md;
-       no trace on screen → one sentence that says so. -->
+       sentence. Under each item, "what this is about" before and after: blocks/before-after.md, whose sides hold a
+       screen, a sequence (blocks/seq.md), a sketch (a wireframe from components.md), a console (blocks/terminal.md,
+       command-line products only) or a short example. Fill it, or delete it and say in one sentence that nothing
+       visible or conceptual changed. -->
   <ul class="leads">
-    <li><b>What is true now.</b> One sentence. <a class="where" href="#">repository #N</a></li>
+    <li><b>What is true now.</b> One sentence. <a class="where" href="#">repository #N</a>
+      <div class="media-pair">
+        <figure class="media before"><p>What it was about before.</p><figcaption>Before: …</figcaption></figure>
+        <figure class="media after"><p>What it is about now.</p><figcaption>After: …</figcaption></figure>
+      </div>
+    </li>
   </ul>
 </section>
 

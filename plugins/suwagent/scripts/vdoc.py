@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Helper for suwagent visual documents (visual-spec, visual-plan, visual-recap,
-visual-guardrails, agent-review) and boards.
+"""Helper for suwagent visual documents (visual-spec, visual-plan, visual-recap, pr-proof) and boards.
 
     vdoc.py new KIND SLUG --title T [--lang pl]   create docs/visual/KIND/<date>-SLUG.html from the template
                                                   (KIND board: docs/visual/board/SLUG.html, a page of picture panels;
@@ -36,7 +35,7 @@ from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "shared" / "template.html"
 SKELETONS = TEMPLATE.parent / "kinds"  # <kind>.html: the content a new page of that kind starts from
-KINDS = ("spec", "plan", "recap", "guardrails", "review", "proof")
+KINDS = ("spec", "plan", "recap", "proof")
 LABELS = {"proof": "PR proof"}  # nav link text where capitalize() would read wrong
 BOARD = "board"
 REGISTRY = "claude-artifacts.md"
@@ -61,10 +60,8 @@ FIREFOXES = ("firefox", "/Applications/Firefox.app/Contents/MacOS/firefox", r"C:
 # Sections each kind is expected to have, matched against <section data-role="...">.
 EXPECTED = {
     "spec": ["acceptance"],
-    "plan": ["tldr", "approach", "files", "steps", "verification", "questions"],
+    "plan": ["approach", "files", "steps", "verification", "questions"],
     "recap": ["done", "decided", "remaining"],
-    "guardrails": ["tldr", "gate", "coverage"],
-    "review": ["tldr", "findings", "guards"],
     "proof": ["situation", "task", "action", "result", "remaining"],
 }
 REQUIRED = {"proof": ("situation", "task", "action", "result", "remaining"), "recap": ("done", "decided", "remaining")}
@@ -435,8 +432,8 @@ def cmd_check(a):
         for s in sections:
             if not attrs(s).get("id"):
                 errors.append("a board <section> has no id: `render` names each picture after it")
-    # A recap with a TL;DR is an older recap or a deviations-only one: it keeps its own sections.
-    legacy = kind == "recap" and "tldr" in roles
+    # A deviations-only recap (its deviations section) or an older recap (its tldr) keeps its own sections.
+    legacy = kind == "recap" and bool(roles & {"deviations", "tldr"})
     for role in [] if legacy else EXPECTED.get(kind, []):
         if role in REQUIRED.get(kind, ()):
             if role not in roles:
@@ -718,7 +715,7 @@ def main():
     sh.add_argument("target", help="a URL (http://localhost:5173/reports) or a local .html file")
     sh.add_argument("out", help="the PNG to write, such as docs/visual/recap/img/2026-10-25-export-csv-1.png")
     sh.add_argument("--size", default="1280x800", help="viewport WxH in CSS px; 1280x800 for desktop, 390x844 for a phone")
-    sh.add_argument("--only", help="suwagent pages: show only the element with this id, or the section with this data-role (tldr, how…)")
+    sh.add_argument("--only", help="suwagent pages: show only the element with this id, or the section with this data-role (approach, done…)")
     sh.add_argument("--theme", choices=("light", "dark", "both"), help="suwagent pages: force a theme; both writes OUT-light.png and OUT-dark.png")
     sh.add_argument("--crop", action="store_true", help="trim the page background around the content and make it transparent")
     rd = sub.add_parser("render")

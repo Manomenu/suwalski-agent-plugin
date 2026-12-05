@@ -43,15 +43,29 @@ class ProofKind(unittest.TestCase):
 
     def fill(self, body):
         text = self.page.read_text(encoding="utf-8")
-        self.page.write_text(text.replace("<!-- CONTENT START -->\n\n<!-- CONTENT END -->",
-                                          f"<!-- CONTENT START -->\n{body}\n<!-- CONTENT END -->"), encoding="utf-8")
+        self.page.write_text(re.sub(r"<!-- CONTENT START -->.*?<!-- CONTENT END -->",
+                                    lambda m: f"<!-- CONTENT START -->\n{body}\n<!-- CONTENT END -->", text, flags=re.S), encoding="utf-8")
 
     def test_new_proof_page_lands_in_its_folder(self):
         self.assertIn('data-kind="proof"', self.page.read_text(encoding="utf-8"))
 
+    def test_new_proof_lays_out_the_five_parts_with_a_before_after_in_action(self):
+        content = re.search(r"<!-- CONTENT START -->(.*?)<!-- CONTENT END -->", self.page.read_text(encoding="utf-8"), re.S)[1]
+        self.assertEqual(["situation", "task", "action", "result", "remaining"],
+                         re.findall(r'<section\b[^>]*data-role="([\w-]+)"', content))
+        action = re.search(r'data-role="action".*?</section>', content, re.S)[0]
+        self.assertIn('<div class="media-pair">', action)
+        self.assertIn('<ul class="marks">', content)
+        checked = vdoc("check", str(self.page), cwd=self.root)
+        self.assertEqual(0, checked.returncode, checked.stdout)
+
+    def test_the_skill_ships_a_bug_fix_as_the_bug_before_and_the_fix_after(self):
+        skill = (VDOC.parent.parent / "skills" / "pr-proof" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("| a test added or changed that was red before the fix, specs not | bug fix |", skill)
+        self.assertIn("no test was red before it is a\ncontradiction", skill)
+        self.assertIn("A bug fix changes a spec only when the bug revealed a promise", skill)
+
     def check(self, body):
-        text = self.page.read_text(encoding="utf-8")
-        self.page.write_text(re.sub(r"<!-- CONTENT START -->.*?<!-- CONTENT END -->", "<!-- CONTENT START -->\n\n<!-- CONTENT END -->", text, flags=re.S), encoding="utf-8")
         self.fill(body)
         return vdoc("check", str(self.page), cwd=self.root)
 
@@ -130,7 +144,7 @@ class ProofKind(unittest.TestCase):
 
     def test_the_components_example_passes_check_cleanly_on_a_new_page(self):
         text = COMPONENTS.read_text(encoding="utf-8")
-        section = text[text.index("## PR proof (STAR)"):text.index("## Before / after media")]
+        section = text[text.index("## PR proof (STAR)"):text.index("## Scenario steps")]
         example = re.search(r"```html\n(.*?)```", section, re.S)[1]
         self.assertIn("media-pair", example)
         for src in re.findall(r'src="((?:img|media)/[^"]+)"', example):
@@ -209,7 +223,7 @@ class NoTableOfContents(unittest.TestCase):
     def test_no_kind_renders_a_table_of_contents(self):
         root = Path(tempfile.mkdtemp(prefix="vdoc-toc-"))
         subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-        for kind in ("spec", "plan", "recap", "guardrails", "review", "proof", "board"):
+        for kind in ("spec", "plan", "recap", "proof", "board"):
             with self.subTest(kind=kind):
                 self.assertEqual(0, vdoc("new", kind, "demo", "--title", "Demo", "--date", "2026-10-25", cwd=root).returncode)
                 made = next((root / "docs" / "visual" / kind).glob("*.html")).read_text(encoding="utf-8")

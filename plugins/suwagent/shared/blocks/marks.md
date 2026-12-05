@@ -1,6 +1,6 @@
 # State marks
 
-A row of short marks right under the title of a proof or a recap, as `rules/linear-page.md` says.
+A row of short marks right under the title of a page, as `rules/linear-page.md` says.
 Each mark is a count or a state the reader can act on, never a description.
 
 ```html

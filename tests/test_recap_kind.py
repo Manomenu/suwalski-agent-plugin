@@ -49,6 +49,9 @@ class RecapKind(unittest.TestCase):
         self.assertIn('<span class="doc-kind">Recap</span>', content)
         self.assertIn('<ul class="marks">', content)
         self.assertIn("2026-12-04", content)
+        done = re.search(r'data-role="done".*?</section>', content, re.S)[0]
+        self.assertIn('<div class="media-pair">', done, "every done item has its before/after slot laid out")
+        self.assertIn("blocks/before-after.md", done)
 
     def test_check_accepts_the_new_skeleton(self):
         checked = vdoc("check", str(self.page), cwd=self.root)
@@ -104,9 +107,9 @@ class RecapSkeletonAndBlocks(unittest.TestCase):
                 self.assertLessEqual(len(text.splitlines()), 32, path.name)
                 self.assertIn("```html", text)
 
-    def test_media_pair_is_described_in_one_place(self):
+    def test_before_after_is_described_in_one_place(self):
         components = (SHARED / "components.md").read_text(encoding="utf-8")
-        self.assertIn("blocks/media-pair.md", components)
+        self.assertIn("blocks/before-after.md", components)
         self.assertNotIn('<div class="media-pair">\n  <figure class="media before">\n    <video', components)
 
     def test_the_skill_points_to_the_rules_and_the_skeleton_and_names_the_parts_in_order(self):

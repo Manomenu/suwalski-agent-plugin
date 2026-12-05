@@ -47,9 +47,8 @@ Ciebie", "Zostaje dla Ciebie".
    repositories and pull requests), and the state marks (`blocks/marks.md`), such as "5 of 5
    merged", "CI green", "1 unverified", "3 wait for you".
 2. `done`: one item per finished thing (`blocks/leads.md`): a bold lead saying what is true now,
-   one sentence, a link to its pull request or PR proof. Under it, as `show-it.md` says: a visible
-   change carries before/after pictures (`blocks/media-pair.md`), a changed order of events a small
-   before/after sequence (`blocks/seq.md`), a change with no trace on screen one sentence saying so.
+   one sentence, a link to its pull request or PR proof. Under it, the skeleton's before/after of
+   what it is about (`blocks/before-after.md`), filled as `show-it.md` says.
 3. `links` (optional): only when things connect across repositories, such as a released package
    and who uses it now (`blocks/links.md`). Left out otherwise.
 4. `decided`: each decision made without the owner as a bold lead, one sentence and a grey note
@@ -58,14 +57,14 @@ Ciebie", "Zostaje dla Ciebie".
    "Nothing" when nothing.
 6. The last line: what can be asked for ("Szczegóły na pytanie: …").
 
-No TL;DR, no walkthrough of the code, no criteria table, no diagrams of types: a pull request's
+No code, no criteria table, no diagrams of types: a pull request's
 own proof holds what is about that pull request. `vdoc.py check` holds the order of the parts.
 
 ## Deviations
 
 Where does what was built differ from what was agreed, and why? The baseline is the spec, then
 the plan (`docs/visual/spec/`, `docs/visual/plan/`, or one given as a path, a link or text). What
-matches is a number in the TL;DR, nothing more. Go through the baseline item by item and check
+matches is a number in the state marks, nothing more. Go through the baseline item by item and check
 each against the code, the tests and, for UI, the running app; then go through the changed files
 and find what no item asked for. Every difference is one entry:
 
@@ -85,10 +84,10 @@ Leave out what changes no behaviour or decision: a renamed private helper, a fil
 plan's file map, steps in another order. The page reports and doesn't defend: a deviation without
 a good reason is shown as one.
 
-**Deviations-only recap.** The same recap page kind, with its own sections in place of the skeleton's three parts (`check` knows it by its `tldr`), 2-4 minutes of reading, with only these
-sections: the header (nav links from `vdoc.py links`), `tldr` (counts that matter, such as 9 of 12
-criteria as specified and 1 needing a decision; 🟢 none that matter or all `keep`, 🟡 some need the
-user's decision, 🔴 a criterion fails or a promise to users is broken), `deviations` (a summary
+**Deviations-only recap.** The same recap page kind, with its own sections in place of the skeleton's three parts (`check` knows it by its `deviations` section, which it always has), 2-4 minutes of reading, with only these
+sections: the header (nav links from `vdoc.py links`; the title as the outcome; state marks with the
+counts that matter, such as 9 of 12 criteria as specified as `holds` and 1 needing a decision as
+`waits`, a failing criterion or a broken promise to users as `broken`), `deviations` (a summary
 `table` first, worst first, with `tag`s for kind and recommendation; then per deviation an `<h3>`
 and a `cols` of **Spec/Plan** vs **Built**, the built side `chosen` only on `keep`, the why as a
 `callout decision`, the impact; a Mermaid diagram only when a flow or structure changed), `added`

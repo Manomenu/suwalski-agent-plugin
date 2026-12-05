@@ -8,7 +8,7 @@
     {
       "name": "suwagent",
       "source": "./plugins/suwagent",
-      "description": "Spec-driven work with guardrails: visual spec, plan, recap, guardrails, review and PR proof pages, a read-only reviewer whose findings carry a proof, hooks that ask before a merge or a force-push, and a session hook that carries the working agreement, first-principles reasoning and the engineering rules into every project."
+      "description": "Spec-driven work with guardrails: visual spec, plan, recap and PR proof pages, a read-only reviewer whose findings carry a proof, hooks that ask before a merge or a force-push, and a session hook that carries the working agreement, first-principles reasoning and the engineering rules into every project."
     }
   ]
 }

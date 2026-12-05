@@ -65,7 +65,7 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
   sentence in the prose, no test with an id. A detail of how it happens to be built is not a promise.
 - **Every criterion has an id**, `AC-<feature>-<n>` (`AC-export-csv-3`), shown at the start of its
   item. Tests and lint rules name the id, so each criterion can be traced to the guardrails that
-  keep it true (`/suwagent:visual-guardrails`, and a project's own check when it has one). Write the
+  keep it true (`vdoc.py criteria`, and a project's own check when it has one). Write the
   criteria without ids and run `vdoc.py ids <spec>`: it numbers the new ones and never reuses a
   number, not even one of a criterion dropped earlier (it reads the folder's git history). An id
   stays with its criterion for good: never renumber, because a guardrail of the old number would
@@ -108,8 +108,8 @@ Block syntax is in components.md.
    part disappears.
 
 A risk of the rollout or the migration belongs to the plan, not here: it is about one task and is
-false the day the change ships. An older spec keeps its sections (`tldr`, `behaviour`, `ui`, `data`,
-`contract`, `risks`) and still passes `check`; move it to this shape when a task changes it anyway.
+false the day the change ships. An older spec with other sections still passes `check`; move it to this shape when a task
+changes it anyway.
 
 ## Self-check before the hand-off
 

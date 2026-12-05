@@ -1,6 +1,6 @@
 ---
 name: pr-proof
-description: Write the PR proof of a pull request, the one page the user reads instead of the diff. It tells the change as a short linear story (situation, task, action, result, what remains) that is read top to bottom in a minute, and leaves the details for the reader to ask about. The result is shown by kind of change: screenshots and video before and after for a UI change, one scenario before and after for a behaviour change, an evaluation table before and after for a model's behaviour, the behaviour after for a new feature. Recordings come from CI (the recordings artifact of the pull request's CI run, named `proof-media` unless the project's AGENTS.md names another), never from rerunning the tests. A screen CI recorded nothing for is still shown, as the agent's own screenshots of the running product, said to be its own. It refuses a refactor, optimisation, performance or stability change, which has nothing to show.
+description: Write the PR proof of a pull request, the one page the user reads instead of the diff. It tells the change as a short linear story (situation, task, action, result, what remains) that is read top to bottom in a minute, and leaves the details for the reader to ask about. The result is shown by kind of change: screenshots and video before and after for a UI change, one scenario before and after for a behaviour change, an evaluation table before and after for a model's behaviour, the bug before and the fix after for a bug fix, the behaviour after for a new feature. Recordings come from CI (the recordings artifact of the pull request's CI run, named `proof-media` unless the project's AGENTS.md names another), never from rerunning the tests. A screen CI recorded nothing for is still shown, as the agent's own screenshots of the running product, said to be its own. It refuses a refactor, optimisation, performance or stability change, which has nothing to show.
 when_to_use: Called by the project's ship flow after CI is green and the review is clean; or a developer working by hand asks for the page of a pull request or of the current branch, "pr-proof", "dowód PR", "pokaż przed i po".
 argument-hint: "[pull request number | empty for the current branch's] [recordings: folders of the after and before recordings, or run ids]"
 ---
@@ -15,7 +15,8 @@ argument-hint: "[pull request number | empty for the current branch's] [recordin
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md` (the page workflow) and
   `${CLAUDE_PLUGIN_ROOT}/shared/components.md`, especially "PR proof (STAR)" and "Scenario steps";
-  the blocks `${CLAUDE_PLUGIN_ROOT}/shared/blocks/marks.md` and `${CLAUDE_PLUGIN_ROOT}/shared/blocks/media-pair.md`
+  the blocks `${CLAUDE_PLUGIN_ROOT}/shared/blocks/marks.md` and `${CLAUDE_PLUGIN_ROOT}/shared/blocks/before-after.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/kinds/proof.html`: the skeleton `vdoc.py new proof <slug>` starts the page from
 
 Publishing mode: **${user_config.publish_mode}** (`artifact` or `local`; see authoring.md;
 a placeholder here means `artifact`).
@@ -46,9 +47,12 @@ Read the kind of change from the diff against the merge-base with `master`:
 | a spec in `docs/visual/spec/` added | new feature | after only |
 | a spec edited | behaviour | one scenario, before and after |
 | snapshots of the `visual` step changed, specs not | UI | screenshots and video, before/after |
-| neither | refactor, optimisation, performance, stability | none: "behaviour unchanged" |
+| a test added or changed that was red before the fix, specs not | bug fix | one scenario, before (the bug) and after |
+| none of these | refactor, optimisation, performance, stability | none: "behaviour unchanged" |
 
-Code that visibly changes behaviour while no spec changed is a contradiction: say so and stop.
+Code that visibly changes behaviour while no spec changed and no test was red before it is a
+contradiction: say so and stop. A bug fix changes a spec only when the bug revealed a promise that
+matters and no criterion holds it.
 A refactor, optimisation, performance or stability change gets no page: say so in one line,
 with the reason ("no spec and no snapshot changed: behaviour unchanged"), and stop.
 
@@ -63,7 +67,7 @@ than `result`. No lists of tests, no numbers that are not the evidence, no resta
 ## Sections, in order
 
 Create the page with `vdoc.py new proof <spec-slug>` (the slug of the living spec the change
-belongs to; a change without a spec takes the branch name). All five sections are required
+belongs to; a change without a spec takes the branch name) and replace the skeleton's placeholders. All five sections are required
 and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …", "Zadanie: …",
 "Co się zmieniło", "Rezultat", "Co zostaje"; in English "Situation: …", "Task: …",
 "What changed", "Result", "What remains").
@@ -77,7 +81,8 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
 2. `situation`: what went wrong or was missing, as the user or client met it, with one
    concrete example.
 3. `task`: what the change must do, as 1-3 promises.
-4. `action`: what changed, at most 3 bullets, each named by its behaviour. A spec that was
+4. `action`: what changed, at most 3 bullets, each named by its behaviour, then the skeleton's
+   before/after of what the change is about, filled as `show-it.md` says. A spec that was
    added or changed, or how the criteria are checked, is at most one sentence here, never a
    section of its own.
 5. `result`: the evidence, by kind of change; each piece is opened by one short sentence
@@ -89,14 +94,17 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
    - a model's behaviour (a prompt, an agent, a writer): a `table` of the evaluation before and
      after (the setup and the number of runs in one line above it), then the checks that guard
      exactly the promised behaviour, run by run; a hand count of real answers when one exists;
+   - bug fix: the scenario as `steps`, the same steps before and after, and the `media-pair` of
+     the test that was red before the fix: before shows the bug, after the fix;
    - new feature: the scenario and its video after only.
    A new feature with a screen also gets a screenshot of each state the scenario passes through.
    Numbers only from runs that happened; name the runs on request, never invent one. Where the
    recordings come from is below.
-6. `remaining`: what is left, at most 3 bullets: partial misses with their counts, and what
-   fails for another reason (and whose task it is).
+6. `remaining`: what is left, at most 3 bullets: partial misses with their counts, what
+   fails for another reason (and whose task it is), and the findings of `/suwagent:agent-review`
+   the change did not fix.
 7. The last line: "Szczegóły na pytanie:" followed by what can be asked for (the runs, traces,
-   the prompt or the diff before and after, the agent-review page, the exceptions this pull
+   the prompt or the diff before and after, the review findings, the exceptions this pull
    request added to the gate's configuration).
 
 ## Where the recordings come from

@@ -38,7 +38,7 @@ project has nothing for:
 | :- | :- | :- |
 | `hero` | what is it? | `hero`: one-line pitch, tags, a sketch, `stats` |
 | `why` | why would I use it? | `versus`: without / with, paired items |
-| `flow` | how does it work? | `flow` stages, a `strip`, a `term` with real output |
+| `flow` | how does it work? | `flow` stages, a `strip`, a `term` with real output for a command-line product (`blocks/terminal.md`) |
 | `features` | what does it give me? | `cards` in `group`s |
 | `choose` | which part do I use when? | `pick` |
 | `settings` | what can I configure? | `settings`, `cols` for modes |

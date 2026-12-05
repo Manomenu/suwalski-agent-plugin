@@ -78,9 +78,6 @@ main > section { background: var(--paper); border: 1px solid var(--line); border
 main > section > h2:first-child { margin-top: 18px; padding-right: 110px; }
 @media (max-width: 600px) { main > section, .doc-head { padding-left: 16px; padding-right: 16px; } }
 
-.tldr { font-size: 1.04rem; border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 14px 18px; border-radius: 0 var(--radius) var(--radius) 0; margin: 16px 0 6px; }
-.tldr > :first-child { margin-top: 0; } .tldr > :last-child { margin-bottom: 0; }
-
 .callout { border: 1px solid var(--line); border-left-width: 4px; border-radius: var(--radius); padding: 10px 16px; margin: 14px 0; background: var(--card); }
 .callout > :first-child { margin-top: 0; } .callout > :last-child { margin-bottom: 0; }
 .callout::before { display: block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: .2em; }
@@ -146,14 +143,6 @@ ul.checks .evidence { display: block; font-size: .84rem; color: var(--muted); }
 .ac-explain { font: inherit; font-size: .74rem; margin-left: .4em; padding: .05em .6em; vertical-align: .1em; background: var(--card); color: var(--muted); border: 1px solid var(--line); border-radius: 99px; cursor: pointer; }
 .ac-explain:hover { color: var(--accent); border-color: var(--accent); }
 .ac-explain.all { margin: 10px 0 0; font-size: .82rem; padding: .3em .9em; }
-
-/* tabs */
-.tabs { margin: 14px 0; }
-.tab-bar { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); }
-.tab-bar button { font: inherit; font-size: .88rem; background: none; border: 0; border-bottom: 2px solid transparent; padding: .5em .9em; color: var(--muted); cursor: pointer; white-space: nowrap; }
-.tab-bar button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
-.tabs > [data-tab] { padding-top: 12px; }
-.tabs > [data-tab][hidden] { display: none; }
 
 /* code + diff */
 .code-card { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin: 14px 0; background: var(--code-bg); }
@@ -229,9 +218,6 @@ figure { margin: 14px 0; }
 textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; resize: vertical; min-height: 2.6em; }
 .questions textarea { margin-top: 6px; }
 
-main details:not(.code-card) { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; margin: 12px 0; background: var(--card); }
-main details:not(.code-card) > summary { cursor: pointer; font-weight: 600; }
-main details:not(.code-card)[open] > summary { margin-bottom: 8px; }
 pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
 
 .tag { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .02em; padding: .12em .6em; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--muted); vertical-align: middle; white-space: nowrap; }
@@ -327,6 +313,12 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
 .strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0; font-size: .9rem; background: var(--note-soft); border-radius: var(--radius); padding: 10px 14px; }
 .strip > .lbl { font-weight: 700; color: var(--note); text-transform: uppercase; font-size: .72rem; letter-spacing: .07em; margin-right: 4px; }
 
+/* state marks under the title of every page (shared/blocks/marks.md) */
+.doc-head .marks { margin-top: .9em; }
+.marks { display: flex; flex-wrap: wrap; gap: .3em 1.4em; margin: 0; padding: 0; list-style: none; font-size: .92rem; color: var(--muted); }
+.marks > .mark::before { content: ""; display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: currentColor; margin-right: .5em; opacity: .55; }
+.marks > .holds { color: var(--ok); } .marks > .waits { color: var(--warn); } .marks > .broken { color: var(--bad); }
+.marks > :is(.holds, .waits, .broken)::before { opacity: 1; }
 /* a board: a page of picture panels (vdoc.py new board), one <section id> per picture */
 [data-kind="board"] .layout { max-width: 1008px; }
 [data-kind="board"] main > section > h2:first-child { padding-right: 0; }
@@ -342,11 +334,6 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
   & .doc-nav a, & .doc-nav a[aria-current] { border: 0; background: none; color: var(--muted); padding: 0 .4em 0 0; }
   & main > section { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin: 0 0 34px; }
   & main > section > h2:first-child { margin: 0 0 .5em; padding-right: 0; font-size: 1.1rem; }
-  & .doc-head .marks { margin-top: .9em; }
-  & .marks { display: flex; flex-wrap: wrap; gap: .3em 1.4em; margin: 0; padding: 0; list-style: none; font-size: .92rem; color: var(--muted); }
-  & .marks > .mark::before { content: ""; display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: currentColor; margin-right: .5em; opacity: .55; }
-  & .marks > .holds { color: var(--ok); } & .marks > .waits { color: var(--warn); } & .marks > .broken { color: var(--bad); }
-  & .marks > :is(.holds, .waits, .broken)::before { opacity: 1; }
   & table { background: none; border-radius: 0; box-shadow: none; font-variant-numeric: tabular-nums; }
   & th { background: none; color: var(--muted); font-weight: 600; }
   & .media-pair { margin: .5em 0 1em; }
@@ -527,18 +514,6 @@ for (const src of document.querySelectorAll('script[type="text/x-mermaid"]')) {
   diagrams.push({ box, code: box.textContent });
   src.replaceWith(fig);
 }
-
-/* tabs: <div class="tabs"><div data-tab="Label">…</div>…</div> */
-document.querySelectorAll(".tabs").forEach((tabs, ti) => {
-  const panes = [...tabs.children].filter(c => c.dataset.tab !== undefined);
-  const bar = el("div", { class: "tab-bar", role: "tablist" });
-  panes.forEach((p, i) => {
-    const b = el("button", { role: "tab", type: "button", "aria-selected": String(i === 0) }); b.textContent = p.dataset.tab;
-    b.onclick = () => { panes.forEach((q, k) => { q.hidden = k !== i; bar.children[k].setAttribute("aria-selected", String(k === i)); }); };
-    bar.append(b); p.hidden = i !== 0; p.setAttribute("role", "tabpanel");
-  });
-  tabs.prepend(bar);
-});
 
 /* before/after media: <div class="media-pair"><figure class="media before">…</figure><figure class="media after">…</figure></div>; on a phone one shows at a time */
 document.querySelectorAll(".media-pair").forEach(pair => {

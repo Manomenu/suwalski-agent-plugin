@@ -3,7 +3,7 @@
 Every block the template renders. Write plain HTML with these classes inside the content
 area. Labels such as "Decision" or "Done when:" come from the page language (`--lang`).
 Some blocks have a small file of their own in `blocks/` next to this one (state marks, lead
-lists, numbered actions, before/after media, sequences, links); they are described there only.
+lists, numbered actions, before/after, sequences, links, terminal); they are described there only.
 
 ## Section
 
@@ -18,24 +18,11 @@ page has none). No page has a table of contents.
 </section>
 ```
 
-Roles: `tldr`, `problem`, `scenarios`, `behaviour`, `ui`, `data`, `acceptance`,
+Roles: `problem`, `scenarios`, `behaviour`, `ui`, `data`, `acceptance`,
 `approach`, `architecture`, `files`, `code`, `steps`, `verification`, `risks`, `changes`,
 `deviations`, `review`, `followups`, `questions`; on a proof page `situation`, `task`, `action`, `result` and `remaining`
-(all required, in that order; see "PR proof (STAR)"); on a recap `done`, `links` (optional), `decided` and `remaining`
-(in that order; the skeleton `kinds/recap.html` lays them out); on a review page `findings`, `guards` (the guard candidates), `scope`. Use any other role you need.
-
-## TL;DR
-
-```html
-<section data-role="tldr">
-  <h2>TL;DR</h2>
-  <div class="tldr"><p>Dodajemy przycisk <b>Eksportuj CSV</b> na liście raportów…</p></div>
-</section>
-```
-
-No `stats` row under the TL;DR: a row of counts gives the reader nothing to act on and pushes
-the content down. A count that matters goes into a sentence of the TL;DR. `stats` belongs in a
-`hero` of a board, or anywhere the user asks for counts.
+(all required, in that order; the skeleton `kinds/proof.html` lays them out; see "PR proof (STAR)"); on a recap `done`, `links` (optional), `decided` and `remaining`
+(in that order; the skeleton `kinds/recap.html` lays them out). Use any other role you need.
 
 ## Callouts
 
@@ -190,34 +177,6 @@ Optional: `data-lang` when the file extension doesn't say it, `data-title`, and 
 only a contract the reader has to agree on (a new signature, type, schema or config shape),
 at most ~15 lines, and never a full implementation. Recaps and PR proofs show no code and no diffs.
 
-## Elements and their roles (plans)
-
-Explain each moving part in plain words: what it is responsible for, what it takes in and
-gives out, and what it talks to. This replaces reading the code.
-
-```html
-<div class="cols">
-  <div><h4>ExportController</h4><p>Przyjmuje żądanie eksportu, sprawdza uprawnienia i otwiera strumień.</p>
-    <p class="wf-muted">wejście: id raportu · wyjście: plik CSV · rozmawia z: ReportRepository</p></div>
-  <div><h4>CsvWriter</h4><p>Zamienia wiersze na linie CSV i pilnuje, żeby nie trzymać całego pliku w pamięci.</p></div>
-</div>
-```
-
-## Walkthrough (plans)
-
-A numbered "what happens when…" story of one real scenario through the new code. Reuses
-the `steps` list. Each step is one sentence of behaviour with the responsible element in
-`<code>`, and no code.
-
-```html
-<h3>Co się dzieje, gdy analityk klika „Eksportuj CSV”</h3>
-<ol class="steps">
-  <li><p><code>ReportsList</code> wysyła żądanie z id raportu i aktualnymi filtrami.</p></li>
-  <li><p><code>ExportController</code> sprawdza rolę; brak uprawnień kończy się komunikatem, a nie pustym plikiem.</p></li>
-  <li><p><code>CsvWriter</code> wysyła plik partiami; przeglądarka zaczyna pobieranie od razu.</p></li>
-</ol>
-```
-
 ## PR proof (STAR)
 
 A proof page is one story in STAR order, laid out as `rules/linear-page.md` says, with no
@@ -225,8 +184,9 @@ comment buttons. Five sections, all required and visible, each with an `<h2>` st
 STAR word ("Sytuacja: …", "Zadanie: …", "Co się zmieniło", "Rezultat", "Co zostaje"; in English
 "Situation: …", "Task: …", "What changed", "Result", "What remains"): `situation`, `task`,
 `action`, `result` and `remaining`. The state marks (`blocks/marks.md`: the gate, the review path,
-how many things remain) sit in the header under the title. The page ends with one line of what
-can be asked for (`rules/details-on-request.md`). No `verdict` section, no `<details>`, no
+how many things remain) sit in the header under the title. `action` carries one before/after of
+what the change is about (`blocks/before-after.md`). The page ends with one line of what
+can be asked for (`rules/details-on-request.md`). No `verdict` section, no collapsed part, no
 `specs` or `checks` sections: a changed spec or how the criteria are checked is at most a
 sentence inside `action`.
 
@@ -234,11 +194,11 @@ The `result` is the evidence, by kind of change, each piece opened by one short 
 what it shows: UI, a `media-pair` per screen that changed (screenshot, and the video of the e2e
 test that walks it), before and after; behaviour, one real interaction as `steps` (see "Scenario
 steps") and the `media-pair` of its video; a model's behaviour, the evaluation `table` before
-and after; a new feature, the scenario and its video after only. See `blocks/media-pair.md` for the block, `rules/show-it.md` for what is shown and
+and after; a new feature, the scenario and its video after only. See `blocks/before-after.md` for the block, `rules/show-it.md` for what is shown and
 from which source, and the pr-proof skill for where the recordings come from.
 
 `vdoc.py check` fails when the order is not situation, task, action, result, remaining, or when
-a `verdict` section or a `<details>` is present. It warns when `result` has no evidence block
+a `verdict` section or a collapsed `details` element is present. It warns when `result` has no evidence block
 (media pair, figure, steps list or table), when a prose paragraph has more than 2 sentences,
 when a list outside the evidence has more than 3 items, when a section other than `result` has
 more than 60 words of prose, and when the page has more than 250 words of prose outside its
@@ -261,6 +221,10 @@ evidence (the header and the evidence are not counted).
 <section data-role="action">
   <h2>Co się zmieniło</h2>
   <ul><li><b>Przycisk „Eksportuj CSV”.</b> Pojawia się przy każdym raporcie i pobiera plik od razu.</li><li><b>Filtr.</b> Plik zawiera tylko wiersze z ustawionego filtra.</li></ul>
+  <div class="media-pair">
+    <figure class="media before"><p>Wiersze raportu przepisywane ręcznie do arkusza.</p><figcaption>Przed: ręcznie</figcaption></figure>
+    <figure class="media after"><p>Jeden plik CSV z wierszami z filtra.</p><figcaption>Po: jednym kliknięciem</figcaption></figure>
+  </div>
 </section>
 <section data-role="result">
   <h2>Rezultat</h2>
@@ -281,10 +245,6 @@ evidence (the header and the evidence are not counted).
 <p class="muted">Szczegóły na pytanie: nagranie testu e2e, plik przykładowy, spec eksportu.</p>
 ```
 
-## Before / after media
-
-Described in `blocks/media-pair.md`.
-
 ## Scenario steps (proof pages)
 
 One interaction scenario, the same steps before and after: the existing `steps` list, once, above
@@ -296,15 +256,6 @@ the media pair. Each step is one user action or observation, no code.
   <li><p>Kliknij „Eksportuj CSV”.</p></li>
   <li><p>Otwórz pobrany plik: wiersze zgadzają się z filtrem.</p></li>
 </ol>
-```
-
-## Tabs
-
-```html
-<div class="tabs">
-  <div data-tab="Przed">…</div>
-  <div data-tab="Po">…</div>
-</div>
 ```
 
 ## Steps (plans)
@@ -352,9 +303,7 @@ id, a bold lead in plain words and the full sentence:
 In a spec, the items have no status: they are the contract, and each starts with its id
 `AC-<feature>-<n>`, which `vdoc.py ids` assigns. On a spec page the template adds, in the
 browser only, a button per criterion and one for all of them that copy a prompt asking an LLM
-how the guardrails of those ids check them; never write such buttons into the file. A guardrails page
-quotes the same id for the same criterion and gives each one a status and evidence (a test name, a
-command and its output, a file:line).
+how the guardrails of those ids check them; never write such buttons into the file.
 
 ## Table
 
@@ -395,22 +344,6 @@ Small labels for a state or a kind, such as how something is invoked or a risk l
 ```html
 <span class="tag accent">ręcznie</span> <span class="tag ok">automatycznie</span> <span class="tag note">zawsze</span>
 <span class="tag warn">wymaga konfiguracji</span> <span class="tag bad">ryzykowne</span>
-```
-
-## Terminal
-
-What the user sees in the terminal or chat, such as a command and its output or an agent's
-reply. It is always dark, like a real terminal, so it reads the same in both themes:
-
-```html
-<div class="term"><span class="dim">$</span> python3 limits.py status
-OK 5h 34% (resets 16:00) · 7d 52% (resets Thu 09:00)</div>
-```
-
-## Collapsible detail
-
-```html
-<details><summary>Pełna lista przypadków brzegowych (14)</summary> … </details>
 ```
 
 ## Picture blocks

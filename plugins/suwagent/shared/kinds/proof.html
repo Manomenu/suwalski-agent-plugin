@@ -1,0 +1,55 @@
+<!-- A PR proof: one story in STAR order, read top to bottom in a minute. Five parts, all required, always in this
+     order: situation, task, action, result, remaining (the pr-proof skill says what goes in each). Each comment below
+     names the blocks that usually fit; any other block of shared/blocks/ may be used too. Replace every placeholder,
+     write in the conversation's language, and delete these comments. -->
+<header class="doc-head">
+  <span class="doc-kind">PR proof</span>
+  <h1>The outcome, in one line</h1>
+  <!-- State marks: blocks/marks.md (the gate, the review path, how many things remain) -->
+  <ul class="marks">
+    <li class="mark holds">gate N/N</li>
+    <li class="mark">ordinary review</li>
+    <li class="mark">nothing remains</li>
+  </ul>
+</header>
+
+<section data-role="situation">
+  <h2>Situation: what went wrong or was missing</h2><!-- pl: Sytuacja: … -->
+  <p>As the user or client met it, with one concrete example.</p>
+</section>
+
+<section data-role="task">
+  <h2>Task: what the change must do</h2><!-- pl: Zadanie: … -->
+  <p>One to three promises.</p>
+</section>
+
+<section data-role="action">
+  <h2>What changed</h2><!-- pl: Co się zmieniło -->
+  <!-- At most 3 items: blocks/leads.md. Then "what this is about", before and after: blocks/before-after.md, whose
+       sides hold a screen, a sequence (blocks/seq.md), a console (blocks/terminal.md, command-line products only) or
+       a short example. Fill it, or delete it and say in one sentence that nothing visible or conceptual changed. -->
+  <ul class="leads">
+    <li><b>What is true now.</b> One sentence.</li>
+  </ul>
+  <div class="media-pair">
+    <figure class="media before"><p>What it was about before.</p><figcaption>Before: …</figcaption></figure>
+    <figure class="media after"><p>What it is about now.</p><figcaption>After: …</figcaption></figure>
+  </div>
+</section>
+
+<section data-role="result">
+  <h2>Result</h2><!-- pl: Rezultat -->
+  <!-- The evidence by kind of change (the pr-proof skill): screenshots and recordings before and after in
+       blocks/before-after.md, a scenario as a steps list, an evaluation table. Each piece opened by one short
+       sentence saying what it shows. -->
+  <p>What the evidence below shows.</p>
+</section>
+
+<section data-role="remaining">
+  <h2>What remains</h2><!-- pl: Co zostaje -->
+  <!-- At most 3 items, verb first: blocks/actions.md; review findings the change did not fix go here.
+       Nothing: <p>Nothing.</p> (pl: Nic.) -->
+  <p>Nothing.</p>
+</section>
+
+<p class="muted">Details on request: what can be asked for.</p><!-- pl: Szczegóły na pytanie: … -->
