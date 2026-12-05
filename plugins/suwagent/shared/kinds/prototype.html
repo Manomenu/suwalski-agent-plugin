@@ -1,0 +1,50 @@
+<!-- A prototype: a few real looks of one screen, side by side, for the owner to pick one. The parts, always in this
+     order: goal, variants, pick. Each comment below names the blocks that usually fit; any other block of
+     shared/blocks/ may be used too. Replace every placeholder, write in the conversation's language, and delete these
+     comments. -->
+<header class="doc-head">
+  <span class="doc-kind">Prototype</span>
+  <h1>The question, in one line</h1>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>YYYY-MM-DD</span></div>
+  <!-- State marks: blocks/marks.md, such as that it waits for the owner's pick and how many variants there are -->
+  <ul class="marks">
+    <li class="mark waits">waits for your pick</li>
+    <li class="mark">N variants</li>
+  </ul>
+</header>
+
+<section data-role="goal">
+  <h2>Goal</h2><!-- pl: Cel -->
+  <!-- One sentence: what the reader of this screen must see or do, which every variant is judged by. Then the screen
+       as it is now, when there is one, as one plain figure with its caption, and one short line on the data shown. -->
+  <p>What the reader of this screen must see or do.</p>
+  <figure>
+    <img src="img/YYYY-MM-DD-slug-now.png" alt="The screen as it is now">
+    <figcaption>Now: what is wrong with it, in a few words.</figcaption>
+  </figure>
+</section>
+
+<section data-role="variants">
+  <h2>Variants</h2><!-- pl: Wersje -->
+  <!-- Three to five figures of blocks/variant.md, each a real screen of the app (a screenshot, or a recording when its
+       idea is a movement or a click), never a sketch. -->
+  <figure class="variant">
+    <figcaption><b>A · Its name.</b> The idea in one sentence.<span class="note">At the cost of: what it gives up.</span></figcaption>
+    <img src="img/YYYY-MM-DD-slug-a.png" alt="Variant A">
+  </figure>
+</section>
+
+<section data-role="pick">
+  <h2>Pick</h2><!-- pl: Wybór -->
+  <!-- One question of blocks/questions.md with one radio per variant, the recommended one marked; the page adds a free
+       text box for a mix of two ("A, but with the dates of D"). -->
+  <form class="questions">
+    <fieldset data-id="pick">
+      <legend>Which one?</legend>
+      <p class="why">Why the recommended one fits the goal best, in one sentence.</p>
+      <label data-recommended><input type="radio" value="a"><span><b>A · Its name</b><small>one line</small></span></label>
+    </fieldset>
+  </form>
+</section>
+
+<p class="muted">Details on request: what can be asked for.</p><!-- pl: Szczegóły na pytanie: … -->

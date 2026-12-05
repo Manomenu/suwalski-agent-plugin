@@ -1,7 +1,7 @@
 # Authoring a suwagent visual document
 
 How a suwagent page is made, checked, published and handed over: the pages of the kinds spec, plan,
-recap and proof, and the boards of `visual-readme`. How a page reads is in `rules/`; what a kind holds
+recap, proof and prototype, and the boards of `visual-readme`. How a page reads is in `rules/`; what a kind holds
 is in its skeleton, `kinds/<kind>.html`, whose comments name the blocks of `blocks/` that fit.
 
 ## Where the files go
@@ -76,7 +76,7 @@ The helper is `${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py` (Python 3, standard librar
    1. Run `vdoc.py links <file>`. It says whether this file already has an artifact.
    2. Publish the local file with the Artifact tool, using `file_path` = the local `.html`:
       - **Not published yet**: give an `icon` (`list` for a spec, `map` for a plan, `report`
-        for a recap, `proof` for a PR proof) and a one-sentence `description`.
+        for a recap, `proof` for a PR proof, `layout` for a prototype) and a one-sentence `description`.
       - **Already published**: update **that** artifact by passing its URL as `url`, so the
         link stays the same. If the tool requires a read of the artifact first, read it, then
         publish the local file.

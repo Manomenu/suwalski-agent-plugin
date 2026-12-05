@@ -184,7 +184,7 @@ class ProofKind(unittest.TestCase):
 
     def test_the_calm_column_is_scoped_to_the_page_kinds(self):
         css = TEMPLATE.read_text(encoding="utf-8")
-        calm = ':is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"]) {'
+        calm = ':is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"], [data-kind="prototype"]) {'
         block = css[css.index(calm):css.index("\n}\n", css.index(calm))]
         for needle in ("& .layout { max-width: 808px; }",
                        "& main > section { background: none; border: 0; border-radius: 0; box-shadow: none;",
