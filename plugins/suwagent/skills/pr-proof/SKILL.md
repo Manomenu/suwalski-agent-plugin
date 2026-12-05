@@ -73,8 +73,8 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
 
 1. **Header**: `doc-kind` "PR proof", the outcome as the title, and right under it the state marks
    (`blocks/marks.md`): the gate (`gate 11/11` as `holds`, `broken`, or `unchecked` with the reason
-   when CI has not proven it), the review path (`ordinary`, or `careful: read the diff of <files>` when the
-   change touches the always-careful list: login and permissions, payments, data migrations,
+   when CI has not proven it), the review path (`ordinary`, or `careful: <what it touches, in words>`, such as
+   `careful: login`, when the change touches the always-careful list: login and permissions, payments, data migrations,
    code without characterization tests, and what the project's AGENTS.md adds under Review)
    and how many things remain (`nothing remains` / `2 remain`).
 2. `situation`: what went wrong or was missing, as the user or client met it, with one
@@ -133,6 +133,8 @@ hand with no sources given.
   line of `result` that the recording is local, not CI's, and on which model and setup it ran.
   Before that the product must run as the project says (AGENTS.md names how); the recorder's
   `--help` says what it needs.
+  A recording walks what changes; a state that does not move is a screenshot, and a long page is
+  scrolled to what it shows (`show-it.md`).
 - Copy the files you show into `media/` next to the page, named after the page, and pass each
   in `files` when publishing.
 - No recording of a screen the change added or changed (no e2e test walks it, the repository

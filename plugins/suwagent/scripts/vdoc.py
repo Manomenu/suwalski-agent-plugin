@@ -85,8 +85,12 @@ EVIDENCE_RE = re.compile(r'<table\b.*?</table>|<ol\b[^>]*\bclass="[^"]*\bsteps\b
 HAS_EVIDENCE_RE = re.compile(r'<table\b|<figure\b|<img\b|<video\b|<ol\b[^>]*\bclass="[^"]*\bsteps\b|class="[^"]*\b(?:media-pair|shot)\b')
 SENTENCE_END_RE = re.compile(r'(?<=[.!?…])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„"(])')
 SECTION_RE = re.compile(r"<section\b([^>]*)>(.*?)</section>", re.S)
+FILE_NAME_RE = re.compile(r"(?<![\w@/])(?:[\w.-]+/)*[\w-]+\.(?:cs|csproj|sln|razor|tsx?|jsx?|mjs|cjs|vue|py|go|rs|java|kt|rb|php"
+                          r"|sql|sh|ps1|json|ya?ml|toml|ini|env|md|html|css|scss|xml|lock)\b")
 SOURCE_RE = re.compile(r'<(?:video|source)\b[^>]*\bsrc="([^"]+)"')
 MEDIA_FOLDERS = ("img/", "media/")
+VIDEO_SUFFIXES = (".webm", ".mp4", ".mov", ".mkv")
+STILL_AFTER_S = 1.0
 
 
 def attrs(raw):
@@ -392,11 +396,48 @@ def proof_problems(body):
                 warns.append(f'<section data-role="{role}"> has a paragraph of {n} sentences (max {lim["sentences"]}): cut it to 1-2 short sentences')
         if role != "result" and words(prose) > lim["words"]:
             warns.append(f'<section data-role="{role}"> has {words(prose)} words of prose (max {lim["words"]}): cut it to 1-3 short sentences')
+    errors += file_name_problems(body)
     outside = EVIDENCE_RE.sub(" ", re.sub(r"<header\b.*?</header>", " ", body, flags=re.S))
     total = words(outside)
     if total > lim["page_words"]:
         warns.append(f"the page has {total} words of prose outside its evidence (max {lim['page_words']}): a proof is read in a minute; the reader asks for the rest")
     return errors, warns
+
+
+def file_name_problems(body):
+    """Errors for file names on a proof page: its reader judges behaviour, not where it lives in the repository.
+    Commands and code stay allowed: the owner asks for changes to them too."""
+    text = EVIDENCE_RE.sub(" ", body) + " " + " ".join(re.findall(r"<figcaption\b[^>]*>(.*?)</figcaption>", body, re.S))
+    plain_text = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style|svg)\b.*?</\1>", " ", text, flags=re.S)))
+    names = list(dict.fromkeys(m[0] for m in FILE_NAME_RE.finditer(plain_text)))
+    if not names:
+        return []
+    return [f"a proof page names files ({', '.join(names[:6])}): say what changed for the user instead"]
+
+
+def last_change_s(video):
+    """When the last frame of a recording that differs from the one before it is shown, in seconds; None when ffmpeg
+    is missing or cannot read the file."""
+    if not shutil.which("ffmpeg"):
+        return None
+    run = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(video), "-map", "0:v:0", "-vf", "mpdecimate,showinfo",
+                          "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    times = [float(t) for t in re.findall(r"pts_time:([\d.]+)", run.stderr)]
+    return max(times) if times else None
+
+
+def still_problems(page_dir, sources):
+    """(errors, warnings) for recordings in which nothing moves once the page is shown: a still state is a screenshot."""
+    videos = [src for src in sources if src.lower().endswith(VIDEO_SUFFIXES) and (page_dir / src).is_file()]
+    if videos and not shutil.which("ffmpeg"):
+        return [], ["ffmpeg is not installed, so it is not checked that each recording moves: install it, or look at each one"]
+    errors = []
+    for src in videos:
+        last = last_change_s(page_dir / src)
+        if last is not None and last <= STILL_AFTER_S:
+            errors.append(f"recording {src}: the whole recording shows one still screen (nothing changes once it has"
+                          " loaded): show it as a screenshot, or record the walk that changes it")
+    return errors, []
 
 
 def prototype_problems(body):
@@ -467,8 +508,8 @@ def cmd_check(a):
         for s in sections:
             if not attrs(s).get("id"):
                 errors.append("a board <section> has no id: `render` names each picture after it")
-    # A deviations-only recap (its deviations section) or an older recap (its tldr) keeps its own sections.
-    legacy = kind == "recap" and bool(roles & {"deviations", "tldr"})
+    # A deviations-only recap keeps its own sections.
+    legacy = kind == "recap" and "deviations" in roles
     for role in [] if legacy else EXPECTED.get(kind, []):
         if role in REQUIRED.get(kind, ()):
             if role not in roles:
@@ -505,6 +546,9 @@ def cmd_check(a):
             errors.append(f"media {src} does not exist next to the page")
         elif src not in images:
             images.append(src)
+    still_errors, still_warns = still_problems(path.parent, SOURCE_RE.findall(body))
+    errors += still_errors
+    warns += still_warns
     if kind == "spec":
         errors += spec_problems(path, body)
     # a drawn diagram's SVG carries its own <style>, scoped to its id

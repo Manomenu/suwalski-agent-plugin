@@ -86,9 +86,7 @@ class CalmColumnWithComments(unittest.TestCase):
 
 class PlanIsHidden(unittest.TestCase):
     ALLOWED = ("plugins/suwagent/skills/visual-plan/", "plugins/suwagent/shared/kinds/plan.html",
-               "plugins/suwagent/scripts/vdoc.py", "tests/",
-               # pages committed before the plan was hidden: a record of their time, not instructions
-               "docs/visual/recap/")
+               "plugins/suwagent/scripts/vdoc.py", "tests/")
 
     def test_nothing_outside_its_own_files_names_visual_plan(self):
         for name, text in tracked_text_files():
@@ -107,7 +105,7 @@ class BlockFilesOnly(unittest.TestCase):
     def test_the_catalog_is_gone_and_nothing_points_at_it(self):
         self.assertFalse((SHARED / "components.md").exists())
         for name, text in tracked_text_files():
-            if name.startswith(("tests/", "docs/visual/recap/")):
+            if name.startswith("tests/"):
                 continue
             with self.subTest(file=name):
                 self.assertNotIn("components.md", text)

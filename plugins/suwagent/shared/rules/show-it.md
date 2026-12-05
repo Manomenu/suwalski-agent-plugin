@@ -9,6 +9,13 @@ in its skill.
 - **Sources, in this order: the CI recordings, the project's own recorder, the author's own
   screenshots of the running product**, the last said in one line to be the author's own. The
   earlier a source, the less it depends on the writer.
+- **A recording only where something moves; a still state is a screenshot.** A video of one
+  screen makes the reader wait for nothing (`vdoc.py check` refuses a recording in which nothing
+  changes once it has loaded).
+- **A recording that reaches a page longer than the screen scrolls to what it is meant to show, at
+  a reading pace.** The reader sees the point, not only the top of the page. A project recorder
+  scrolls to a text it is given and fails a recording that ends before it; a recorder without that
+  step gets it before its recordings are shown.
 - **Never an invented picture.** A sketch only when the product cannot be run, labelled as a
   sketch: a picture that looks real is believed.
 - **Each thing a page says was changed gets a before/after picture of what it is about**, or one
