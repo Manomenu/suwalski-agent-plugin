@@ -1,4 +1,5 @@
 """stop-visual-check.py blocks the end of a turn while a changed visual page fails `vdoc.py check`, and otherwise stays silent."""
+import git_env  # noqa: F401  (drops a hook's GIT_DIR before any test runs git)
 import json
 import re
 import subprocess

@@ -1,6 +1,7 @@
 """Every page kind starts from its skeleton in shared/kinds/, whose comments are the way into the block files of
 shared/blocks/; the spec and the plan keep the owner's comment buttons in the calm column; the plan is an overview
 nobody is sent to; and the block catalog lives only as block files."""
+import git_env  # noqa: F401  (drops a hook's GIT_DIR before any test runs git)
 import re
 import subprocess
 import sys

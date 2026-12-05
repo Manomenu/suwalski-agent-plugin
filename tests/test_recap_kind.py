@@ -1,6 +1,7 @@
 """The recap is the hand-off of work that is not one pull request: `new recap` lays out its skeleton (done, decided,
 remaining, in that order, with an optional links part between done and decided), `check` holds that order, the
 skeleton's comments point only at block files that exist, and an older recap still passes."""
+import git_env  # noqa: F401  (drops a hook's GIT_DIR before any test runs git)
 import re
 import subprocess
 import sys

@@ -1,5 +1,6 @@
 """A spec in the three-part layout (why, pictures, criteria grouped by situation with a bold lead, what is left out)
 passes `check` with no warning, and `ids` and `criteria` read the grouped criteria; an older spec still passes."""
+import git_env  # noqa: F401  (drops a hook's GIT_DIR before any test runs git)
 import json
 import re
 import subprocess

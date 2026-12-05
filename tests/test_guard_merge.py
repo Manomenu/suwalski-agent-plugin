@@ -1,4 +1,5 @@
 """guard-merge.py asks the user before a merge into the main branch or a force-push, and lets everything else pass."""
+import git_env  # noqa: F401  (drops a hook's GIT_DIR before any test runs git)
 import importlib.util
 import json
 import subprocess

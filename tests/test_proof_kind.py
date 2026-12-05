@@ -1,4 +1,5 @@
 """vdoc.py knows the proof kind: `new proof` creates the page in docs/visual/proof/, `check` needs situation, task, action, result and remaining in that order (no verdict section, no <details>), warns when the page is not light, and lists its media. No page kind has a table of contents."""
+import git_env  # noqa: F401  (drops a hook's GIT_DIR before any test runs git)
 import re
 import subprocess
 import sys

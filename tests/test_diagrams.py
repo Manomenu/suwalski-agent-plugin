@@ -1,6 +1,7 @@
 """Mermaid diagrams are drawn into the page when it is written (`vdoc.py diagrams`), so the reader's page loads no
 diagram library; `check` fails while a diagram is not drawn. The tests that draw need a headless Chrome or Firefox
 and network access to the pinned Mermaid; without a browser they are skipped, and say so."""
+import git_env  # noqa: F401  (drops a hook's GIT_DIR before any test runs git)
 import importlib.util
 import re
 import subprocess
