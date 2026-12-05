@@ -17,9 +17,9 @@ Task: $ARGUMENTS
 - **No routine questions.** Where you would ask "A or B?", pick the option that is smallest,
   reversible and closest to existing patterns, then **log it** (see Decision log) and keep
   going.
-- **No approval gates.** The spec and plan approval steps of the working agreement are
-  skipped. For a larger task, still think through a plan, and keep it in the decision log
-  rather than waiting for sign-off.
+- **No approval gates.** The spec approval step of the working agreement is skipped. For a
+  larger task, still think the approach through, and keep it in the decision log rather than
+  waiting for sign-off.
 - **The decision log replaces the conversation.** Everything the user would have been asked
   goes there, with the choice made and why.
 
@@ -73,6 +73,6 @@ has the question you would have asked, the choice made, why, and how easy it is 
 ## Finish
 
 Write a visual recap with the `visual-recap` skill without asking first, because the user
-expects it. It adds a **Decisions made without you** section (role `decisions`): a table of
-every logged decision with its reason and how hard it is to undo, the risky ones first. End
-the chat message with the recap link and the status line.
+expects it. Every logged decision goes into its `decided` part ("Decided without you"), with
+its reason and how hard it is to undo, the hardest first; what waits on the user goes into
+`remaining`. End the chat message with the recap link and the status line.

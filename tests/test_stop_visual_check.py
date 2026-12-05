@@ -1,5 +1,7 @@
 """stop-visual-check.py blocks the end of a turn while a changed visual page fails `vdoc.py check`, and otherwise stays silent."""
+import git_env  # noqa: F401  (drops a hook's GIT_DIR before any test runs git)
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -8,9 +10,8 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "plugins" / "suwagent" / "scripts"
 HOOK, VDOC = SCRIPTS / "stop-visual-check.py", SCRIPTS / "vdoc.py"
-GOOD = ('<section data-role="tldr"><h2>TL;DR</h2><p>Done.</p></section>\n'
-        '<section data-role="findings"><h2>Findings</h2><p>None.</p></section>\n'
-        '<section data-role="guards"><h2>Guard candidates</h2><p>None.</p></section>')
+GOOD = "".join(f'<section data-role="{role}"><h2>{role}</h2><p>x</p></section>\n'
+              for role in ("approach", "files", "steps", "verification", "questions"))
 
 
 def git(root, *args):
@@ -24,14 +25,14 @@ class StopHook(unittest.TestCase):
         git(self.root, "config", "user.email", "t@example.com")
         git(self.root, "config", "user.name", "t")
 
-    def page(self, kind="review", slug="export", body=None):
-        run = subprocess.run([sys.executable, str(VDOC), "new", kind, slug, "--title", "Export review", "--date", "2026-10-25"],
+    def page(self, kind="plan", slug="export", body=None):
+        run = subprocess.run([sys.executable, str(VDOC), "new", kind, slug, "--title", "Export plan", "--date", "2026-10-25"],
                              cwd=self.root, capture_output=True, text=True, check=True)
         path = self.root / "docs" / "visual" / kind / f"2026-10-25-{slug}.html"
-        if body is not None:
-            text = path.read_text(encoding="utf-8")
-            path.write_text(text.replace("<!-- CONTENT START -->\n\n<!-- CONTENT END -->",
-                                         f"<!-- CONTENT START -->\n{body}\n<!-- CONTENT END -->"), encoding="utf-8")
+        # every kind starts from a skeleton; no body means an emptied content area, a page check fails
+        text = path.read_text(encoding="utf-8")
+        path.write_text(re.sub(r"<!-- CONTENT START -->.*?<!-- CONTENT END -->",
+                               lambda m: f"<!-- CONTENT START -->\n{body or ''}\n<!-- CONTENT END -->", text, flags=re.S), encoding="utf-8")
         return path
 
     def stop(self, **extra):
@@ -44,7 +45,7 @@ class StopHook(unittest.TestCase):
         self.page()
         out = json.loads(self.stop())
         self.assertEqual("block", out["decision"])
-        self.assertIn("docs/visual/review/2026-10-25-export.html", out["reason"])
+        self.assertIn("docs/visual/plan/2026-10-25-export.html", out["reason"])
         self.assertIn("ERROR the content area is empty", out["reason"])
         self.assertIn("vdoc.py", out["reason"])
 
@@ -61,7 +62,7 @@ class StopHook(unittest.TestCase):
         self.assertEqual("block", json.loads(self.stop())["decision"])
 
     def test_an_ignored_page_written_now_is_checked(self):
-        (self.root / ".gitignore").write_text("docs/visual/review/\n", encoding="utf-8")
+        (self.root / ".gitignore").write_text("docs/visual/plan/\n", encoding="utf-8")
         self.page()
         self.assertEqual("block", json.loads(self.stop())["decision"])
 

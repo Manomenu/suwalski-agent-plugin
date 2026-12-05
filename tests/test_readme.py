@@ -30,7 +30,8 @@ class Readme(unittest.TestCase):
         self.assertFalse(stale, f"README names skills with no folder: {sorted(stale)}")
 
     def test_every_skill_folder_is_named_in_the_readme(self):
-        missing = sorted(name for name in SKILLS if not mentions(name))
+        # visual-plan is started only when the owner asks for it, so nothing recommends it, the README included
+        missing = sorted(name for name in SKILLS - {"visual-plan"} if not mentions(name))
         self.assertFalse(missing, f"README never names: {missing}")
 
     def test_the_stated_number_of_skills_is_the_real_one(self):

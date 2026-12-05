@@ -33,16 +33,16 @@ class Skills(unittest.TestCase):
                 self.assertGreater(len(fields.get("description", "")), 80)
 
     def test_the_method_skills_exist(self):
-        for name in ("agent-review", "visual-guardrails", "visual-spec", "visual-recap"):
+        for name in ("agent-review", "visual-spec", "visual-recap", "pr-proof"):
             self.assertTrue((SKILLS / name / "SKILL.md").exists(), name)
 
     def test_session_context_names_every_page_kind_and_the_method_skills(self):
         hot = (PLUGIN / "hooks" / "context" / "visual-workflow.md").read_text(encoding="utf-8")
-        self.assertIn("docs/visual/<spec|plan|recap|guardrails|review|proof>/", hot)
-        for skill in ("agent-review", "visual-guardrails"):
+        self.assertIn("docs/visual/<kind>/", hot)
+        for skill in ("agent-review", "pr-proof"):
             self.assertIn(f"/suwagent:{skill}", hot)
         method = (PLUGIN / "hooks" / "context" / "method.md").read_text(encoding="utf-8")
-        for kind in ("plan", "recap", "guardrails", "review", "proof"):
+        for kind in ("plan", "recap", "proof"):
             self.assertIn(f"docs/visual/{kind}/", method)
         for phrase in ("living spec per feature", "one-way", "characterization tests", "always-careful", "docs/adr/"):
             self.assertIn(phrase, method)

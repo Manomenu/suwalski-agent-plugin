@@ -1,4 +1,5 @@
 """vdoc.py criteria on a sample repository: each criterion of a spec is traced to the guardrails that name its id."""
+import git_env  # noqa: F401  (drops a hook's GIT_DIR before any test runs git)
 import json
 import subprocess
 import sys

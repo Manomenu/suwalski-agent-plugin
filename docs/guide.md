@@ -28,7 +28,7 @@ Jedna strona dla człowieka i dla agenta. To samo w przeglądarce: <https://clau
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="visual/board/img/guide/kto-co-dark.png">
-  <img alt="Kto co robi. suwagent: strony do przeglądu (spec, plan, recap, PR proof, przegląd diffu) i sposoby pracy (autopilot, orchestrate); nie wie o suwgate. suwgate: bramka, haki, ship z upraszczaniem i przeglądem, garden, dashboard i dane dla agenta; korzysta ze stron suwagenta." src="visual/board/img/guide/kto-co-light.png" width="100%">
+  <img alt="Kto co robi. suwagent: strony do przeglądu (spec, recap, PR proof), przegląd diffu w czacie i sposoby pracy (autopilot, orchestrate); nie wie o suwgate. suwgate: bramka, haki, ship z upraszczaniem i przeglądem, garden, dashboard i dane dla agenta; korzysta ze stron suwagenta." src="visual/board/img/guide/kto-co-light.png" width="100%">
 </picture>
 
 ## Agent
@@ -45,7 +45,7 @@ Jedna strona dla człowieka i dla agenta. To samo w przeglądarce: <https://clau
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="visual/board/img/guide/agent-prosby-dark.png">
-  <img alt="Co jest tylko prośbą i może zostać pominięte: spec i plan przed kodem, upraszczanie i recenzent wewnątrz ship, strona PR proof, przeczytanie pełnej metody, sprawdzenie aktualnej dokumentacji. Czego agent nie pominie: szybka bramka po każdej turze, ship przed pull requestem, pełna bramka w CI, zakaz zmiany bramki, Twoja zgoda na merge." src="visual/board/img/guide/agent-prosby-light.png" width="100%">
+  <img alt="Co jest tylko prośbą i może zostać pominięte: spec przed kodem, upraszczanie i recenzent wewnątrz ship, strona PR proof, przeczytanie pełnej metody, sprawdzenie aktualnej dokumentacji. Czego agent nie pominie: szybka bramka po każdej turze, ship przed pull requestem, pełna bramka w CI, zakaz zmiany bramki, Twoja zgoda na merge." src="visual/board/img/guide/agent-prosby-light.png" width="100%">
 </picture>
 
 Wniosek: to, co ma się dziać zawsze, musi mieć hak albo strażnika.

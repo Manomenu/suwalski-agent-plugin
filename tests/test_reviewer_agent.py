@@ -28,13 +28,23 @@ class Reviewer(unittest.TestCase):
         self.assertNotIn("general-purpose", skill)
         self.assertIn("never reviews the change it wrote", skill)
 
-    def test_every_finding_carries_a_guard_and_the_page_lists_the_candidates(self):
+    def test_every_finding_carries_a_guard_and_comes_back_in_chat_with_no_page(self):
         skill = (PLUGIN / "skills" / "agent-review" / "SKILL.md").read_text(encoding="utf-8")
         agent = (PLUGIN / "agents" / "reviewer.md").read_text(encoding="utf-8")
         for text in (skill, agent):
             self.assertIn("`guard`", text)
-        self.assertIn('`guards`', skill)
+            self.assertNotIn("vdoc.py", text)
         self.assertIn("guard candidates", skill)
+        self.assertIn("short list in chat", skill)
+        proof = (PLUGIN / "skills" / "pr-proof" / "SKILL.md").read_text(encoding="utf-8")
+        for text in (skill, proof):
+            self.assertRegex(text, r"`remaining`[\s\S]{0,300}finding|finding[\s\S]{0,300}`remaining`")
+
+    def test_the_reviewer_judges_whether_the_tests_of_a_touched_criterion_would_go_red(self):
+        agent = (PLUGIN / "agents" / "reviewer.md").read_text(encoding="utf-8")
+        self.assertIn("each acceptance criterion the diff touches", agent)
+        self.assertIn("whether they would go red if the behaviour broke", agent)
+        self.assertIn("rule 16 of the engineering rules", agent)
 
     def test_the_shipper_agent_moved_out_and_suwagent_names_no_other_plugin(self):
         self.assertFalse((PLUGIN / "agents" / "shipper.md").exists())

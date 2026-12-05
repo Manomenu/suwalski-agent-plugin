@@ -15,7 +15,8 @@ to PNGs; the README shows them and keeps the text that must stay text.
 Read first:
 
 - `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`, especially "Boards: pages that become pictures"
-- `${CLAUDE_PLUGIN_ROOT}/shared/components.md`, especially "Picture blocks"
+- the board blocks in `${CLAUDE_PLUGIN_ROOT}/shared/blocks/`: `hero.md`, `flow.md`, `cards.md`,
+  `versus.md`, `pick.md`, `settings.md`, `strip.md`, and `terminal.md` for a command-line product
 
 What to stress: $ARGUMENTS
 
@@ -38,7 +39,7 @@ project has nothing for:
 | :- | :- | :- |
 | `hero` | what is it? | `hero`: one-line pitch, tags, a sketch, `stats` |
 | `why` | why would I use it? | `versus`: without / with, paired items |
-| `flow` | how does it work? | `flow` stages, a `strip`, a `term` with real output |
+| `flow` | how does it work? | `flow` stages, a `strip`, a `term` with real output for a command-line product (`blocks/terminal.md`) |
 | `features` | what does it give me? | `cards` in `group`s |
 | `choose` | which part do I use when? | `pick` |
 | `settings` | what can I configure? | `settings`, `cols` for modes |
@@ -46,8 +47,8 @@ project has nothing for:
 
 When the project has a UI, a real screenshot beats a drawn panel: shoot it with `vdoc.py
 shot … --scale 2` (light and dark if the app has both) and use it in the README next to the
-panels. A suwagent spec, plan or recap of the project can also give a picture:
-`vdoc.py shot <page> out.png --only <data-role, such as how> --theme both --scale 2 --crop`.
+panels. A suwagent spec or recap of the project can also give a picture:
+`vdoc.py shot <page> out.png --only <data-role, such as done> --theme both --scale 2 --crop`.
 
 ## 3. Build the board
 

@@ -1,0 +1,41 @@
+<!-- A spec: what the feature promises and why, one living page per feature. The parts, always in this order: why,
+     what it looks like (optional), what we promise, what we do not promise (optional), to decide (temporary). Each
+     comment below names the blocks that usually fit; any other block of shared/blocks/ may be used too. Replace every
+     placeholder, write in the conversation's language, and delete these comments. -->
+<header class="doc-head">
+  <span class="doc-kind">Spec</span>
+  <h1>The promise, in one line</h1>
+  <div class="doc-meta"><span><b>Status:</b> <span class="status draft">draft</span></span><span>YYYY-MM-DD</span></div>
+  <!-- State marks: blocks/marks.md, such as how many criteria and how many questions wait for the owner -->
+  <ul class="marks">
+    <li class="mark">N criteria</li>
+    <li class="mark waits">N questions wait for you</li>
+  </ul>
+</header>
+
+<section data-role="problem">
+  <h2>Why</h2><!-- pl: Po co -->
+  <p>Who needs what and why, in two or three sentences, with one real example.</p>
+</section>
+
+<!-- Optional: a section with data-role "scenarios" here, titled "What it looks like" (pl: Jak to wygląda), with
+     pictures of the criteria at work in the order a person meets them: blocks/flow.md, blocks/wireframe.md,
+     blocks/before-after.md, blocks/diagram.md, blocks/table.md. Each picture names the ids it shows. -->
+
+<section data-role="acceptance">
+  <h2>What we promise</h2><!-- pl: Co obiecujemy -->
+  <!-- Criteria grouped by situation, an <h3> per group in the order of use: blocks/checks.md. Write them without
+       ids, then run `vdoc.py ids` on this page. Nothing inside this section carries a data-role. -->
+  <h3>When the situation happens</h3>
+  <ul class="checks">
+    <li><b>The promise in plain words.</b> One sentence with the exact values a test needs.</li>
+  </ul>
+</section>
+
+<!-- Optional: a section with data-role "decisions" here, titled "What we do not promise, and why" (pl: Czego nie
+     obiecujemy i dlaczego): leads (blocks/leads.md), and rejected approaches side by side (blocks/cols.md). -->
+
+<!-- Temporary: a section with data-role "questions" here, titled "To decide" (pl: Do rozstrzygnięcia), holding the
+     one form of blocks/questions.md. It leaves the page once every question is answered. -->
+
+<p class="muted">Details on request: what can be asked for.</p><!-- pl: Szczegóły na pytanie: … -->

@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 VDOC = Path(__file__).resolve().parent / "vdoc.py"
-PAGE_RE = re.compile(r"^docs/visual/(?:spec|plan|recap|guardrails|review|proof)/[^/]+\.html$")
+PAGE_RE = re.compile(r"^docs/visual/(?:spec|plan|recap|proof)/[^/]+\.html$")
 BUDGET = 8.0          # seconds for the whole hook
 MAX_PAGES = 8
 RECENT = 2 * 3600     # seconds: an ignored page counts as changed when it is this fresh

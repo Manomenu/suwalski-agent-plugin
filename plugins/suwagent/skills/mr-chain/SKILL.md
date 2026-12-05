@@ -2,7 +2,7 @@
 name: mr-chain
 description: Deliver a feature as a stacked chain of merge requests, where branch N is built on branch N-1 and each MR targets the previous branch. Put every change on the earliest branch that has its code, merge down instead of rewriting, build the whole chain first and test only on the last branch, and push only when the user says so. Start a new chain only when the user explicitly asks for one; when the work is already on such a chain, follow these rules without being asked.
 when_to_use: The user says "mr-chain", "MR-chainem", "stacked MRs", "rozbij to na MR-y", or names branches like SR-108-01-…; or the current branch is part of a chain (an -NN- index in its name, a parent that is another feature branch, an MR that targets a feature branch).
-argument-hint: "[the feature or ticket, e.g. SR-108, or a path to an approved plan]"
+argument-hint: "[the feature or ticket, e.g. SR-108, or a path to an approved spec]"
 ---
 
 # MR chain
@@ -19,9 +19,9 @@ time on failures a later MR removes.
 
 ## 1. Split the feature into MRs
 
-Get the user's approval of the MRs before any branch exists. Split the steps of an approved plan in
-`docs/visual/plan/`; with none and a large feature, suggest `/suwagent:visual-spec` or
-`/suwagent:visual-plan` in one line first. Ask for the ticket id if the project uses one.
+Get the user's approval of the MRs before any branch exists. Split the work the approved spec
+describes; with no spec and a large feature, suggest `/suwagent:visual-spec` in one line first. Ask
+for the ticket id if the project uses one.
 
 A good MR:
 
@@ -42,8 +42,7 @@ A good MR:
 pattern. The base is the default branch unless the user says otherwise.
 
 **Show the split** as a table: index, branch, what it does, done-when (checked at the end, on the
-last branch): in the visual plan as a section `data-role="chain"` (the `flow` block, at most three
-MRs per row, and the table) if one exists, otherwise in chat. Branches only after the user approves.
+last branch), in chat. Branches only after the user approves.
 
 ## 2. Create the branches one at a time
 
@@ -127,7 +126,7 @@ report its commits per branch. Under `/suwagent:orchestrate` the main session me
   is 0 for every branch.
 - **Give the MR table** (branch, MR number, target). Tooling often targets the default branch: tell
   the user to set each target to the previous chain branch.
-- **One recap:** `/suwagent:visual-recap` of the whole chain (base to `Bn`), with a per-MR table.
+- **One recap:** `/suwagent:visual-recap` of the whole chain (base to `Bn`), one `done` item per MR.
 
 ## 10. git-town for the mechanics
 

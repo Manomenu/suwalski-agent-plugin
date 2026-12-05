@@ -4,6 +4,8 @@
 import json
 from pathlib import Path
 
-context = Path(__file__).resolve().parent.parent / "hooks" / "context"
+plugin = Path(__file__).resolve().parent.parent
+context = plugin / "hooks" / "context"
 rules = (context / "worker.md").read_text(encoding="utf-8").replace("{dir}", context.as_posix())
+rules = rules.replace("{rules}", (plugin / "shared" / "rules").as_posix())
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "SubagentStart", "additionalContext": rules}}))
