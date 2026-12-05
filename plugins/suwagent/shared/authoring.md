@@ -7,9 +7,8 @@ Shared rules for the pages of `visual-spec`, `visual-plan`, `visual-recap`, `vis
 
 The user judges the agent's work from this page instead of from walls of chat text. Every
 choice below serves one reader: a busy developer who opens the page cold, wants the shape of
-the thing in 30 seconds, and then wants to drill into only the parts that worry them. Write
-for scanning: the conclusion before the reasoning, a picture where a relationship is
-spatial, real names (files, functions, fields) instead of vague nouns, and nothing padded.
+the thing in 30 seconds, and then wants to drill into only the parts that worry them. How a
+page reads for that reader is in the rule files of `rules/` (see "Quality bar").
 
 ## Where the files go
 
@@ -123,6 +122,16 @@ Whichever way:
 
 ## Quality bar
 
+How every page reads is written once, in `rules/` next to this file. Read the four files before
+writing; a page kind's own parts, order and word budget are in its skill:
+
+- `rules/light-text.md`: the words.
+- `rules/linear-page.md`: the layout.
+- `rules/show-it.md`: pictures, recordings and evidence.
+- `rules/details-on-request.md`: what the page leaves for the conversation.
+
+What the rule files do not say:
+
 - **TL;DR first**, 2-4 sentences: what, why, and the one thing the reader must decide or know.
   Someone who reads only it can say yes, no, or "wait".
 - **Concrete before abstract.** Open with a real example (an actual request, screen or record)
@@ -131,19 +140,15 @@ Whichever way:
   real behaviour and data, never paths or symbols; a plan, a recap and the other pages name real
   paths, symbols, tables and endpoints. Mark anything inferred rather than read as a
   `callout assumption`.
-- **One picture per real relationship.** A Mermaid diagram for flows, states, sequences and
-  architecture; for UI a screenshot with numbered marks when the app runs, a wireframe when it
-  doesn't. No diagram that a sentence explains better, and no chain A→B→C that is just a list.
+- **Which picture.** A Mermaid diagram for flows, states, sequences and architecture; for UI a
+  screenshot with numbered marks when the app runs, a wireframe when it doesn't. No chain A→B→C
+  that is just a list.
 - **Decisions are explicit.** Every non-obvious choice gets a `callout decision` with its reason;
   weighed alternatives go side by side (`cols`) with the chosen one marked.
 - **Open questions live in one place**: a single `questions` form at the end, each with a
   recommended option and why it matters. Ask only what changes the work; decide the rest and say so.
-- **No padding.** No marketing tone, no restated TL;DR, no generic risks ("bugs may occur"), no
-  section that only says "N/A": leave it out. Aim for 5-10 minutes of reading; long detail goes in
-  collapsed `<details>` or tabs.
-- **Abstract over code.** Explain behaviour, roles and flows in words and pictures. Never show
-  diffs. Code only as a short contract (a signature, type or schema the reader must agree on), and
-  only in a spec or plan.
+- **No padding.** No marketing tone, no restated TL;DR, no generic risks ("bugs may occur").
+  Aim for 5-10 minutes of reading; long detail goes in collapsed `<details>` or tabs.
 - **Both themes.** Only the template's classes and CSS variables (`var(--ok)`), never hard-coded
   colors.
 

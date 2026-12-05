@@ -10,8 +10,12 @@ argument-hint: "[branch | base...head | MR number | empty for the working tree]"
 The human reads the spec and the guardrails page; this page is what reads the diff for
 them. It has one job, the code, and it is written by a reviewer that did not write the code.
 
-Before writing, read:
+## Read before writing
 
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/light-text.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/linear-page.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: where the file goes, the steps
   (`vdoc.py new` → write → `check` → publish + `register`), the review loop
 - `${CLAUDE_PLUGIN_ROOT}/shared/components.md`: the block catalog, especially "Table",

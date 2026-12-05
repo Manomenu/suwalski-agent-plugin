@@ -84,7 +84,7 @@ class SpecLayout(unittest.TestCase):
         skill = SKILL.read_text(encoding="utf-8")
         order = [skill.index(f"`{role}`, titled") for role in ("problem", "scenarios", "acceptance", "decisions", "questions")]
         self.assertEqual(sorted(order), order)
-        for phrase in ("A promise lives only in a criterion", "Group the criteria by\n   situation", "a bold lead of at\n   most 12 words",
+        for phrase in ("A promise lives only in a criterion", "Group the criteria by\n   situation", "then its bold lead\n   and one sentence as `shared/rules/light-text.md` says",
                        "nothing inside it carries\n   a `data-role`", "An older spec keeps its sections"):
             self.assertIn(phrase, skill)
 

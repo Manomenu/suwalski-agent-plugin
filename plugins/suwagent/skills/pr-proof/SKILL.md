@@ -7,9 +7,15 @@ argument-hint: "[pull request number | empty for the current branch's] [recordin
 
 # PR proof
 
-Before writing, read `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md` and
-`${CLAUDE_PLUGIN_ROOT}/shared/components.md`, especially "PR proof (STAR)", "Before / after
-media" and "Scenario steps".
+## Read before writing
+
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/light-text.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/linear-page.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md` (the page workflow) and
+  `${CLAUDE_PLUGIN_ROOT}/shared/components.md`, especially "PR proof (STAR)", "Before / after
+  media" and "Scenario steps"
 
 Publishing mode: **${user_config.publish_mode}** (`artifact` or `local`; see authoring.md;
 a placeholder here means `artifact`).
@@ -27,10 +33,9 @@ shows it is not), and published as an artifact in `artifact` mode.
 Four things, and every rule below serves one of them:
 
 1. **STAR order**: situation, task, action, result, what remains. Always, all visible.
-2. **You see how it looks**: the screens before and after, the recordings, the scenario. The
-   evidence is shown whole, never trimmed to make the page shorter.
-3. **The text is light**: a few short sentences per section, no details.
-4. **The rest is a conversation**: the owner asks for more in chat and gets a short answer there.
+2. **You see how it looks** (`show-it.md`).
+3. **The text is light** (`light-text.md`).
+4. **The rest is a conversation** (`details-on-request.md`).
 
 ## Refuse first
 
@@ -50,17 +55,10 @@ with the reason ("no spec and no snapshot changed: behaviour unchanged"), and st
 ## How it reads
 
 One story in STAR order (situation, task, action, result, what remains), read top to bottom in
-about a minute, in the language of the conversation. The light rule is about TEXT: every prose
-paragraph is at most 2 short sentences, every list outside the evidence at most 3 bullets, and
-the prose of the whole page at most 250 words. Every sentence is about what a user, a client or
-a caller of the product sees, never about the code or the process. The evidence in `result` is
-not counted and is not trimmed: the reader should SEE how it looks, so show the screenshots,
-recordings, steps or table the kind of change calls for. No details, no collapsed parts, no
-lists of tests, no file names, no numbers that are not the evidence, no diffs, no code, no list
-of commits, no restating the spec. Anything else the reader wants, they ask for in the
-conversation: the last line names what can be asked for. The look is calm: one narrow column,
-no cards, no table of contents, colour only on the state marks in the header. `vdoc.py check`
-enforces the order and warns when the text runs long or `result` has no evidence.
+about a minute, in the language of the conversation, by the four rule files above. The proof's
+own budget: at most 250 words of prose on the whole page and at most 60 in each section other
+than `result`. No lists of tests, no numbers that are not the evidence, no restating the spec.
+`vdoc.py check` enforces the order and warns when the text runs long or `result` has no evidence.
 
 ## Sections, in order
 
@@ -70,10 +68,9 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
 "Co się zmieniło", "Rezultat", "Co zostaje"; in English "Situation: …", "Task: …",
 "What changed", "Result", "What remains").
 
-1. **Header**: `doc-kind` "PR proof", the title as an outcome ("SR-109: writer nie zmyśla"),
-   and right under it the state marks (`ul.marks`), the only coloured things on the page: the
-   gate (`gate 11/11` as `holds`, `broken`, or `unchecked` with the reason when CI has not
-   proven it), the review path (`ordinary`, or `careful: read the diff of <files>` when the
+1. **Header**: `doc-kind` "PR proof", the title, and right under it the state marks
+   (`ul.marks`): the gate (`gate 11/11` as `holds`, `broken`, or `unchecked` with the reason
+   when CI has not proven it), the review path (`ordinary`, or `careful: read the diff of <files>` when the
    change touches the always-careful list: login and permissions, payments, data migrations,
    code without characterization tests, and what the project's AGENTS.md adds under Review)
    and how many things remain (`nothing remains` / `2 remain`).
@@ -94,11 +91,10 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
      exactly the promised behaviour, run by run; a hand count of real answers when one exists;
    - new feature: the scenario and its video after only.
    A new feature with a screen also gets a screenshot of each state the scenario passes through.
-   Numbers only from runs that happened; name the runs on request, never invent one. Evidence is
-   looked at, not read: the light rule above does not count it, and the recordings are shown in
-   full (see "Where the recordings come from").
+   Numbers only from runs that happened; name the runs on request, never invent one. Where the
+   recordings come from is below.
 6. `remaining`: what is left, at most 3 bullets: partial misses with their counts, and what
-   fails for another reason (and whose task it is). One line ("Nic") when nothing remains.
+   fails for another reason (and whose task it is).
 7. The last line: "Szczegóły na pytanie:" followed by what can be asked for (the runs, traces,
    the prompt or the diff before and after, the agent-review page, the exceptions this pull
    request added to the gate's configuration).
@@ -149,7 +145,5 @@ Run `vdoc.py check` and clear its warnings, publish, `register`, add the link to
 description (`gh pr edit --body`, keeping the rest of the body) when a pull request is open, and
 return the link in one line.
 
-Then the proof is a conversation. When the owner asks about something the page left out (a
-refusal case, a number, a file, why), answer in chat in a few lines from what you have: the runs,
-the diff, the spec, the review page. Do not rewrite the page to hold the answer, and do not put
-the detail on the page next time either; change the page only when the owner asks for that.
+Then the proof is a conversation (`details-on-request.md`): a question about a refusal case, a
+number, a file or a why is answered in chat.

@@ -10,9 +10,12 @@ argument-hint: "[what to plan, or a path to a spec / a text plan]"
 A plan says **how** the change gets built, concretely enough that the user can approve it, or
 redirect it, before any code exists. It builds on an approved spec when one exists.
 
-Before writing, read these two files. They hold the rules shared by the visual skills
-and the HTML blocks:
+## Read before writing
 
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/light-text.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/linear-page.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off), the review loop and the quality bar
 - `${CLAUDE_PLUGIN_ROOT}/shared/components.md`: the block catalog
 
@@ -51,8 +54,6 @@ What to plan: $ARGUMENTS (if empty, use the change being discussed in the conver
   build) and at least one end-to-end check that matches what a user does.
 
 ## Sections, in order
-
-Leave out a section that has nothing to say.
 
 1. **Header**, `doc-kind` "Plan", status `draft`, with `Zakres`/scope (≈ files, steps) in the
    meta line.

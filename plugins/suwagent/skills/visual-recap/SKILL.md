@@ -9,13 +9,16 @@ argument-hint: "[deviations] [branch | base...head | PR number | commit]"
 
 A recap explains finished work the way a colleague would at a whiteboard: what now exists,
 how it works, and whether it does what was promised. The reader should understand the
-implementation **without reading code**. There are no diffs and no code listings: you read
-the code, and the page explains it in behaviour, roles, flows and pictures. The recap reports
-and doesn't sell, so failures, gaps and shortcuts go in plainly.
+implementation **without reading code**: you read the code, and the page explains it in
+behaviour, roles, flows and pictures. The recap reports and doesn't sell, so failures, gaps and
+shortcuts go in plainly.
 
-Before writing, read these two files. They hold the rules shared by the visual skills
-and the HTML blocks:
+## Read before writing
 
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/light-text.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/linear-page.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off), the review loop and the quality bar
 - `${CLAUDE_PLUGIN_ROOT}/shared/components.md`: the block catalog, especially "Elements and
   their roles" and "Walkthrough"
@@ -67,13 +70,10 @@ sentence so it is understood on its own. When there is no spec, the recap stands
 Never assume the reader knows the plan: no "step 3 of the plan", no plan vocabulary the recap
 doesn't explain. Write in the language of the conversation.
 
-Where a picture explains something better than text or a table (a structure, a flow, how a
-check works), draw it; otherwise a sentence is enough.
-
 ## Sections, in order
 
-Leave out a section that has nothing to say. Skip the recap entirely (say so in one line) for
-a tiny change that is clearer described in one sentence.
+Skip the recap entirely (say so in one line) for a tiny change that is clearer described in
+one sentence.
 
 1. **Header**, `doc-kind` "Recap", status `done` (or `draft` if work remains), with the branch
    and range in the meta line.
@@ -149,12 +149,10 @@ page of the task that is committed.
 
 ## UI changes
 
-When rendered UI changed, add a `ui` section after `how`. **Prefer real screenshots with
-numbered marks** (the "Screenshot with numbered marks" block): shoot the running app with
-`vdoc.py shot` (or a browser tool of this session), the before state too when you can still
-reach it, frame and number every changed element, and explain it in the legend. Fall back to
-before/after wireframes, grounded in the code, only when the app can't be run here, and then
-mark them as reconstructed from code.
+When rendered UI changed, add a `ui` section after `how`, shown as `show-it.md` says, with the
+"Screenshot with numbered marks" block: shoot the running app with `vdoc.py shot` (or a browser
+tool of this session), frame and number every changed element, and explain it in the legend. A
+sketch is a wireframe grounded in the code.
 
 ## Autopilot
 

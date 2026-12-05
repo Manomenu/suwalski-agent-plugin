@@ -25,9 +25,12 @@ the routing in one or two lines of chat and go on, without waiting for a confirm
 criterion would change or remove an existing promise. Then write exactly that: a page per new
 spec, a delta in each existing spec, nothing for what went nowhere.
 
-Before writing, read these two files. They hold the rules shared by the visual skills
-and the HTML blocks:
+## Read before writing
 
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/light-text.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/linear-page.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off), the review loop and the quality bar
 - `${CLAUDE_PLUGIN_ROOT}/shared/components.md`: the block catalog
 
@@ -73,11 +76,11 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
 
 Three lasting parts and two that come and go. A promise lives only in a criterion: what would have
 been an edge-case table, a contract section or a rule in prose is a criterion, or it is not promised.
-Never write a part that only says "N/A". Block syntax is in components.md.
+Block syntax is in components.md.
 
 1. **Header** (authoring.md), `doc-kind` "Spec", status `draft`.
 2. `problem`, titled "Po co" / "Why": who needs what and why, in two or three sentences, with one
-   real example (a real request, record or screen), never paths or symbols. A lasting reason, not a
+   real example (a real request, record or screen). A lasting reason, not a
    picture of the system before the change: that goes to the last part.
 3. `scenarios`, titled "Jak to wygląda" / "What it looks like", **optional**: pictures that show the
    criteria at work, in the order a person meets them. A `flow` of the steps is the usual one; a
@@ -86,10 +89,11 @@ Never write a part that only says "N/A". Block syntax is in components.md.
    promise of its own: a sentence here that promises something no criterion holds is a mistake.
 4. `acceptance`, titled "Co obiecujemy" / "What we promise": the contract. Group the criteria by
    situation ("Gdy szukasz adresu", "Gdy coś się nie uda") with an `<h3>` per group, in the order of
-   use, not in the order they were written. Each criterion opens with its id, then a bold lead of at
-   most 12 words that says the promise in plain words, then the full sentence with the exact values a
-   test needs. One promise per criterion: a sentence that holds several is split, and each part gets
-   its own id from `vdoc.py ids`. Everything stays in this one section, and nothing inside it carries
+   use, not in the order they were written. Each criterion opens with its id, then its bold lead
+   and one sentence as `shared/rules/light-text.md` says: the lead says the promise in plain words,
+   the sentence holds the exact values a test needs. One promise per criterion: a sentence that
+   holds several is split, and each part gets its own id from `vdoc.py ids`. Everything stays
+   in this one section, and nothing inside it carries
    a `data-role`: the gate reads the ids from here.
 5. `decisions`, titled "Czego nie obiecujemy i dlaczego" / "What we do not promise, and why",
    **optional**: what was chosen between options (one sentence each: what, and why not otherwise),

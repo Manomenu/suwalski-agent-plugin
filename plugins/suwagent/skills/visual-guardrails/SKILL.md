@@ -18,9 +18,12 @@ broken: a unit, integration, contract or e2e test, a lint or architecture rule, 
 check, a schema validation, a snapshot or visual test. A test that exists but doesn't run on
 the gate is not a guardrail yet.
 
-Before writing, read these two files. They hold the rules shared by the visual skills and
-the HTML blocks:
+## Read before writing
 
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/light-text.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/linear-page.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off), the review loop and the quality bar
 - `${CLAUDE_PLUGIN_ROOT}/shared/components.md`: the block catalog, especially "Table",
   "Checklist", "Tags", "Callouts" and "Open questions"
@@ -131,7 +134,7 @@ often a line in the gate rather than a new test.
 
 ## Sections, in order
 
-Keep it to 3-5 minutes of reading. Leave out a section that has nothing to say.
+Keep it to 3-5 minutes of reading.
 
 1. **Header**, `doc-kind` "Guardrails", status `done`, the branch and commit in the meta
    line, and the nav links `vdoc.py links` prints (the spec, and the plan and recap if they

@@ -217,26 +217,23 @@ the `steps` list. Each step is one sentence of behaviour with the responsible el
 
 ## PR proof (STAR)
 
-A proof page is one story in STAR order, light and calm: one narrow column, no cards, no
-table of contents, no comment buttons, neutral greys, colour only on the state marks. Five
-sections, all required and visible, each with an `<h2>` starting with its STAR word
-("Sytuacja: …", "Zadanie: …", "Co się zmieniło", "Rezultat", "Co zostaje"; in English
+A proof page is one story in STAR order, laid out as `rules/linear-page.md` says, with no
+comment buttons. Five sections, all required and visible, each with an `<h2>` starting with its
+STAR word ("Sytuacja: …", "Zadanie: …", "Co się zmieniło", "Rezultat", "Co zostaje"; in English
 "Situation: …", "Task: …", "What changed", "Result", "What remains"): `situation`, `task`,
 `action`, `result` and `remaining`. The state marks (`ul.marks`: the gate, the review path, how
 many things remain) sit in the header under the title: `<li class="mark holds">` (green),
 `broken` (red), anything else grey (such as `unchecked`). The page ends with one line of what
-can be asked for. No `verdict` section, no `<details>`, no `specs` or `checks` sections: a
-changed spec or how the criteria are checked is at most a sentence inside `action`.
+can be asked for (`rules/details-on-request.md`). No `verdict` section, no `<details>`, no
+`specs` or `checks` sections: a changed spec or how the criteria are checked is at most a
+sentence inside `action`.
 
-The light rule is about text only. The `result` is the evidence, by kind of change, each piece
-opened by one short sentence saying what it shows: UI, a `media-pair` per screen that changed
-(screenshot, and the video of the e2e test that walks it), before and after; behaviour, one
-real interaction as `steps` (see "Scenario steps") and the `media-pair` of its video; a model's
-behaviour, the evaluation `table` before and after; a new feature, the scenario and its video
-after only. See "Before / after media" for the block. Evidence is not trimmed and not counted.
-A screen CI recorded nothing for still gets shown: the recording of the project's own recorder
-when AGENTS.md names one, else the author's own screenshots of the running product, one per state,
-with one line saying they are not CI's.
+The `result` is the evidence, by kind of change, each piece opened by one short sentence saying
+what it shows: UI, a `media-pair` per screen that changed (screenshot, and the video of the e2e
+test that walks it), before and after; behaviour, one real interaction as `steps` (see "Scenario
+steps") and the `media-pair` of its video; a model's behaviour, the evaluation `table` before
+and after; a new feature, the scenario and its video after only. See "Before / after media" for the block, `rules/show-it.md` for what is shown and
+from which source, and the pr-proof skill for where the recordings come from.
 
 `vdoc.py check` fails when the order is not situation, task, action, result, remaining, or when
 a `verdict` section or a `<details>` is present. It warns when `result` has no evidence block

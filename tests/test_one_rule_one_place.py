@@ -5,6 +5,7 @@ from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parent.parent / "plugins" / "suwagent"
 CONTEXT = "hooks/context/"
+PAGE_RULES = "shared/rules/"
 RULES = {
     "which pages are committed and which are gitignored": ("Only the final spec is committed", CONTEXT + "method.md"),
     "the agent never runs the full gate": ("An agent never runs the full gate itself", CONTEXT + "method.md"),
@@ -19,6 +20,10 @@ RULES = {
     "when a helper enters the project": ("A helper enters the project only when the next task would use it too", CONTEXT + "engineering.md"),
     "a real model is recorded locally": ("CI never records what a real model does", "skills/pr-proof/SKILL.md"),
     "the three-circle status line": ("🟢 <what is done> when the requested work is finished", CONTEXT + "quick-recap.md"),
+    "a list item opens with a short bold lead": ("a bold lead of at most 12 words", PAGE_RULES + "light-text.md"),
+    "the state marks answer one question": ("does anything wait on me", PAGE_RULES + "linear-page.md"),
+    "a picture is never shrunk": ("never smaller than the page's text", PAGE_RULES + "show-it.md"),
+    "the answer stays in chat": ("Do not rewrite the page to hold the answer", PAGE_RULES + "details-on-request.md"),
 }
 TEXT_SUFFIXES = {".md", ".json", ".sh", ".py", ".html"}
 
