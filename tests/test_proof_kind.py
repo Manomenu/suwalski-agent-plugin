@@ -30,7 +30,6 @@ def star(res=None):
     return HEADER + SITUATION + TASK + ACTION + (res or result()) + REMAINING
 
 
-COMPONENTS = VDOC.parent.parent / "shared" / "components.md"
 
 
 class ProofKind(unittest.TestCase):
@@ -142,19 +141,6 @@ class ProofKind(unittest.TestCase):
         checked = self.check(star(result("<p>Tabela.</p>" + table)))
         self.assertNotIn("words of prose", checked.stdout)
 
-    def test_the_components_example_passes_check_cleanly_on_a_new_page(self):
-        text = COMPONENTS.read_text(encoding="utf-8")
-        section = text[text.index("## PR proof (STAR)"):text.index("## Scenario steps")]
-        example = re.search(r"```html\n(.*?)```", section, re.S)[1]
-        self.assertIn("media-pair", example)
-        for src in re.findall(r'src="((?:img|media)/[^"]+)"', example):
-            (self.page.parent / src).parent.mkdir(exist_ok=True)
-            (self.page.parent / src).write_bytes(b"x")
-        checked = self.check(example)
-        self.assertEqual(0, checked.returncode, checked.stdout)
-        self.assertNotIn("WARN", checked.stdout)
-        self.assertNotIn("ERROR", checked.stdout)
-
     def test_refresh_of_a_result_first_page_works_but_check_fails_on_its_order(self):
         old = HEADER + sec("verdict") + REMAINING + result() + ACTION + SITUATION + TASK
         self.fill(old)
@@ -195,9 +181,9 @@ class ProofKind(unittest.TestCase):
         for needle in (".media-pair", ".media-toggle", 'before: "Przed"', 'after: "Po"', 'before: "Before"', 'after: "After"'):
             self.assertIn(needle, text)
 
-    def test_proof_and_recap_pages_are_calm_in_their_own_kinds_only(self):
+    def test_the_calm_column_is_scoped_to_the_page_kinds(self):
         css = TEMPLATE.read_text(encoding="utf-8")
-        calm = ':is([data-kind="proof"], [data-kind="recap"]) {'
+        calm = ':is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"]) {'
         block = css[css.index(calm):css.index("\n}\n", css.index(calm))]
         for needle in ("& .layout { max-width: 808px; }",
                        "& main > section { background: none; border: 0; border-radius: 0; box-shadow: none;",
@@ -206,8 +192,7 @@ class ProofKind(unittest.TestCase):
         rules = [line for line in css.splitlines() if "proof" in line and "{" in line]
         self.assertTrue(all(line.lstrip().startswith(('[data-kind="proof"]', calm, "/*")) for line in rules), rules)
         self.assertNotRegex(block, r"#[0-9a-fA-F]{3,8}\b|rgb\(")
-        self.assertIn('calm = ["proof", "recap"].includes(root.dataset.kind)', css)
-        self.assertIn("board || calm) return", css)
+        self.assertIn("if (!h || !commentable) return;", css)
         self.assertNotIn('[data-role="verdict"]', css)
         self.assertNotIn('[data-kind="proof"] details', css)
 

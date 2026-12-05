@@ -60,7 +60,7 @@ FIREFOXES = ("firefox", "/Applications/Firefox.app/Contents/MacOS/firefox", r"C:
 # Sections each kind is expected to have, matched against <section data-role="...">.
 EXPECTED = {
     "spec": ["acceptance"],
-    "plan": ["approach", "files", "steps", "verification", "questions"],
+    "plan": ["approach", "choices"],
     "recap": ["done", "decided", "remaining"],
     "proof": ["situation", "task", "action", "result", "remaining"],
 }

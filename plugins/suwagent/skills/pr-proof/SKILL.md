@@ -13,10 +13,9 @@ argument-hint: "[pull request number | empty for the current branch's] [recordin
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/linear-page.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
-- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md` (the page workflow) and
-  `${CLAUDE_PLUGIN_ROOT}/shared/components.md`, especially "PR proof (STAR)" and "Scenario steps";
-  the blocks `${CLAUDE_PLUGIN_ROOT}/shared/blocks/marks.md` and `${CLAUDE_PLUGIN_ROOT}/shared/blocks/before-after.md`
-- `${CLAUDE_PLUGIN_ROOT}/shared/kinds/proof.html`: the skeleton `vdoc.py new proof <slug>` starts the page from
+- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off)
+- `${CLAUDE_PLUGIN_ROOT}/shared/kinds/proof.html`: the skeleton `vdoc.py new proof <slug>` starts the page
+  from; its comments name the block files of `${CLAUDE_PLUGIN_ROOT}/shared/blocks/` that fit each part
 
 Publishing mode: **${user_config.publish_mode}** (`artifact` or `local`; see authoring.md;
 a placeholder here means `artifact`).
@@ -25,7 +24,7 @@ Pull request: $ARGUMENTS (if empty, the open pull request of the current branch;
 the current branch against `master`: the gate mark in the header then says `unchecked`, the result comes
 from the branch's last green CI run, or, with none, says in one line that it is not proven yet).
 
-Like a plan or a recap, the page is a working page of one task: a local `.html` in
+Like a recap, the page is a working page of one task: a local `.html` in
 `docs/visual/proof/`, gitignored (recommend the line as authoring.md says when `git check-ignore`
 shows it is not), and published as an artifact in `artifact` mode.
 
@@ -72,8 +71,8 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
 "Co się zmieniło", "Rezultat", "Co zostaje"; in English "Situation: …", "Task: …",
 "What changed", "Result", "What remains").
 
-1. **Header**: `doc-kind` "PR proof", the title, and right under it the state marks
-   (`ul.marks`): the gate (`gate 11/11` as `holds`, `broken`, or `unchecked` with the reason
+1. **Header**: `doc-kind` "PR proof", the outcome as the title, and right under it the state marks
+   (`blocks/marks.md`): the gate (`gate 11/11` as `holds`, `broken`, or `unchecked` with the reason
    when CI has not proven it), the review path (`ordinary`, or `careful: read the diff of <files>` when the
    change touches the always-careful list: login and permissions, payments, data migrations,
    code without characterization tests, and what the project's AGENTS.md adds under Review)
@@ -87,20 +86,20 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
    section of its own.
 5. `result`: the evidence, by kind of change; each piece is opened by one short sentence
    saying what it shows:
-   - UI: a `media-pair` per screen that changed (screenshot, and the video of the e2e test that
-     walks it), before and after;
-   - behaviour: one real interaction as `steps`, the same steps before and after, and the
-     `media-pair` of its video;
-   - a model's behaviour (a prompt, an agent, a writer): a `table` of the evaluation before and
+   - UI: a before/after (`blocks/before-after.md`) per screen that changed (screenshot, and the
+     video of the e2e test that walks it);
+   - behaviour: one real interaction as `steps` (`blocks/steps.md`), the same steps before and
+     after, and the before/after of its video;
+   - a model's behaviour (a prompt, an agent, a writer): a `table` (`blocks/table.md`) of the evaluation before and
      after (the setup and the number of runs in one line above it), then the checks that guard
      exactly the promised behaviour, run by run; a hand count of real answers when one exists;
-   - bug fix: the scenario as `steps`, the same steps before and after, and the `media-pair` of
+   - bug fix: the scenario as `steps`, the same steps before and after, and the before/after of
      the test that was red before the fix: before shows the bug, after the fix;
    - new feature: the scenario and its video after only.
    A new feature with a screen also gets a screenshot of each state the scenario passes through.
    Numbers only from runs that happened; name the runs on request, never invent one. Where the
    recordings come from is below.
-6. `remaining`: what is left, at most 3 bullets: partial misses with their counts, what
+6. `remaining`: what is left, at most 3 leads (`blocks/leads.md`): partial misses with their counts, what
    fails for another reason (and whose task it is), and the findings of `/suwagent:agent-review`
    the change did not fix.
 7. The last line: "Szczegóły na pytanie:" followed by what can be asked for (the runs, traces,

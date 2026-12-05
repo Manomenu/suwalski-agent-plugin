@@ -83,10 +83,10 @@ class RecapKind(unittest.TestCase):
                 checked = self.check(body)
                 self.assertEqual(0, checked.returncode, checked.stdout + checked.stderr)
 
-    def test_other_kinds_get_no_skeleton(self):
-        vdoc("new", "plan", "night-run", "--title", "Plan", cwd=self.root)
-        plan = next((self.root / "docs" / "visual" / "plan").glob("*.html")).read_text(encoding="utf-8")
-        self.assertIn("<!-- CONTENT START -->\n\n<!-- CONTENT END -->", plan)
+    def test_a_board_gets_no_skeleton(self):
+        vdoc("new", "board", "readme", "--title", "README", cwd=self.root)
+        board = (self.root / "docs" / "visual" / "board" / "readme.html").read_text(encoding="utf-8")
+        self.assertIn("<!-- CONTENT START -->\n\n<!-- CONTENT END -->", board)
 
 
 class RecapSkeletonAndBlocks(unittest.TestCase):
@@ -108,9 +108,8 @@ class RecapSkeletonAndBlocks(unittest.TestCase):
                 self.assertIn("```html", text)
 
     def test_before_after_is_described_in_one_place(self):
-        components = (SHARED / "components.md").read_text(encoding="utf-8")
-        self.assertIn("blocks/before-after.md", components)
-        self.assertNotIn('<div class="media-pair">\n  <figure class="media before">\n    <video', components)
+        holders = [p.name for p in SHARED.rglob("*.md") if '<div class="media-pair">\n  <figure class="media before">\n    <video' in p.read_text(encoding="utf-8")]
+        self.assertEqual(["before-after.md"], holders)
 
     def test_the_skill_points_to_the_rules_and_the_skeleton_and_names_the_parts_in_order(self):
         skill = SKILL.read_text(encoding="utf-8")

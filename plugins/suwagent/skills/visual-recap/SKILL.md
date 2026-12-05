@@ -1,7 +1,7 @@
 ---
 name: visual-recap
 description: Hand over work that is not one pull request (an autopilot run across repositories, a session that opened several pull requests, an investigation) as a visual recap page the owner reads after being away. It answers three questions, always in this order, in one calm column: what is done (one item per finished thing, with its pull request or PR proof, and before/after pictures where something changed visibly), what was decided without the owner (hardest to undo first) and what is left for them (numbered, verb first), under state marks that say at a glance whether anything waits on the owner. One pull request gets its PR proof instead. With the argument `deviations` it writes only where the build departs from the spec or plan.
-when_to_use: An autopilot or orchestrate run has finished, a session opened several pull requests or touched several repositories, or an investigation is done and the owner was away; or the user says "visual recap", "recap", "podsumowanie", "co zrobiłeś", "co się działo", "zdaj raport"; or, with `deviations`, the user asks how the work differs from the spec or plan ("odstępstwa", "deviations", "co zrobiłeś inaczej niż w specu", "rozbieżności").
+when_to_use: An autopilot or orchestrate run has finished, a session opened several pull requests or touched several repositories, or an investigation is done and the owner was away; or the user says "visual recap", "recap", "podsumowanie", "co zrobiłeś", "co się działo", "zdaj raport"; or, with `deviations`, the user asks how the work differs from the spec ("odstępstwa", "deviations", "co zrobiłeś inaczej niż w specu", "rozbieżności").
 argument-hint: "[deviations] [what to recap: this session, a run, a range of pull requests]"
 ---
 
@@ -62,16 +62,16 @@ own proof holds what is about that pull request. `vdoc.py check` holds the order
 
 ## Deviations
 
-Where does what was built differ from what was agreed, and why? The baseline is the spec, then
-the plan (`docs/visual/spec/`, `docs/visual/plan/`, or one given as a path, a link or text). What
+Where does what was built differ from what was agreed, and why? The baseline is the spec
+(`docs/visual/spec/`, or one given as a path, a link or text). What
 matches is a number in the state marks, nothing more. Go through the baseline item by item and check
 each against the code, the tests and, for UI, the running app; then go through the changed files
 and find what no item asked for. Every difference is one entry:
 
 - **kind**: `changed` (built differently), `dropped` (not built, on purpose), `partial` (started,
-  not finished), `added` (built without being in the spec or plan);
-- **source**: the item it departs from (a criterion, a scenario, a plan step or decision), named
-  as that document names it;
+  not finished), `added` (built without being in the spec);
+- **source**: the item it departs from (a criterion, a scenario or a decision), named
+  as the spec names it;
 - **promised / built**: both in plain words, at the level of behaviour;
 - **why**: from this conversation, commit messages, code comments or an autopilot decision log. When
   none can be found, say the reason is unknown in a `callout assumption`; never invent one;
@@ -80,8 +80,8 @@ and find what no item asked for. Every difference is one entry:
 - **recommendation**: `keep` (better; update the spec), `fix` (change the code to match the spec),
   or `decide` (a real trade-off that is the user's call).
 
-Leave out what changes no behaviour or decision: a renamed private helper, a file split unlike the
-plan's file map, steps in another order. The page reports and doesn't defend: a deviation without
+Leave out what changes no behaviour or decision: a renamed private helper, a file split, steps in
+another order. The page reports and doesn't defend: a deviation without
 a good reason is shown as one.
 
 **Deviations-only recap.** The same recap page kind, with its own sections in place of the skeleton's three parts (`check` knows it by its `deviations` section, which it always has), 2-4 minutes of reading, with only these
@@ -89,12 +89,11 @@ sections: the header (nav links from `vdoc.py links`; the title as the outcome; 
 counts that matter, such as 9 of 12 criteria as specified as `holds` and 1 needing a decision as
 `waits`, a failing criterion or a broken promise to users as `broken`), `deviations` (a summary
 `table` first, worst first, with `tag`s for kind and recommendation; then per deviation an `<h3>`
-and a `cols` of **Spec/Plan** vs **Built**, the built side `chosen` only on `keep`, the why as a
+and a `cols` of **Spec** vs **Built**, the built side `chosen` only on `keep`, the why as a
 `callout decision`, the impact; a Mermaid diagram only when a flow or structure changed), `added`
 (a `table`, kept apart so scope creep is visible), `unfinished` (`dropped` and `partial` as a
 `checks` list with `data-status` and `evidence`) and `questions` (one fieldset per `decide`, and
-per `keep` that changes a promise to users, with the recommended option marked). No spec and no
-plan: stop, say in one line there is nothing to compare against, and suggest the full recap; never
+per `keep` that changes a promise to users, with the recommended option marked). No spec: stop, say in one line there is nothing to compare against, and suggest the full recap; never
 reconstruct a spec from the code. No deviations: no page, one line with the count and the evidence
 (e.g. "12/12 criteria as specified"), and offer the full recap.
 

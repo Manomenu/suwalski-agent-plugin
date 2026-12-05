@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/hero-dark.png">
-  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → plan → recap, a 🟢🟡🔴 status line, hooks that ask before a merge, docs before code. 4 kinds of page, 12 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
+  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → build → PR proof, a 🟢🟡🔴 status line, hooks that ask before a merge, docs before code. 4 kinds of page, 12 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
 </picture>
 
 **New here, or lost? Read the one-page guide first:** [docs/guide.md](docs/guide.md): how a person works in five steps, and what the agent actually sees, what stops it and what is only a request. The same page in the browser: <https://claude.ai/artifact/DYhKHcTSKcTCosorShCWNs> (the owner's private artifact); its source is [docs/visual/board/guide.html](docs/visual/board/guide.html).
@@ -25,18 +25,18 @@ Requirements: `git` and `python3` (standard library only).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/why-dark.png">
-  <img alt="Why. Without: the plan is 200 lines of chat; 'Done!' after code nobody ran; you read a diff to learn what changed; API calls from memory; every session starts from zero. With suwagent: a plan page approved with one button; every answer ends with 🟢 🟡 🔴; a recap with roles, a real scenario and the spec's criteria; official docs of the installed version; a session hook with the same working agreement everywhere." src="docs/visual/board/img/readme/why-light.png" width="100%">
+  <img alt="Why. Without: the plan is 200 lines of chat; 'Done!' after code nobody ran; you read a diff to learn what changed; API calls from memory; every session starts from zero. With suwagent: a spec page with the promises, approved with one button; every answer ends with 🟢 🟡 🔴; a PR proof of what changed, before and after, read in a minute; official docs of the installed version; a session hook with the same working agreement everywhere." src="docs/visual/board/img/readme/why-light.png" width="100%">
 </picture>
 
 ## How it works
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/flow-dark.png">
-  <img alt="One larger task: Spec (one living spec per feature: what and why, each criterion routed to a new spec, an existing spec or nowhere, criteria with ids, decisions and rejected approaches; approve) → Plan (how, approve) → Build (only after approval, docs first, optionally autopilot or orchestrate, limit-guard) → Recap (what was built, criteria checked), or recap deviations (only what differs) → Review and ship (agent-review reads the diff and its tests and names a guard per finding, pr-proof shows before and after, the project's ship flow is the only way to a pull request, you approve and merging asks you). On every page: comment, answer questions, Approve or Request changes, Copy feedback for the agent. In git: plan, recap and proof pages in .gitignore, only the final spec committed. Answers end with a status line: 🟢 done, 🟡 pending, 🔴 waiting for you." src="docs/visual/board/img/readme/flow-light.png" width="100%">
+  <img alt="One larger task: Spec (one living spec per feature: what and why, each criterion routed to a new spec, an existing spec or nowhere, criteria with ids, decisions; approve) → Build (only after approval, docs first, optionally autopilot or orchestrate, limit-guard) → Review and ship (agent-review reads the diff and its tests and names a guard per finding, pr-proof shows before and after, the project's ship flow is the only way to a pull request, you approve and merging asks you) → Recap for work that is not one pull request (done, decided without you, left for you), or recap deviations (only what differs from the spec). On a spec: comment on sections, answer questions, Approve or Request changes, Copy feedback for the agent. In git: plan, recap and proof pages in .gitignore, only the final spec committed. Every answer ends with a status line: 🟢 done, 🟡 pending, 🔴 waiting for you." src="docs/visual/board/img/readme/flow-light.png" width="100%">
 </picture>
 
 You don't have to remember any command: the agent offers each page in one line when a task is big
-enough. Every page is a self-contained HTML file in `docs/visual/<spec|plan|recap|proof>/`, and by
+enough. Every page is a self-contained HTML file in `docs/visual/<kind>/`, and by
 default also a private claude.ai artifact you can open and comment on from any device.
 
 `/suwagent:visual-spec` first reads the living specs and routes each acceptance criterion on its own (a new spec, an existing spec, an edit or removal of an existing criterion, or nowhere), in a line of chat, so a feature's criteria don't all land in one new file by default; it waits only when a criterion would change or remove an existing promise. When `/suwagent:visual-spec` has written a spec, it checks it before the hand-off:
@@ -133,7 +133,7 @@ docs/visual/recap/
 docs/visual/proof/
 ```
 
-The agent offers to add these lines when it writes a plan, recap or PR proof page in a repository that doesn't
+The agent offers to add these lines when it writes a recap, PR proof or plan page in a repository that doesn't
 ignore them yet.
 
 This is what a page of the earlier, card-style layout looks like — [an older recap of this repository](docs/visual/recap/2026-10-25-suwagent-plugin.html), in Polish:
@@ -147,12 +147,12 @@ This is what a page of the earlier, card-style layout looks like — [an older r
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/skills-dark.png">
-  <img alt="Visual documents: visual-spec (what and why), visual-plan (how), visual-recap (what was built; deviations: only the differences from the spec), pr-proof (what changes for a user, before and after), agent-review (a separate reviewer reads the diff and its tests; findings in chat, not the diff). Ways of working: mr-chain (you start it; stacked merge requests), autopilot (you start it), orchestrate (you start it; the main model decides, cheaper subagents do the volume), limit-guard (pauses near the plan's limits), mandatory-docs (automatic; official docs of the installed version), visual-readme (you start it), update (you start it)." src="docs/visual/board/img/readme/skills-light.png" width="100%">
+  <img alt="Visual documents: visual-spec (what and why), visual-recap (after work that is not one pull request: what is done, what was decided without you, what is left for you), pr-proof (what changes for a user, before and after), agent-review (a separate reviewer reads the diff and its tests; findings in chat, not the diff). Ways of working: mr-chain (you start it; stacked merge requests), autopilot (you start it), orchestrate (you start it; the main model decides, cheaper subagents do the volume), limit-guard (pauses near the plan's limits), mandatory-docs (automatic; official docs of the installed version), visual-readme (you start it), update (you start it)." src="docs/visual/board/img/readme/skills-light.png" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/choose-dark.png">
-  <img alt="Which one, when: a typo or question → just done; details still open → visual-spec; requirements clear → visual-plan; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work finished → visual-recap; only what differs from the spec → visual-recap deviations; a change is ready for review → agent-review; the change is built and committed → the project's ship flow, then pr-proof; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
+  <img alt="Which one, when: a typo or question → just done; details still open → visual-spec; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work across several pull requests, finished → visual-recap; only what differs from the spec → visual-recap deviations; a change is ready for review → agent-review; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
 </picture>
 
 All skills are invoked as `/suwagent:<name>`. The agent starts `autopilot`, `orchestrate`, `mr-chain`, `visual-readme` and `update` only when you ask
@@ -221,7 +221,7 @@ which become rules. A new rule goes as low as it can.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/settings-dark.png">
-  <img alt="Settings in /plugin → Installed → suwagent → Configure options: 'How to work with me' is always on; switches for Suggest spec → plan → recap, Status line, Read the docs before coding (all on by default); Where visual documents go: artifact (default: local HTML plus a private claude.ai artifact) or local (nothing leaves the machine, for client repositories)." src="docs/visual/board/img/readme/settings-light.png" width="100%">
+  <img alt="Settings in /plugin → Installed → suwagent → Configure options: 'How to work with me' is always on; switches for Suggest a spec and a recap, Status line, Read the docs before coding (all on by default); Where visual documents go: artifact (default: local HTML plus a private claude.ai artifact) or local (nothing leaves the machine, for client repositories)." src="docs/visual/board/img/readme/settings-light.png" width="100%">
 </picture>
 
 - An artifact is private until you share it; its link is recorded in `docs/visual/<kind>/claude-artifacts.md`.
@@ -237,7 +237,7 @@ The working agreement is plain Markdown that a `SessionStart` hook adds to every
 | :- | :- |
 | [`working-with-user.md`](plugins/suwagent/hooks/context/working-with-user.md) | language, length, pictures over prose, no raw code, first principles, honest status (always on) |
 | [`first-principles.md`](plugins/suwagent/hooks/context/first-principles.md) | how to reason from first principles instead of "as always": the five steps, where it stops and where it comes from; read by the agent before it proposes an approach (the rule itself is one line of `working-with-user.md`) |
-| [`engineering.md`](plugins/suwagent/hooks/context/engineering.md) | how code is written: 17 rules, each with a yes/no test (data shape first, one owner per state, validate at the boundary, delete first, safe to run twice, a test must be able to fail); read by the agent before it writes code and by the reviewer, which judges the diff against it |
+| [`engineering.md`](plugins/suwagent/hooks/context/engineering.md) | how code is written: 19 rules, each with a yes/no test (data shape first, one owner per state, validate at the boundary, delete first, safe to run twice, a test must be able to fail); read by the agent before it writes code and by the reviewer, which judges the diff against it |
 | [`worker.md`](plugins/suwagent/hooks/context/worker.md) | the standing rules every subagent gets when it starts, through a `SubagentStart` hook: read the first-principles and engineering files, never ask the person, stop for what cannot be undone, say how each claim was established |
 | [`workflow-map.md`](plugins/suwagent/hooks/context/workflow-map.md) | how a task runs, in five numbered steps; opens the session context |
 | [`visual-workflow.md`](plugins/suwagent/hooks/context/visual-workflow.md) | when to offer each page, which way of working to recommend, and a pointer to the method |
@@ -302,7 +302,7 @@ After editing the plugin in a running session, run `/reload-plugins`.
 .claude-plugin/marketplace.json     the catalog: lists the plugins in this repository
 plugins/suwagent/
   .claude-plugin/plugin.json        manifest: name, description, userConfig
-  skills/visual-{spec,plan,recap}/  the visual document skills (SKILL.md each)
+  skills/visual-{spec,recap}/       the visual document skills (SKILL.md each)
   skills/visual-readme/             the README told in pictures, from a board page
   skills/mandatory-docs/            docs-before-code procedure
   skills/agent-review/ pr-proof/    the method around the pages
@@ -311,8 +311,9 @@ plugins/suwagent/
   skills/mr-chain/                  a feature delivered as stacked MRs
   skills/update/                    updates the installed plugin
   shared/template.html              the page: CSS + JS that render every block
-  shared/authoring.md               rules shared by the visual skills
-  shared/components.md              the block catalog (HTML snippets)
+  shared/authoring.md               how a page is made, checked, published and handed over
+  shared/rules/                     how every page reads: the words, the layout, the pictures
+  shared/kinds/ shared/blocks/      a skeleton per page kind, and one small file per block
   scripts/vdoc.py                   new / check / open / links / register / refresh / shot / render
   scripts/limits.py                 status line tap and usage check for limit-guard
   scripts/session-context.sh        prints the working agreement, part by part
@@ -335,7 +336,7 @@ above, and instructions for a task go in a skill.
 ## Credits
 
 Inspired by [BuilderIO/skills](https://github.com/BuilderIO/skills) (MIT, © Builder.io):
-`/visual-plan` and `/visual-recap` gave the idea for the visual documents, and the status line
+their visual plan and recap skills gave the idea for the visual documents, and the status line
 and `mandatory-docs`, `autopilot`, `orchestrate` and `limit-guard` are adapted from
 their `quick-recap`, `read-the-damn-docs`, `plow-ahead`, `efficient-frontier` and
 `stay-within-limits`. Their visual skills need Builder's hosted Plans app; suwagent writes plain

@@ -17,9 +17,9 @@ Task: $ARGUMENTS
 - **No routine questions.** Where you would ask "A or B?", pick the option that is smallest,
   reversible and closest to existing patterns, then **log it** (see Decision log) and keep
   going.
-- **No approval gates.** The spec and plan approval steps of the working agreement are
-  skipped. For a larger task, still think through a plan, and keep it in the decision log
-  rather than waiting for sign-off.
+- **No approval gates.** The spec approval step of the working agreement is skipped. For a
+  larger task, still think the approach through, and keep it in the decision log rather than
+  waiting for sign-off.
 - **The decision log replaces the conversation.** Everything the user would have been asked
   goes there, with the choice made and why.
 

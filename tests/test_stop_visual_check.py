@@ -1,5 +1,6 @@
 """stop-visual-check.py blocks the end of a turn while a changed visual page fails `vdoc.py check`, and otherwise stays silent."""
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -27,10 +28,10 @@ class StopHook(unittest.TestCase):
         run = subprocess.run([sys.executable, str(VDOC), "new", kind, slug, "--title", "Export plan", "--date", "2026-10-25"],
                              cwd=self.root, capture_output=True, text=True, check=True)
         path = self.root / "docs" / "visual" / kind / f"2026-10-25-{slug}.html"
-        if body is not None:
-            text = path.read_text(encoding="utf-8")
-            path.write_text(text.replace("<!-- CONTENT START -->\n\n<!-- CONTENT END -->",
-                                         f"<!-- CONTENT START -->\n{body}\n<!-- CONTENT END -->"), encoding="utf-8")
+        # every kind starts from a skeleton; no body means an emptied content area, a page check fails
+        text = path.read_text(encoding="utf-8")
+        path.write_text(re.sub(r"<!-- CONTENT START -->.*?<!-- CONTENT END -->",
+                               lambda m: f"<!-- CONTENT START -->\n{body or ''}\n<!-- CONTENT END -->", text, flags=re.S), encoding="utf-8")
         return path
 
     def stop(self, **extra):

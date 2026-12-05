@@ -2,10 +2,10 @@
 
 How this user runs software work with agents, in every repository, greenfield or brownfield.
 The SessionStart hook points here; read this file at the start of any task bigger than a
-one-liner, and before writing a spec or a plan, or reviewing a change.
+one-liner, and before writing a spec or reviewing a change.
 
 ## 1. Size first
-A rule of thumb: no behaviour visible to a user or an API caller changes: a test with an id, no spec; an existing feature changes: a delta in its living spec; a new feature or a contract change: a new spec and a plan. The threshold is one question: does it change behaviour someone can see, or a contract? The number of files does not decide.
+A rule of thumb: no behaviour visible to a user or an API caller changes: a test with an id, no spec; an existing feature changes: a delta in its living spec; a new feature or a contract change: a new spec. The threshold is one question: does it change behaviour someone can see, or a contract? The number of files does not decide.
 
 ## 2. One living spec per feature
 One living spec per feature (one behaviour, one owner), never per task or repository, so one task can touch several specs: /suwagent:visual-spec routes each criterion before it writes (new spec, add to an existing spec, edit or remove an existing criterion, or nowhere). A task edits a spec in place, no changelog; before the merge it is rewritten as if the accepted deviations had always been there, and that final spec is committed with the work. What and why, never how. Before it hands a spec over, /suwagent:visual-spec checks that the guardrails of its criteria are at the public boundary and fast enough to be worth their cost, and that no prose restates or replaces a criterion. Decisions are one sentence in the spec, or a file in docs/adr/ only when they span features. A spec never lists its consumers.

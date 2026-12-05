@@ -19,8 +19,8 @@ shows one at a time, "after" first. With only the `after` side it takes the full
 ```
 
 - The frame is fixed, the content is not. A side holds one of: a screenshot (`<img>`), a recording
-  (`<video controls preload="metadata">`), a sequence (`seq.md`), a sketch (the wireframe of
-  `components.md`, said to be a sketch), a console (`terminal.md`, only for a command-line product)
+  (`<video controls preload="metadata">`), a sequence (`seq.md`), a sketch (`wireframe.md`, said to
+  be a sketch), a console (`terminal.md`, only for a command-line product)
   or a short text example (a `<p>` or a small `<table>`: an input and what came out).
 - Both sides hold the same kind of content, so they compare at a glance. Each has a
   `<figcaption>` saying what it shows.

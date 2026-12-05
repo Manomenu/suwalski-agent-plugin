@@ -1,15 +1,14 @@
 ---
 name: visual-spec
-description: Write a visual specification of WHAT to build and WHY (why it is needed, pictures of it at work, acceptance criteria grouped by situation, what is left out and why, open questions) as an HTML page the user reviews and approves in the browser, before any plan or code. Use before a larger change, a new feature, or any change of behaviour whose requirements are not yet pinned down, and when the user asks for a spec, specification, requirements, "spisz wymagania" or "zrób specyfikację".
+description: Write a visual specification of WHAT to build and WHY (why it is needed, pictures of it at work, acceptance criteria grouped by situation, what is left out and why, open questions) as an HTML page the user reviews and approves in the browser, before any code. Use before a larger change, a new feature, or any change of behaviour whose requirements are not yet pinned down, and when the user asks for a spec, specification, requirements, "spisz wymagania" or "zrób specyfikację".
 when_to_use: The user describes a feature or change in a few sentences and the details (edge cases, scope, UX, data) are still open; or the user says "visual spec", "spec", "specyfikacja", "wymagania", "co dokładnie ma robić".
 argument-hint: "[what to specify]"
 ---
 
 # Visual spec
 
-A spec settles **what** the change does and **why**, so the user can approve it before anyone
-plans **how**. It says nothing about files or functions to change. That belongs in
-`/visual-plan`, which builds on the approved spec. A sentence that would have to change in a
+A spec settles **what** the change does and **why**, so the user can approve it before anything
+is built. It says nothing about files or functions to change: that is the code's business. A sentence that would have to change in a
 refactor that changes no behaviour does not belong in a spec: that is the test for every line.
 
 One **living spec per feature**, not one per task. A feature is one behaviour with one owner
@@ -31,8 +30,9 @@ spec, a delta in each existing spec, nothing for what went nowhere.
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/linear-page.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
-- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off), the review loop and the quality bar
-- `${CLAUDE_PLUGIN_ROOT}/shared/components.md`: the block catalog
+- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off) and the review loop
+- `${CLAUDE_PLUGIN_ROOT}/shared/kinds/spec.html`: the skeleton `vdoc.py new spec <slug>` starts the page
+  from; its comments name the block files of `${CLAUDE_PLUGIN_ROOT}/shared/blocks/` that fit each part
 
 Publishing mode: **${user_config.publish_mode}** (`artifact` or `local`; see authoring.md; if a placeholder shows, use `artifact`).
 
@@ -43,8 +43,8 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
 - **Read-only.** Make no source changes while specifying. The only files you write are the
   spec pages the routing names.
 - **Research first.** Read the code involved so you know what the change departs from:
-  today's behaviour, screens, data and limits. The paths and symbols you find belong in the
-  plan, not on this page. Delegate wide exploration to a subagent if it's large.
+  today's behaviour, screens, data and limits. The paths and symbols you find stay off
+  this page. Delegate wide exploration to a subagent if it's large.
 - **Describe what is settled, not what it replaces.** Every section says how the feature
   behaves once the spec holds, in the present tense, as if it had always been so. No
   "today", "currently", "as before", "no longer", "now also": a sentence about the state
@@ -76,9 +76,10 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
 
 Three lasting parts and two that come and go. A promise lives only in a criterion: what would have
 been an edge-case table, a contract section or a rule in prose is a criterion, or it is not promised.
-Block syntax is in components.md.
+The skeleton lays them out.
 
-1. **Header** (authoring.md), `doc-kind` "Spec", status `draft`.
+1. **Header**: `doc-kind` "Spec", status `draft`, the promise as the title and the state marks
+   (`blocks/marks.md`), such as the number of criteria and of questions that wait on the owner.
 2. `problem`, titled "Po co" / "Why": who needs what and why, in two or three sentences, with one
    real example (a real request, record or screen). A lasting reason, not a
    picture of the system before the change: that goes to the last part.
@@ -107,7 +108,7 @@ Block syntax is in components.md.
    form, each question with a recommended answer. The answer goes into the text once given and the
    part disappears.
 
-A risk of the rollout or the migration belongs to the plan, not here: it is about one task and is
+A risk of the rollout or the migration belongs to the pull request, not here: it is about one task and is
 false the day the change ships. An older spec with other sections still passes `check`; move it to this shape when a task
 changes it anyway.
 
@@ -131,15 +132,14 @@ in the hand-off, one line per check.
 2. **Is the text redundant?** Read the prose around the criteria. Cut a passage that restates a
    criterion in other words (the criterion is the promise). A passage that states an observable rule
    no criterion holds becomes a criterion with a guardrail, or it is an unchecked promise. A passage
-   that describes how instead of what belongs in the plan. Keep prose that explains *why*, or that a
+   that describes how instead of what is cut. Keep prose that explains *why*, or that a
    criterion cannot say (a sketch, a scenario's context).
 
 ## Hand-off
 
 Follow the hand-off step in authoring.md, and add the one-line result of each self-check. End by
 asking the user to review the page and comment on it or paste the feedback. Once the spec is
-approved (status `approved`), suggest `/suwagent:visual-plan` as the next step. Don't start planning
-or coding before that.
+approved (status `approved`), the build starts. Don't start coding before that.
 
 ## When the task is finished
 

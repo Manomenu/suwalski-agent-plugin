@@ -30,11 +30,9 @@ class PageRules(unittest.TestCase):
                 with self.subTest(skill=skill, rule=name):
                     self.assertIn("${CLAUDE_PLUGIN_ROOT}/shared/rules/" + name, text)
 
-    def test_the_quality_bar_of_authoring_points_to_the_rule_files(self):
+    def test_authoring_sends_the_reader_to_the_rules_without_restating_them(self):
         text = (PLUGIN / "shared" / "authoring.md").read_text(encoding="utf-8")
-        bar = text[text.index("## Quality bar"):text.index("## Boards")]
-        for name in RULE_FILES:
-            self.assertIn("rules/" + name, bar)
+        self.assertIn("How a page reads is in `rules/`", text)
 
     def test_the_session_gets_a_pointer_to_the_rules_and_not_their_text(self):
         env = {"PATH": "/usr/bin:/bin", "CLAUDE_PLUGIN_OPTION_SUGGEST_VISUAL_DOCS": "false"}

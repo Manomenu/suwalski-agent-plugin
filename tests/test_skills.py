@@ -38,7 +38,7 @@ class Skills(unittest.TestCase):
 
     def test_session_context_names_every_page_kind_and_the_method_skills(self):
         hot = (PLUGIN / "hooks" / "context" / "visual-workflow.md").read_text(encoding="utf-8")
-        self.assertIn("docs/visual/<spec|plan|recap|proof>/", hot)
+        self.assertIn("docs/visual/<kind>/", hot)
         for skill in ("agent-review", "pr-proof"):
             self.assertIn(f"/suwagent:{skill}", hot)
         method = (PLUGIN / "hooks" / "context" / "method.md").read_text(encoding="utf-8")

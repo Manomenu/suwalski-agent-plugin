@@ -23,6 +23,9 @@ DELETED = {
     "the collapsible detail block": r"Collapsible detail|main details",
     "the review page kind": r"review page|docs/visual/review|\|review\||new review",
     "the old name of the before/after block": r"media-pair\.md",
+    "the file map block": r'class="files"|ul\.files|File map',
+    "the screenshot with numbered marks": r"shot-legend|shot-img|shot-pair|numbered marks",
+    "the steps of the old plan": r"class=\"done-when\"|class=\"touches\"|donewhen",
     "the elements-and-roles block": r"(?i)elements and their roles",
     "the walkthrough block": r"(?i)walkthrough",
 }

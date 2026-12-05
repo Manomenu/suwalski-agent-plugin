@@ -38,7 +38,7 @@ class Reviewer(unittest.TestCase):
         self.assertIn("short list in chat", skill)
         proof = (PLUGIN / "skills" / "pr-proof" / "SKILL.md").read_text(encoding="utf-8")
         for text in (skill, proof):
-            self.assertRegex(text, r"`remaining`[^.]*(?:findings|PR proof)|findings[^.]*`remaining`")
+            self.assertRegex(text, r"`remaining`[\s\S]{0,300}finding|finding[\s\S]{0,300}`remaining`")
 
     def test_the_reviewer_judges_whether_the_tests_of_a_touched_criterion_would_go_red(self):
         agent = (PLUGIN / "agents" / "reviewer.md").read_text(encoding="utf-8")

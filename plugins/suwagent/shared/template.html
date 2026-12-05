@@ -7,7 +7,7 @@
 <!--
   suwagent visual document. Copy this file, then replace only TITLE and the
   content between CONTENT START and CONTENT END. Leave the <style> and <script>
-  blocks alone: they render every block described in shared/components.md.
+  blocks alone: they render every block described in shared/blocks/.
 -->
 <style>
 :root {
@@ -89,8 +89,6 @@ main > section > h2:first-child { margin-top: 18px; padding-right: 110px; }
 .callout.assumption { border-left-color: var(--muted); border-style: dashed; } .callout.assumption::before { content: var(--t-assumption, "Assumption"); color: var(--muted); }
 .callout[data-label]::before { content: attr(data-label); }
 
-.badge { display: inline-block; font-size: .72rem; font-weight: 700; padding: .1em .55em; border-radius: 99px; vertical-align: middle; border: 1px solid currentColor; }
-.badge.added, .badge.new { color: var(--ok); } .badge.modified { color: var(--warn); } .badge.deleted { color: var(--bad); } .badge.renamed { color: var(--note); }
 
 .stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
 .stats > div { flex: 1 1 120px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
@@ -109,26 +107,7 @@ ol.steps { counter-reset: step; list-style: none; padding: 0; }
 ol.steps > li { counter-increment: step; position: relative; padding: 12px 16px 12px 58px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); margin-bottom: 10px; }
 ol.steps > li::before { content: counter(step); position: absolute; left: 16px; top: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--paper); font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
 ol.steps > li > :last-child { margin-bottom: 0; }
-ol.steps .touches { font-size: .84rem; color: var(--muted); }
-ol.steps .done-when { font-size: .88rem; border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 6px; }
-ol.steps .done-when::before { content: var(--t-donewhen, "Done when: "); font-weight: 600; }
 
-ul.files { list-style: none; padding: 0; font-size: .92rem; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-ul.files li { display: grid; grid-template-columns: 22px minmax(0, max-content) 1fr auto; gap: 10px; align-items: baseline; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--paper); }
-ul.files li:last-child { border-bottom: 0; }
-ul.files li::before { font-family: var(--mono); font-weight: 700; text-align: center; }
-ul.files li[data-change="added"]::before { content: "A"; color: var(--ok); }
-ul.files li[data-change="modified"]::before { content: "M"; color: var(--warn); }
-ul.files li[data-change="deleted"]::before { content: "D"; color: var(--bad); }
-ul.files li[data-change="renamed"]::before { content: "R"; color: var(--note); }
-ul.files li[data-change="unchanged"]::before { content: "·"; color: var(--muted); }
-ul.files .path { font-family: var(--mono); font-size: .86rem; word-break: break-all; }
-ul.files .why { color: var(--muted); font-size: .86rem; }
-ul.files .stat { font-family: var(--mono); font-size: .8rem; white-space: nowrap; }
-ul.files .stat .p { color: var(--ok); } ul.files .stat .m { color: var(--bad); }
-ul.files li.dir { background: var(--card); grid-template-columns: 1fr; font-family: var(--mono); font-size: .8rem; color: var(--muted); }
-ul.files li.dir::before { content: none; }
-@media (max-width: 600px) { ul.files li { grid-template-columns: 22px 1fr; } ul.files .why, ul.files .stat { grid-column: 2; } }
 
 ul.checks { list-style: none; padding: 0; }
 ul.checks li { padding: 6px 10px 6px 34px; position: relative; border-bottom: 1px dashed var(--line); }
@@ -146,11 +125,7 @@ ul.checks .evidence { display: block; font-size: .84rem; color: var(--muted); }
 
 /* code + diff */
 .code-card { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin: 14px 0; background: var(--code-bg); }
-.code-card > summary, .code-card > .code-head { list-style: none; display: flex; flex-wrap: wrap; gap: .3em .8em; align-items: center; padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--line); font-size: .85rem; cursor: default; }
-.code-card > summary { cursor: pointer; }
-.code-card > summary::-webkit-details-marker { display: none; }
-.code-card > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
-.code-card[open] > summary::before { transform: rotate(90deg); }
+.code-card > .code-head { list-style: none; display: flex; flex-wrap: wrap; gap: .3em .8em; align-items: center; padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--line); font-size: .85rem; cursor: default; }
 .code-card .fname { font-family: var(--mono); font-weight: 600; word-break: break-all; }
 .code-card .summary { flex-basis: 100%; color: var(--muted); }
 .code-scroll { overflow-x: auto; }
@@ -170,27 +145,9 @@ table.code tr.note-row td { white-space: normal; font-family: var(--sans); font-
 .diagram figcaption, figure figcaption { color: var(--muted); font-size: .84rem; margin-top: 8px; text-align: center; }
 figure { margin: 14px 0; }
 
-/* screenshots with numbered marks */
-.shot-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin: 14px 0; }
-.shot-pair .shot { margin: 0; }
-.shot-img { position: relative; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; line-height: 0; background: var(--paper); }
-.shot-img img { width: 100%; height: auto; display: block; }
-.shot .mark { position: absolute; border: 2.5px solid var(--warn); border-radius: 6px; box-shadow: 0 0 0 2px rgb(255 255 255 / 70%); }
-.shot .mark::before { content: attr(data-n); position: absolute; top: -11px; left: -11px; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; background: var(--warn); color: #fff; font: 700 .75rem/22px var(--mono); text-align: center; box-shadow: 0 1px 3px rgb(0 0 0 / 35%); }
-.shot .mark.new { border-color: var(--ok); }
-.shot .mark.new::before { background: var(--ok); }
-.shot .mark.gone { border-color: var(--bad); border-style: dashed; }
-.shot .mark.gone::before { background: var(--bad); }
-.shot-legend { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; font-size: .9rem; }
-.shot-legend li { display: flex; gap: 8px; align-items: flex-start; }
-.shot-legend li::before { content: attr(data-n); flex: none; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; background: var(--warn); color: #fff; font: 700 .75rem/22px var(--mono); text-align: center; }
-.shot-legend li.new::before { background: var(--ok); }
-.shot-legend li.gone::before { background: var(--bad); }
 
 /* wireframes */
-.wire-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 14px 0; }
 .wire { border: 1.5px solid var(--ink); border-radius: 12px; background: var(--paper); overflow: hidden; font-size: .88rem; margin: 14px 0; }
-.wire-pair .wire { margin: 0; }
 .wire > .wf-label { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 6px 12px; border-bottom: 1px dashed var(--line); background: var(--card); }
 .wire.after > .wf-label { color: var(--accent); }
 .wf-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
@@ -218,7 +175,6 @@ figure { margin: 14px 0; }
 textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; resize: vertical; min-height: 2.6em; }
 .questions textarea { margin-top: 6px; }
 
-pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
 
 .tag { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .02em; padding: .12em .6em; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--muted); vertical-align: middle; white-space: nowrap; }
 .tag.accent { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
@@ -323,9 +279,9 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
 [data-kind="board"] .layout { max-width: 1008px; }
 [data-kind="board"] main > section > h2:first-child { padding-right: 0; }
 [data-kind="board"] main > section { padding-bottom: 22px; }
-/* a PR proof and a recap: calm, one narrow column read top to bottom, state marks in the header; no cards, no side navigation, no per-section comments;
+/* every page kind is calm: one narrow column read top to bottom, state marks in the header; no cards, no side navigation;
    neutral greys, colour only on the state marks (.mark.holds / .waits / .broken), links and the before/after captions of media */
-:is([data-kind="proof"], [data-kind="recap"]) {
+:is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"]) {
   & .layout { max-width: 808px; }
   & .doc-head { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin-bottom: 28px; }
   & .doc-kind { background: none; color: var(--muted); padding: 0; border-radius: 0; font-weight: 600; letter-spacing: .08em; }
@@ -348,6 +304,10 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
   & .feedback-bar .inner { max-width: 808px; }
   & .feedback-bar button.primary { background: var(--card); color: var(--ink); border-color: var(--line); font-weight: 400; }
 }
+/* the comment button of a spec or a plan sits quietly at the right of its heading */
+:is([data-kind="spec"], [data-kind="plan"]) main > section > h2:first-child { padding-right: 120px; }
+:is([data-kind="spec"], [data-kind="plan"]) .sec-comment-btn { top: -2px; right: 0; background: none; border-color: transparent; }
+:is([data-kind="spec"], [data-kind="plan"]) .sec-comment-btn:hover { border-color: var(--line); color: var(--ink); }
 [data-kind="proof"] main > section[data-role="result"] { border-top: 1px solid var(--line); padding-top: 26px; }
 /* recap blocks (shared/blocks/): lead lists, numbered actions, a who-does-what sequence, link rows;
    their text is page-text size, and on a phone they stack instead of shrinking */
@@ -423,7 +383,7 @@ const root = document.documentElement;
 const lang = (root.dataset.lang || root.lang || "en").slice(0, 2);
 const T = {
   en: { decision: "Decision", risk: "Risk", warn: "Watch out", note: "Note", ok: "Verified", assumption: "Assumption",
-        chosen: " ✓ chosen", recommended: "recommended", donewhen: "Done when: ", before: "Before", after: "After", 
+        chosen: " ✓ chosen", recommended: "recommended", before: "Before", after: "After", 
         comment: "💬 Comment", commented: "💬 Commented", commentPh: "Your comment on this section for the agent…",
         otherPh: "Your own answer or a note…", generalPh: "General feedback for the agent…",
         approve: "✅ Approve", changes: "✏️ Request changes", copy: "Copy feedback for the agent",
@@ -445,7 +405,7 @@ const T = {
         acMany: "Answer one short section per criterion, then a table: criterion | guardrails | verdict | biggest gap.",
         acNoEdit: "Do not change any code or files: this is an explanation for a human reviewer." },
   pl: { decision: "Decyzja", risk: "Ryzyko", warn: "Uwaga", note: "Notatka", ok: "Zweryfikowane", assumption: "Założenie",
-        chosen: " ✓ wybrane", recommended: "rekomendowane", donewhen: "Gotowe, gdy: ", before: "Przed", after: "Po", 
+        chosen: " ✓ wybrane", recommended: "rekomendowane", before: "Przed", after: "Po", 
         comment: "💬 Skomentuj", commented: "💬 Skomentowane", commentPh: "Twój komentarz do tej sekcji dla agenta…",
         otherPh: "Własna odpowiedź albo uwaga…", generalPh: "Uwagi ogólne dla agenta…",
         approve: "✅ Zatwierdzam", changes: "✏️ Poprawki", copy: "Kopiuj feedback dla agenta",
@@ -468,7 +428,7 @@ const T = {
         acNoEdit: "Nie zmieniaj kodu ani plików: to wyjaśnienie dla człowieka, który ocenia testy." },
 };
 const S = T[lang] || T.en;
-for (const k of ["decision", "risk", "warn", "note", "ok", "assumption", "chosen", "recommended", "donewhen"]) {
+for (const k of ["decision", "risk", "warn", "note", "ok", "assumption", "chosen", "recommended"]) {
   root.style.setProperty(`--t-${k}`, JSON.stringify(S[k]));
 }
 
@@ -530,7 +490,8 @@ document.querySelectorAll(".media-pair").forEach(pair => {
 document.querySelectorAll("main table:not(.code)").forEach(tb => { if (!tb.parentElement.classList.contains("table-wrap")) { const w = el("div", { class: "table-wrap" }); tb.replaceWith(w); w.append(tb); } });
 
 const board = root.dataset.kind === "board";
-const calm = ["proof", "recap"].includes(root.dataset.kind);
+/* the owner comments section by section on what he approves: a spec and a plan */
+const commentable = ["spec", "plan"].includes(root.dataset.kind);
 
 /* every section gets an id: the key of its comment */
 const secs = [...document.querySelectorAll("main > section")];
@@ -548,7 +509,7 @@ const fb = Object.assign({ sections: {}, answers: {}, other: {}, general: "", ve
 const persist = () => { store.save(fb); updateCount(); };
 
 secs.forEach(s => {
-  const h = s.querySelector("h2"); if (!h || board || calm) return;
+  const h = s.querySelector("h2"); if (!h || !commentable) return;
   const btn = el("button", { class: "sec-comment-btn", type: "button" });
   const box = el("div", { class: "sec-comment" });
   const ta = el("textarea", { placeholder: S.commentPh, rows: "2" });
