@@ -22,9 +22,10 @@ stateDiagram-v2
   Mermaid in a headless Chrome or Firefox, light and dark, and keeps the source inside the figure. A
   diagram Mermaid can't read stops it with Mermaid's message, and nothing is written. Running it again
   draws only what changed. `check` fails while a diagram is not drawn or changed after drawing.
-- The reader's page loads nothing for it. The diagram is shown whole, fitted to the column; the
-  reader zooms (wheel after a click, Ctrl+wheel, pinch, the + − buttons, + − 0 keys) and drags it, up
-  to four times its natural size, with the text sharp. A page drawn before this keeps working after
+- The reader's page loads nothing for it. The diagram is shown whole, fitted to the column. Zoomed or
+  clicked, the figure becomes the viewport, full width and at least 60% of the window high (or the
+  whole window, opened large); the reader zooms (wheel after a click, Ctrl+wheel, pinch, the buttons
+  above it, + − 0 keys) and drags it, up to four times its natural size, with the text sharp. A page drawn before this keeps working after
   `vdoc.py refresh`, without drawing again.
 - Pick the type by the question it answers: `stateDiagram-v2` (states), `sequenceDiagram` (who calls
   whom), `flowchart` (structure, data flow), `erDiagram` (data model). Short labels, real names.

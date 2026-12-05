@@ -140,26 +140,32 @@ table.code tr.note-row td { white-space: normal; font-family: var(--sans); font-
 .anno b { font-weight: 600; }
 
 /* diagrams */
-/* drawn into the page by `vdoc.py diagrams`: an SVG per theme, shown whole, fitted to the column (its height comes
-   from its size, so nothing jumps); the reader zooms and drags it (script below). The source stays inside, hidden.
-   A source not drawn yet shows as text. */
-.diagram { margin: 14px 0; position: relative; }
+/* drawn into the page by `vdoc.py diagrams`: an SVG per theme, shown whole at rest, fitted to the column (its height
+   comes from its size, so nothing jumps). Zoomed or activated, the figure becomes the viewport: full width, at least
+   60% of the window high, the SVG filling it with a viewBox of the same proportions (script below). The source stays
+   inside, hidden. A source not drawn yet shows as text. */
+.diagram { margin: 14px 0; }
 .diagram .dg { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; overflow: hidden; touch-action: pan-x pan-y; }
 .diagram .dg svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.diagram.open .dg { height: var(--dg-h); padding: 0; cursor: grab; }
+.diagram.open .dg svg { width: 100%; height: 100%; max-width: none; margin: 0; }
 .diagram.zoomable .dg { cursor: grab; }
 .diagram.active .dg { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); touch-action: none; }
 .diagram.dragging .dg { cursor: grabbing; }
 .diagram:focus { outline: none; }
 .diagram:focus-visible .dg { outline: 2px solid var(--accent); outline-offset: 2px; }
+.diagram.big { position: fixed; inset: 0; z-index: 50; margin: 0; padding: 12px 16px 16px; background: var(--bg); display: flex; flex-direction: column; }
+.diagram.big figcaption { flex: none; }
 /* Mermaid draws edge labels on a half-transparent box; the lines would cross them */
 .diagram .dg svg .edgeLabel rect, .diagram .dg svg .labelBkg { fill: var(--paper) !important; background-color: var(--paper) !important; opacity: 1 !important; }
-.diagram .dg-zoom { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; opacity: .55; }
-.diagram:hover .dg-zoom, .diagram:focus-within .dg-zoom, .diagram.active .dg-zoom { opacity: 1; }
+/* the strip above the drawing: the hint on the left (on hover or focus), quiet buttons on the right */
+.diagram .dg-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; min-height: 26px; }
+.diagram .dg-hint { flex: 1; visibility: hidden; color: var(--muted); font-size: .78rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.diagram:hover .dg-hint, .diagram:focus-within .dg-hint { visibility: visible; }
+.diagram .dg-zoom { display: flex; gap: 2px; margin-left: auto; opacity: .6; }
+.diagram:hover .dg-zoom, .diagram:focus-within .dg-zoom, .diagram.open .dg-zoom { opacity: 1; }
 .diagram .dg-zoom button { width: 26px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--muted); font: 600 14px/1 var(--sans); cursor: pointer; }
 .diagram .dg-zoom button:hover { color: var(--ink); border-color: var(--muted); }
-.diagram .dg-hint { visibility: hidden; color: var(--muted); font-size: .78rem; line-height: 1.4; text-align: center; margin: 4px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.diagram .dg-hint + figcaption { margin-top: 2px; }
-.diagram:hover .dg-hint, .diagram:focus-within .dg-hint { visibility: visible; }
 .diagram .dg-dark { display: none; }
 :root[data-theme="dark"] .diagram .dg-light { display: none; }
 :root[data-theme="dark"] .diagram .dg-dark { display: block; }
@@ -563,8 +569,8 @@ const T = {
         verdictChange: "CHANGES REQUESTED — update the document before going further.", answers: "Answers to open questions",
         comments: "Comments on sections", general: "General feedback", recPick: "(recommended)", fallback: "Copy this text (Ctrl+C) and paste it into the chat:", close: "Close",
         confirmClear: "Click again to clear",
-        dgHint: "Click, then wheel to zoom, drag to move · Ctrl+wheel zooms · double click: whole · Esc",
-        dgIn: "Zoom in", dgOut: "Zoom out", dgFit: "Fit the whole diagram",
+        dgHint: "Click, then wheel to zoom, drag to move · Ctrl+wheel zooms · double click or Esc: whole",
+        dgIn: "Zoom in", dgOut: "Zoom out", dgFit: "Back to the whole diagram", dgBig: "Open large (Esc closes)",
         acOne: "🔍 How is it tested?", acOneTip: "Copy a prompt for an LLM: explain how the tests of this criterion check it",
         acAll: "🔍 Copy a prompt: how are all criteria tested?", acCopied: "Prompt copied. Paste it into an LLM that sees the repository.",
         acAsk: ids => `Explain at the level of ideas, not code, how the guardrails (tests, lint rules, configs) assigned to ${ids} check that the project keeps ${ids.includes(",") ? "these acceptance criteria" : "this acceptance criterion"}. I want to judge whether these tests are sensible and solid, or check little.`,
@@ -587,8 +593,8 @@ const T = {
         verdictChange: "POPRAWKI — popraw dokument, zanim pójdziesz dalej.", answers: "Odpowiedzi na otwarte pytania",
         comments: "Komentarze do sekcji", general: "Uwagi ogólne", recPick: "(rekomendowane)", fallback: "Skopiuj ten tekst (Ctrl+C) i wklej agentowi:", close: "Zamknij",
         confirmClear: "Kliknij ponownie, aby wyczyścić",
-        dgHint: "Kliknij, potem kółko przybliża, przeciąganie przesuwa · Ctrl+kółko · dwuklik: całość · Esc",
-        dgIn: "Przybliż", dgOut: "Oddal", dgFit: "Pokaż cały diagram",
+        dgHint: "Kliknij, potem kółko przybliża, przeciąganie przesuwa · Ctrl+kółko · dwuklik albo Esc: całość",
+        dgIn: "Przybliż", dgOut: "Oddal", dgFit: "Wróć do całego diagramu", dgBig: "Otwórz duży (Esc zamyka)",
         acOne: "🔍 Jak to jest testowane?", acOneTip: "Kopiuj prompt dla LLM-a: wyjaśnij, jak testy tego kryterium je sprawdzają",
         acAll: "🔍 Kopiuj prompt: jak testowane są wszystkie kryteria?", acCopied: "Prompt skopiowany. Wklej go LLM-owi, który widzi repozytorium.",
         acAsk: ids => `Wyjaśnij koncepcyjnie, na poziomie idei, nie kodu, w jaki sposób guardraile (testy, reguły lintera, konfiguracja) przypisane do ${ids} sprawdzają, że projekt ${ids.includes(",") ? "przestrzega tych kryteriów akceptacji" : "przestrzega tego kryterium akceptacji"}. Chcę ocenić, czy te testy są sensowne i solidne, czy sprawdzają niewiele.`,
@@ -639,70 +645,115 @@ for (const src of document.querySelectorAll('script[type="text/x-code"]')) {
   src.replaceWith(card);
 }
 
-/* drawn diagrams: shown whole; zoom and drag by changing the viewBox of both theme SVGs, so text stays sharp.
-   The wheel is taken only after a click (Escape or a click outside releases it) or with Ctrl/⌘. */
+/* drawn diagrams: shown whole at rest. Zoomed or activated (a click, Ctrl/⌘+wheel, a key, a button), the figure is
+   the viewport: full width, at least 60% of the window high, or the whole window when opened large. The view is a
+   scale k (screen px per diagram unit) and the diagram point at the viewport's top left (x, y); both theme SVGs get
+   the viewBox x y w/k h/k, the viewport's own proportions, so nothing is letterboxed and text stays sharp. The
+   wheel is taken only after a click (Escape or a click outside releases it) or with Ctrl/⌘. */
 const DG_MAX = 4;  /* the most: four times the natural size */
 document.querySelectorAll("figure.diagram[data-mermaid]").forEach(fig => {
   const svgs = [...fig.querySelectorAll(".dg > svg")], first = svgs[0];
-  const base = first && first.getAttribute("viewBox")?.split(/[\s,]+/).map(Number);
+  const vb0 = first && first.getAttribute("viewBox");
+  const base = vb0 && vb0.split(/[\s,]+/).map(Number);
   if (!base || base.length !== 4) return;
-  const natural = Number(first.getAttribute("width")) || base[2];
-  let s = 1, cx = base[0] + base[2] / 2, cy = base[1] + base[3] / 2;
+  const [bx, by, bw, bh] = base;
+  let k = 1, x = bx, y = by, spacer = null;
   const shown = () => svgs.find(v => v.getClientRects().length) || first;
-  const most = () => Math.max(1, DG_MAX * natural / Math.max(1, shown().getBoundingClientRect().width));
+  const port = () => { const r = shown().getBoundingClientRect(); return [r.width, r.height, r]; };
+  const isOpen = () => fig.classList.contains("open");
+  /* from the whole diagram fitted in the viewport (or its natural size, when smaller) to DG_MAX */
+  const limit = s => { const [w, h] = port(); return Math.min(Math.max(s, Math.min(w / bw, h / bh, 1)), DG_MAX); };
+  /* keep the viewport's middle on the same diagram point while the scale or the viewport changes */
+  const rescale = (s, change = () => { }) => {
+    const [w, h] = port(), mx = x + w / 2 / k, my = y + h / 2 / k;
+    change();
+    const [w2, h2] = port();
+    k = limit(s); x = mx - w2 / 2 / k; y = my - h2 / 2 / k; apply();
+  };
   const apply = () => {
-    const w = base[2] / s, h = base[3] / s;
-    cx = Math.min(Math.max(cx, base[0] + w / 2), base[0] + base[2] - w / 2);
-    cy = Math.min(Math.max(cy, base[1] + h / 2), base[1] + base[3] - h / 2);
-    svgs.forEach(v => v.setAttribute("viewBox", `${cx - w / 2} ${cy - h / 2} ${w} ${h}`));
-    fig.classList.toggle("zoomed", s > 1);
+    const [w, h] = port();
+    const vw = w / k, vh = h / k, keep = Math.min(80, w / 3, h / 3) / k;  /* keep part of the drawing in view */
+    x = Math.min(Math.max(x, bx - vw + keep), bx + bw - keep);
+    y = Math.min(Math.max(y, by - vh + keep), by + bh - keep);
+    svgs.forEach(v => v.setAttribute("viewBox", `${x} ${y} ${vw} ${vh}`));
   };
-  /* zoom by k around a point given as fractions of the box (0.5, 0.5 is the middle) */
-  const zoom = (k, fx = .5, fy = .5) => {
-    const w = base[2] / s, h = base[3] / s, px = cx - w / 2 + fx * w, py = cy - h / 2 + fy * h;
-    const next = Math.min(Math.max(s * k, 1), most());
-    const r = s / next;
-    cx = px + (cx - px) * r; cy = py + (cy - py) * r; s = next; apply();
+  const open = () => {
+    if (isOpen()) return;
+    const rest = port(), restK = rest[0] / bw;
+    fig.style.setProperty("--dg-h", `${Math.round(Math.min(innerHeight * .9, Math.max(360, innerHeight * .6, rest[1])))}px`);
+    fig.classList.add("open");
+    const [w, h] = port();
+    k = limit(restK); x = bx + bw / 2 - w / 2 / k; y = by + bh / 2 - h / 2 / k;
+    apply();
   };
-  const fit = () => { s = 1; cx = base[0] + base[2] / 2; cy = base[1] + base[3] / 2; apply(); };
-  const at = e => { const b = shown().getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]; };
-  const pan = (dx, dy) => { const b = shown().getBoundingClientRect(); cx -= dx * base[2] / s / b.width; cy -= dy * base[3] / s / b.height; apply(); };
-  fig.dgZoom = zoom; fig.dgFit = fit;  /* for vdoc.py shot and tests */
+  const big = on => {
+    open();
+    rescale(k, () => {
+      if (on && !spacer) { spacer = el("div"); spacer.style.height = `${fig.offsetHeight}px`; fig.before(spacer); }
+      if (!on && spacer) { spacer.remove(); spacer = null; }
+      /* large: the drawing takes the window less the strip, the caption and the figure's padding */
+      const chrome = fig.offsetHeight - shown().parentElement.offsetHeight;
+      fig.classList.toggle("big", on);
+      if (on) { fig.dataset.restH = fig.style.getPropertyValue("--dg-h"); fig.style.setProperty("--dg-h", `${innerHeight - chrome - 30}px`); }
+      else fig.style.setProperty("--dg-h", fig.dataset.restH);
+    });
+    if (on) fig.focus();
+  };
+  const rest = () => {
+    if (spacer) big(false);
+    fig.classList.remove("open", "active", "dragging");
+    svgs.forEach(v => v.setAttribute("viewBox", vb0));
+  };
+  /* zoom by f around a point of the viewport given in screen px from its top left */
+  const zoom = (f, px, py) => {
+    open();
+    const [w, h] = port();
+    px = px ?? w / 2; py = py ?? h / 2;
+    const ux = x + px / k, uy = y + py / k;
+    k = limit(k * f); x = ux - px / k; y = uy - py / k; apply();
+  };
+  const pan = (dx, dy) => { open(); x -= dx / k; y -= dy / k; apply(); };
+  const local = e => { const r = port()[2]; return [e.clientX - r.left, e.clientY - r.top]; };
+  fig.dgZoom = zoom; fig.dgRest = rest; fig.dgBig = big;  /* for scripts that drive it */
   fig.tabIndex = 0;
   fig.classList.add("zoomable");
+  const bar = el("div", { class: "dg-bar" });
+  bar.append(el("p", { class: "dg-hint" }, esc(S.dgHint)));
   const box = el("div", { class: "dg-zoom" });
-  for (const [label, title, act] of [["+", S.dgIn, () => zoom(1.5)], ["−", S.dgOut, () => zoom(1 / 1.5)], ["⤢", S.dgFit, fit]]) {
+  for (const [label, title, act] of [["+", S.dgIn, () => zoom(1.5)], ["−", S.dgOut, () => zoom(1 / 1.5)],
+                                     ["⤢", S.dgFit, rest], ["⛶", S.dgBig, () => big(!spacer)]]) {
     const b = el("button", { type: "button", title, "aria-label": title }, label);
     b.onclick = e => { e.stopPropagation(); act(); };
     box.append(b);
   }
-  fig.append(box);
-  const hint = el("p", { class: "dg-hint" }, esc(S.dgHint));
-  fig.querySelector("figcaption") ? fig.querySelector("figcaption").before(hint) : fig.append(hint);
-  const activate = on => fig.classList.toggle("active", on);
-  document.addEventListener("pointerdown", e => { if (!fig.contains(e.target)) activate(false); });
+  bar.append(box);
+  fig.prepend(bar);
+  const activate = on => { fig.classList.toggle("active", on); if (on) open(); };
+  document.addEventListener("pointerdown", e => { if (!fig.contains(e.target)) fig.classList.remove("active"); });
+  addEventListener("resize", () => { if (isOpen()) rescale(k); });
   fig.addEventListener("keydown", e => {
-    const step = 40, keys = { "+": () => zoom(1.25), "=": () => zoom(1.25), "-": () => zoom(0.8), "0": fit,
+    const step = 40, keys = { "+": () => zoom(1.25), "=": () => zoom(1.25), "-": () => zoom(0.8), "0": rest,
       ArrowLeft: () => pan(step, 0), ArrowRight: () => pan(-step, 0), ArrowUp: () => pan(0, step), ArrowDown: () => pan(0, -step),
-      Escape: () => activate(false) };
+      Escape: rest };
     if (keys[e.key] && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); keys[e.key](); }
   });
   fig.addEventListener("wheel", e => {
     if (!fig.classList.contains("active") && !e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
-    const [fx, fy] = at(e);
-    zoom(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), fx, fy);
+    open();
+    const [px, py] = local(e);
+    zoom(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), px, py);
   }, { passive: false });
-  fig.addEventListener("dblclick", e => { if (!e.target.closest(".dg-zoom")) fit(); });
+  fig.addEventListener("dblclick", e => { if (!e.target.closest(".dg-bar")) rest(); });
   const pts = new Map();
   let pinch = 0;
   fig.querySelectorAll(".dg").forEach(dg => {
     dg.addEventListener("pointerdown", e => {
-      const touch = e.pointerType !== "mouse", was = fig.classList.contains("active");
+      const touch = e.pointerType === "touch", was = fig.classList.contains("active");
       activate(true);
       if (touch && !was) return;  /* the first touch only activates; the page keeps scrolling until then */
       pts.set(e.pointerId, [e.clientX, e.clientY]);
-      dg.setPointerCapture(e.pointerId);
+      try { dg.setPointerCapture(e.pointerId); } catch { }
       if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); }
     });
     dg.addEventListener("pointermove", e => {
@@ -711,8 +762,8 @@ document.querySelectorAll("figure.diagram[data-mermaid]").forEach(fig => {
       pts.set(e.pointerId, [e.clientX, e.clientY]);
       if (pts.size === 2) {
         const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        const [fx, fy] = at({ clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 });
-        if (pinch) zoom(d / pinch, fx, fy);
+        const [px, py] = local({ clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 });
+        if (pinch) zoom(d / pinch, px, py);
         pinch = d;
       } else {
         fig.classList.add("dragging");

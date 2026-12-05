@@ -66,11 +66,15 @@ class Diagrams(unittest.TestCase):
         template = TEMPLATE.read_text(encoding="utf-8")
         for needle in ('figure.diagram[data-mermaid]', '.diagram .dg svg { display: block; max-width: 100%; height: auto;',
                        'setAttribute("viewBox"', '"wheel"', "{ passive: false }", "e.ctrlKey && !e.metaKey", '"dblclick"',
-                       '"pointerdown"', "setPointerCapture", 'Escape:', '"0": fit', "ArrowLeft", "fig.tabIndex = 0",
+                       '"pointerdown"', "setPointerCapture", "Escape: rest", '"0": rest', "ArrowLeft", "fig.tabIndex = 0",
+                       ".diagram.open .dg { height: var(--dg-h);", ".diagram.open .dg svg { width: 100%; height: 100%;",
+                       "Math.max(360, innerHeight * .6", "${x} ${y} ${vw} ${vh}", ".diagram.big { position: fixed; inset: 0;",
+                       "dgBig:", 'class: "dg-bar"', "fig.prepend(bar)",
                        'class: "dg-zoom"', 'class: "dg-hint"', ".diagram:hover .dg-hint, .diagram:focus-within .dg-hint",
                        "dgHint:", "DG_MAX = 4"):
             self.assertIn(needle, template)
         self.assertNotIn("overflow-x: auto; }\n.diagram .dg svg", template, "a drawn diagram no longer scrolls sideways")
+        self.assertNotIn("x + w / 2 / k, cy", template, "the viewBox takes the viewport's proportions, not the diagram's")
         self.assertNotIn("transition", template[template.index("/* drawn into the page"):template.index("/* before/after media:")])
 
     def test_edge_labels_sit_on_an_opaque_page_coloured_background(self):
