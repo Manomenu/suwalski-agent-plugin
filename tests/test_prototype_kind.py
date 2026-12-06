@@ -32,6 +32,7 @@ def page_with(variants, options):
         (page.parent / "img" / f"{name}.png").write_bytes(PNG)
     body = ('<header class="doc-head"><span class="doc-kind">Prototype</span><h1>Which timeline?</h1></header>'
             '<section data-role="goal"><h2>Goal</h2><p>See what happened when.</p>'
+            '<ul class="leads"><li><b>The data of the thread.</b> Fixed.</li></ul>'
             '<figure><img src="img/now.png" alt="Now"><figcaption>Now</figcaption></figure></section>'
             f'<section data-role="variants"><h2>Variants</h2>{"".join(variants)}</section>'
             f'<section data-role="pick"><h2>Pick</h2>{pick(options)}</section>')
@@ -45,6 +46,7 @@ class PrototypeKind(unittest.TestCase):
     def test_a_new_prototype_lays_out_goal_variants_and_pick(self):
         _, _, content = new_page("prototype")
         self.assertEqual(["goal", "variants", "pick"], ROLE_RE.findall(content))
+        self.assertIn('<ul class="leads">', re.search(r'data-role="goal".*?</section>', content, re.S)[0])
         self.assertIn('<figure class="variant">', content)
         self.assertIn('type="radio"', content)
 

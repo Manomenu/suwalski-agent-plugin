@@ -1,6 +1,6 @@
 ---
 name: visual-recap
-description: Hand over work that is not one pull request (an autopilot run across repositories, a session that opened several pull requests, an investigation) as a visual recap page the owner reads after being away. It answers three questions, always in this order, in one calm column: what is done (one item per finished thing, with its pull request or PR proof, and before/after pictures where something changed visibly), what was decided without the owner (hardest to undo first) and what is left for them (numbered, verb first), under state marks that say at a glance whether anything waits on the owner. One pull request gets its PR proof instead. With the argument `deviations` it writes only where the build departs from the spec or plan.
+description: Hand over work that is not one pull request (an autopilot run across repositories, a session that opened several pull requests, an investigation) as a visual recap page the owner reads after being away. It first judges the goal (reached, closer or not, and which fixed rules and decisions held), then answers three questions, always in this order, in one calm column: what is done (one item per finished thing, with its pull request or PR proof, and before/after pictures where something changed visibly), what was decided without the owner (hardest to undo first) and what is left for them (numbered, verb first), under state marks that say at a glance whether anything waits on the owner. One pull request gets its PR proof instead. With the argument `deviations` it writes only where the build departs from the spec or plan.
 when_to_use: An autopilot or orchestrate run has finished, a session opened several pull requests or touched several repositories, or an investigation is done and the owner was away; or the user says "visual recap", "recap", "podsumowanie", "co zrobiłeś", "co się działo", "zdaj raport"; or, with `deviations`, the user asks how the work differs from the spec ("odstępstwa", "deviations", "co zrobiłeś inaczej niż w specu", "rozbieżności").
 argument-hint: "[deviations] [what to recap: this session, a run, a range of pull requests]"
 ---
@@ -8,7 +8,8 @@ argument-hint: "[deviations] [what to recap: this session, a run, a range of pul
 # Visual recap
 
 The recap is the hand-off of work that is not one pull request. The owner opens it after being
-away and wants three answers: what is done, what was decided without them, and what waits on them.
+away and wants to know first whether the work reached what it was for, then three answers: what is
+done, what was decided without them, and what waits on them.
 It reports and doesn't sell: what failed, was skipped or was not verified is said plainly.
 
 ## Read before writing
@@ -17,6 +18,7 @@ It reports and doesn't sell: what failed, was skipped or was not verified is sai
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/linear-page.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/goal-first.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off)
 - `${CLAUDE_PLUGIN_ROOT}/shared/kinds/recap.html`: the skeleton `vdoc.py new recap <slug>` starts the page
   from; its comments name the block files of `${CLAUDE_PLUGIN_ROOT}/shared/blocks/` that fit each part
@@ -40,22 +42,26 @@ result. A claim with no run behind it is marked unverified, never passed.
 ## The parts, in order
 
 Create the page with `vdoc.py new recap <slug> --title "…" --lang pl|en` and replace the
-skeleton's placeholders. Headings in Polish: "Zrobione", "Jak to się łączy", "Zdecydowane bez
+skeleton's placeholders. Headings in Polish: "Cel: osiągnięty, bliżej czy nie", "Zrobione", "Jak to się łączy", "Zdecydowane bez
 Ciebie", "Zostaje dla Ciebie".
 
 1. **Header**: `doc-kind` "Recap", the title as the outcome, a meta line (date, how many
    repositories and pull requests), and the state marks (`blocks/marks.md`), such as "5 of 5
-   merged", "CI green", "1 unverified", "3 wait for you".
-2. `done`: one item per finished thing (`blocks/leads.md`): a bold lead saying what is true now,
+   merged", "CI green", "1 unverified", "3 wait for you", and the goal first ("goal reached",
+   "goal closer" as `holds`, "goal not closer" as `broken`).
+2. `goal`: the goal of the work (from its spec, plan or the owner's request) in one sentence, whether
+   it is reached, closer or not closer and what shows it, and the fixed rules and decisions the work
+   kept to as held or broken, each with its evidence (`goal-first.md`).
+3. `done`: one item per finished thing (`blocks/leads.md`): a bold lead saying what is true now,
    one sentence, a link to its pull request or PR proof. Under it, the skeleton's before/after of
    what it is about (`blocks/before-after.md`), filled as `show-it.md` says.
-3. `links` (optional): only when things connect across repositories, such as a released package
+4. `links` (optional): only when things connect across repositories, such as a released package
    and who uses it now (`blocks/links.md`). Left out otherwise.
-4. `decided`: each decision made without the owner as a bold lead, one sentence and a grey note
+5. `decided`: each decision made without the owner as a bold lead, one sentence and a grey note
    on how hard it is to undo (`blocks/leads.md`), the hardest first. "Nic" / "Nothing" when none.
-5. `remaining`: what waits on the owner, numbered, verb first (`blocks/actions.md`). "Nic" /
+6. `remaining`: what waits on the owner, numbered, verb first (`blocks/actions.md`). "Nic" /
    "Nothing" when nothing.
-6. The last line: what can be asked for ("Szczegóły na pytanie: …").
+7. The last line: what can be asked for ("Szczegóły na pytanie: …").
 
 No code, no criteria table, no diagrams of types: a pull request's
 own proof holds what is about that pull request. `vdoc.py check` holds the order of the parts.

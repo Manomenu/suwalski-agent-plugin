@@ -64,17 +64,22 @@ FIREFOXES = ("firefox", "/Applications/Firefox.app/Contents/MacOS/firefox", r"C:
 
 # Sections each kind is expected to have, matched against <section data-role="...">.
 EXPECTED = {
-    "spec": ["acceptance"],
-    "plan": ["approach", "choices"],
-    "recap": ["done", "decided", "remaining"],
+    "spec": ["goal", "acceptance"],
+    "plan": ["goal", "approach", "choices"],
+    "recap": ["goal", "done", "decided", "remaining"],
     "proof": ["situation", "task", "action", "result", "remaining"],
     "prototype": ["goal", "variants", "pick"],
 }
-REQUIRED = {"proof": ("situation", "task", "action", "result", "remaining"), "recap": ("done", "decided", "remaining"),
+REQUIRED = {"proof": ("situation", "task", "action", "result", "remaining"),
+            "recap": ("goal", "done", "decided", "remaining"), "plan": ("goal", "approach", "choices"),
             "prototype": ("goal", "variants", "pick")}
-# A proof page is one story in STAR order, light enough to read in a minute; a recap answers what is done, what was
-# decided without the owner and what is left for them, with how things connect between the first two when they do.
-ORDER = {"proof": REQUIRED["proof"], "recap": ("done", "links", "decided", "remaining"), "prototype": REQUIRED["prototype"]}
+# Every page but the proof opens with its goal and what is fixed (rules/goal-first.md). A proof page is one story in
+# STAR order, light enough to read in a minute; a recap judges the goal, then answers what is done, what was decided
+# without the owner and what is left for them, with how things connect between the middle two when they do.
+ORDER = {"proof": REQUIRED["proof"], "recap": ("goal", "done", "links", "decided", "remaining"),
+         "plan": ("goal", "approach", "choices", "open"),
+         "prototype": REQUIRED["prototype"]}
+FIXED_RE = re.compile(r'<ul\b[^>]*\bclass="[^"]*\b(?:leads|checks)\b')
 # A prototype shows a few real looks of one screen side by side for the owner to pick from: fewer is no choice, more is
 # no longer looked at.
 VARIANTS = (3, 5)
@@ -440,6 +445,16 @@ def still_problems(page_dir, sources):
     return errors, []
 
 
+def goal_problems(body):
+    """An error when a goal section names no fixed points: the goal alone leaves the reader nothing to check the rest
+    against (rules/goal-first.md)."""
+    goal = next((m[2] for m in SECTION_RE.finditer(body) if attrs(m[1]).get("data-role") == "goal"), None)
+    if goal is None or FIXED_RE.search(goal):
+        return []
+    return ['<section data-role="goal"> names no fixed points: after the goal sentence list what cannot change as'
+            ' blocks/goal.md shows (a recap: the rules and decisions held or broken, as blocks/checks.md)']
+
+
 def prototype_problems(body):
     """Errors of a prototype page: 3-5 variants, each a real screen (a picture or a recording, never a sketch), and one
     question to pick from them with one option per variant."""
@@ -518,6 +533,7 @@ def cmd_check(a):
             warns.append(f'no <section data-role="{role}">; fine only when the {kind} truly has nothing for it')
     if kind in ORDER and not legacy:
         errors += order_problems(kind, ordered)
+    errors += goal_problems(body)
     if kind == "prototype":
         errors += prototype_problems(body)
     if kind == "proof":

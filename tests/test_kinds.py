@@ -50,9 +50,9 @@ class Skeletons(unittest.TestCase):
                     self.assertTrue((SHARED / "blocks" / name).is_file(), f"{kind}.html names blocks/{name}, which does not exist")
                 self.assertRegex(comments, r"any other block of\s+shared/blocks/")
 
-    def test_new_spec_lays_out_why_and_promises_and_ids_numbers_its_criterion(self):
+    def test_new_spec_lays_out_goal_and_promises_and_ids_numbers_its_criterion(self):
         root, page, content = new_page("spec")
-        self.assertEqual(["problem", "acceptance"], ROLE_RE.findall(content))
+        self.assertEqual(["goal", "acceptance"], ROLE_RE.findall(content))
         self.assertIn('<ul class="marks">', content)
         for optional in ('"scenarios"', '"decisions"', '"questions"'):
             self.assertIn(optional, content, "the optional parts are named in the skeleton's comments")
@@ -62,9 +62,9 @@ class Skeletons(unittest.TestCase):
         checked = vdoc("check", str(page), cwd=root)
         self.assertEqual(0, checked.returncode, checked.stdout)
 
-    def test_new_plan_is_an_overview_with_approach_and_choices(self):
+    def test_new_plan_is_an_overview_with_goal_approach_and_choices(self):
         root, page, content = new_page("plan")
-        self.assertEqual(["approach", "choices"], ROLE_RE.findall(content))
+        self.assertEqual(["goal", "approach", "choices"], ROLE_RE.findall(content))
         approach = re.search(r'data-role="approach".*?</section>', content, re.S)[0]
         self.assertIn('<div class="media-pair">', approach)
         self.assertIn('"open"', content)
@@ -73,6 +73,41 @@ class Skeletons(unittest.TestCase):
         checked = vdoc("check", str(page), cwd=root)
         self.assertEqual(0, checked.returncode, checked.stdout)
         self.assertNotIn("WARN", checked.stdout)
+
+
+class GoalFirst(unittest.TestCase):
+    def test_every_kind_but_the_proof_opens_with_its_goal_and_fixed_points(self):
+        for kind in ("spec", "plan", "recap", "prototype"):
+            with self.subTest(kind=kind):
+                _, _, content = new_page(kind)
+                self.assertEqual("goal", ROLE_RE.findall(content)[0])
+                goal = re.search(r'data-role="goal".*?</section>', content, re.S)[0]
+                self.assertRegex(goal, r'<ul class="(leads|checks)">')
+                self.assertIn("blocks/goal.md", goal)
+
+    def test_the_proof_keeps_star_and_names_the_goal_in_its_task_part(self):
+        _, _, content = new_page("proof")
+        task = re.search(r'data-role="task".*?</section>', content, re.S)[0]
+        self.assertIn("<h2>Goal:", task)
+        self.assertIn("rules/goal-first.md", task)
+
+    def test_a_goal_without_fixed_points_fails(self):
+        root, page, _ = new_page("plan")
+        text = page.read_text(encoding="utf-8")
+        text = re.sub(r'(<section data-role="goal">.*?)<ul class="leads">.*?</ul>', r"\1", text, count=1, flags=re.S)
+        page.write_text(text, encoding="utf-8")
+        checked = vdoc("check", str(page), cwd=root)
+        self.assertEqual(1, checked.returncode, checked.stdout)
+        self.assertIn('<section data-role="goal"> names no fixed points', checked.stdout)
+
+    def test_a_plan_with_its_parts_out_of_order_fails(self):
+        root, page, _ = new_page("plan")
+        text = page.read_text(encoding="utf-8")
+        goal = re.search(r'<section data-role="goal">.*?</section>\n', text, re.S)[0]
+        text = text.replace(goal, "").replace("<!-- CONTENT END -->", goal + "<!-- CONTENT END -->")
+        page.write_text(text, encoding="utf-8")
+        checked = vdoc("check", str(page), cwd=root)
+        self.assertIn("a plan page's sections come in this order: goal, approach, choices, open (optional)", checked.stdout)
 
 
 class CalmColumnWithComments(unittest.TestCase):

@@ -39,9 +39,13 @@ You don't have to remember any command: the agent offers each page in one line w
 enough. Every page is a self-contained HTML file in `docs/visual/<kind>/`, and by
 default also a private claude.ai artifact you can open and comment on from any device.
 
+Every page opens goal first: the goal as an outcome for you, what is fixed (a measurement, the docs, a contract, your
+decision) with where it comes from, and what was questioned and removed; only then how. A recap judges whether the work
+reached its goal or came closer, and which fixed rules and decisions held. The PR proof keeps it to its task part.
+
 `/suwagent:visual-spec` first reads the living specs and routes each acceptance criterion on its own (a new spec, an existing spec, an edit or removal of an existing criterion, or nowhere), in a line of chat, so a feature's criteria don't all land in one new file by default; it waits only when a criterion would change or remove an existing promise. When `/suwagent:visual-spec` has written a spec, it checks it before the hand-off:
 are the guardrails of its criteria at the public boundary and worth their cost, does its prose repeat a
-criterion. The PR proof (`/suwagent:pr-proof`) is a short, calm story in STAR order (situation, task, action, result, what remains), with the gate, the review path and what remains as state marks under the title and the evidence (before/after screenshots and recordings, steps or a table) as the result. It tells a reviewer which of two paths a finished change
+criterion. The PR proof (`/suwagent:pr-proof`) is a short, calm story in STAR order (situation, goal, action, result, what remains), with the gate, the review path and what remains as state marks under the title and the evidence (before/after screenshots and recordings, steps or a table) as the result. It tells a reviewer which of two paths a finished change
 takes: ordinary (read the spec; a separate agent reads the diff) or
 careful (read the diff too), decided by a short always-careful list, not by a ladder of trust levels.
 A reviewer reads what a task changed in the specs from the spec files' diff in the merge request, never a link to the living spec, which also
@@ -61,7 +65,7 @@ each is built in a throwaway copy of the app, from its own components, styleshee
 it, never drawn as a sketch. The pick goes into the spec or the build.
 
 `/suwagent:visual-recap` is the hand-off of work that is not one pull request (an autopilot run across
-repositories, a session with several pull requests, an investigation), read after being away: what is
+repositories, a session with several pull requests, an investigation), read after being away: whether the goal is reached or closer, what is
 done, what was decided without you (hardest to undo first) and what is left for you, under state marks
 that say whether anything waits on you. One pull request gets its PR proof instead.
 `/suwagent:visual-recap deviations` writes only where the build departs from the spec, each difference

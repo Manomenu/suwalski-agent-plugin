@@ -10,8 +10,8 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "plugins" / "suwagent" / "scripts"
 HOOK, VDOC = SCRIPTS / "stop-visual-check.py", SCRIPTS / "vdoc.py"
-GOOD = "".join(f'<section data-role="{role}"><h2>{role}</h2><p>x</p></section>\n'
-              for role in ("approach", "files", "steps", "verification", "questions"))
+GOOD = ('<section data-role="goal"><h2>goal</h2><p>x</p><ul class="leads"><li><b>x.</b> x</li></ul></section>\n'
+        + "".join(f'<section data-role="{role}"><h2>{role}</h2><p>x</p></section>\n' for role in ("approach", "choices")))
 
 
 def git(root, *args):

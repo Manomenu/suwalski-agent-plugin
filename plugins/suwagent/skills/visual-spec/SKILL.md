@@ -1,6 +1,6 @@
 ---
 name: visual-spec
-description: Write a visual specification of WHAT to build and WHY (why it is needed, pictures of it at work, acceptance criteria grouped by situation, what is left out and why, open questions) as an HTML page the user reviews and approves in the browser, before any code. Use before a larger change, a new feature, or any change of behaviour whose requirements are not yet pinned down, and when the user asks for a spec, specification, requirements, "spisz wymagania" or "zrób specyfikację".
+description: Write a visual specification of WHAT to build and WHY (the goal and what is fixed, pictures of it at work, acceptance criteria grouped by situation, what is left out and why, open questions) as an HTML page the user reviews and approves in the browser, before any code. Use before a larger change, a new feature, or any change of behaviour whose requirements are not yet pinned down, and when the user asks for a spec, specification, requirements, "spisz wymagania" or "zrób specyfikację".
 when_to_use: The user describes a feature or change in a few sentences and the details (edge cases, scope, UX, data) are still open; or the user says "visual spec", "spec", "specyfikacja", "wymagania", "co dokładnie ma robić".
 argument-hint: "[what to specify]"
 ---
@@ -30,6 +30,7 @@ spec, a delta in each existing spec, nothing for what went nowhere.
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/linear-page.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/goal-first.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off) and the review loop
 - `${CLAUDE_PLUGIN_ROOT}/shared/kinds/spec.html`: the skeleton `vdoc.py new spec <slug>` starts the page
   from; its comments name the block files of `${CLAUDE_PLUGIN_ROOT}/shared/blocks/` that fit each part
@@ -80,9 +81,10 @@ The skeleton lays them out.
 
 1. **Header**: `doc-kind` "Spec", status `draft`, the promise as the title and the state marks
    (`blocks/marks.md`), such as the number of criteria and of questions that wait on the owner.
-2. `problem`, titled "Po co" / "Why": who needs what and why, in two or three sentences, with one
-   real example (a real request, record or screen). A lasting reason, not a
-   picture of the system before the change: that goes to the last part.
+2. `goal`, titled "Cel i stałe" / "Goal and what is fixed": who can see or do what once the spec
+   holds, with one real example (a real request, record or screen), then what is fixed and what was
+   removed (`goal-first.md`). A lasting reason, not a picture of the system before the change: that
+   goes to the last part.
 3. `scenarios`, titled "Jak to wygląda" / "What it looks like", **optional**: pictures that show the
    criteria at work, in the order a person meets them. A `flow` of the steps is the usual one; a
    wireframe when something visible changes, a diagram when there are branches or states, a table of
@@ -101,7 +103,7 @@ The skeleton lays them out.
    what a reader would expect but is left out, what another spec owns, and the lasting limits. Close
    with **Rejected approaches** when there are any: a `cols` block of `rejected` items, each with a
    real example of how it fails. The behaviour before the change is one of them when it explains the
-   why, told as an option, not as "today". A decision that concerns several features goes to
+   why, told as an option, not as "today", and so is the usual way when the spec departs from it. A decision that concerns several features goes to
    `docs/adr/` as its own file, linked from here; a decision is never edited, a change of mind is a
    new sentence or file that says what it supersedes.
 6. `questions`, titled "Do rozstrzygnięcia" / "To decide", **temporary**: the single Open questions
@@ -109,7 +111,7 @@ The skeleton lays them out.
    part disappears.
 
 A risk of the rollout or the migration belongs to the pull request, not here: it is about one task and is
-false the day the change ships. An older spec with other sections still passes `check`; move it to this shape when a task
+false the day the change ships. An older spec with other sections still passes `check`, with a warning for its missing goal; move it to this shape when a task
 changes it anyway.
 
 ## Self-check before the hand-off

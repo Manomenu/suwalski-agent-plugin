@@ -1,5 +1,5 @@
-"""The recap is the hand-off of work that is not one pull request: `new recap` lays out its skeleton (done, decided,
-remaining, in that order, with an optional links part between done and decided), `check` holds that order, the
+"""The recap is the hand-off of work that is not one pull request: `new recap` lays out its skeleton (goal, done,
+decided, remaining, in that order, with an optional links part between done and decided), `check` holds that order, the
 skeleton's comments point only at block files that exist, and an older recap still passes."""
 import git_env  # noqa: F401  (drops a hook's GIT_DIR before any test runs git)
 import re
@@ -26,6 +26,7 @@ def sec(role, inner="<p>Nic.</p>"):
 
 
 HEADER = '<header class="doc-head"><span class="doc-kind">Recap</span><h1>T</h1><ul class="marks"><li class="mark holds">2 z 2 scalone</li></ul></header>\n'
+GOAL = sec("goal", '<p><b>Cel:</b> X.</p><p>Bliżej.</p><ul class="checks"><li data-status="pass"><b>R.</b> S.</li></ul>')
 DONE, LINKS, DECIDED, REMAINING = sec("done", "<ul class=\"leads\"><li><b>A.</b> B.</li></ul>"), sec("links"), sec("decided"), sec("remaining")
 
 
@@ -43,10 +44,12 @@ class RecapKind(unittest.TestCase):
                                     lambda m: f"<!-- CONTENT START -->\n{body}\n<!-- CONTENT END -->", text, flags=re.S), encoding="utf-8")
         return vdoc("check", str(self.page), cwd=self.root)
 
-    def test_new_recap_lays_out_the_three_parts_in_order(self):
+    def test_new_recap_judges_the_goal_then_lays_out_the_three_parts_in_order(self):
         text = self.page.read_text(encoding="utf-8")
         content = re.search(r"<!-- CONTENT START -->(.*?)<!-- CONTENT END -->", text, re.S)[1]
-        self.assertEqual(["done", "decided", "remaining"], ROLE_RE.findall(content))
+        self.assertEqual(["goal", "done", "decided", "remaining"], ROLE_RE.findall(content))
+        goal = re.search(r'data-role="goal".*?</section>', content, re.S)[0]
+        self.assertIn('data-status="pass"', goal, "the rules and decisions held are laid out as checks")
         self.assertIn('<span class="doc-kind">Recap</span>', content)
         self.assertIn('<ul class="marks">', content)
         self.assertIn("2026-12-04", content)
@@ -60,21 +63,23 @@ class RecapKind(unittest.TestCase):
         self.assertNotIn("WARN", checked.stdout)
 
     def test_check_accepts_links_between_done_and_decided(self):
-        checked = self.check(HEADER + DONE + LINKS + DECIDED + REMAINING)
+        checked = self.check(HEADER + GOAL + DONE + LINKS + DECIDED + REMAINING)
         self.assertEqual(0, checked.returncode, checked.stdout)
         self.assertNotIn("WARN", checked.stdout)
 
     def test_check_rejects_a_wrong_order(self):
-        checked = self.check(HEADER + DECIDED + DONE + REMAINING)
+        checked = self.check(HEADER + GOAL + DECIDED + DONE + REMAINING)
         self.assertNotEqual(0, checked.returncode)
-        self.assertIn("ERROR a recap page's sections come in this order: done, links (optional), decided, remaining"
-                      " (found: decided, done, remaining)", checked.stdout)
-        self.assertNotEqual(0, self.check(HEADER + DONE + DECIDED + LINKS + REMAINING).returncode)
+        self.assertIn("ERROR a recap page's sections come in this order: goal, done, links (optional), decided, remaining"
+                      " (found: goal, decided, done, remaining)", checked.stdout)
+        self.assertNotEqual(0, self.check(HEADER + GOAL + DONE + DECIDED + LINKS + REMAINING).returncode)
+        self.assertNotEqual(0, self.check(HEADER + DONE + GOAL + DECIDED + REMAINING).returncode)
 
     def test_check_rejects_a_missing_part(self):
         checked = self.check(HEADER + DONE + REMAINING)
         self.assertNotEqual(0, checked.returncode)
         self.assertIn('a recap page needs <section data-role="decided">', checked.stdout)
+        self.assertIn('a recap page needs <section data-role="goal">', checked.stdout)
 
     def test_a_deviations_only_recap_passes(self):
         checked = self.check(sec("deviations") + sec("questions"))
@@ -114,10 +119,10 @@ class RecapSkeletonAndBlocks(unittest.TestCase):
 
     def test_the_skill_points_to_the_rules_and_the_skeleton_and_names_the_parts_in_order(self):
         skill = SKILL.read_text(encoding="utf-8")
-        for name in ("light-text.md", "linear-page.md", "show-it.md", "details-on-request.md"):
+        for name in ("light-text.md", "linear-page.md", "show-it.md", "details-on-request.md", "goal-first.md"):
             self.assertIn("${CLAUDE_PLUGIN_ROOT}/shared/rules/" + name, skill)
         self.assertIn("${CLAUDE_PLUGIN_ROOT}/shared/kinds/recap.html", skill)
-        order = [skill.index(f"`{role}`") for role in ("done", "links", "decided", "remaining")]
+        order = [skill.index(f"`{role}`") for role in ("goal", "done", "links", "decided", "remaining")]
         self.assertEqual(sorted(order), order)
         for stale in ("`tldr`: what now exists", "`how`", "`acceptance`", "Where to look carefully", "classDiagram"):
             self.assertNotIn(stale, skill)

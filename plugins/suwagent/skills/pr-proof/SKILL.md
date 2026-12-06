@@ -13,6 +13,7 @@ argument-hint: "[pull request number | empty for the current branch's] [recordin
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/linear-page.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/goal-first.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off)
 - `${CLAUDE_PLUGIN_ROOT}/shared/kinds/proof.html`: the skeleton `vdoc.py new proof <slug>` starts the page
   from; its comments name the block files of `${CLAUDE_PLUGIN_ROOT}/shared/blocks/` that fit each part
@@ -67,8 +68,8 @@ than `result`. No lists of tests, no numbers that are not the evidence, no resta
 
 Create the page with `vdoc.py new proof <spec-slug>` (the slug of the living spec the change
 belongs to; a change without a spec takes the branch name) and replace the skeleton's placeholders. All five sections are required
-and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …", "Zadanie: …",
-"Co się zmieniło", "Rezultat", "Co zostaje"; in English "Situation: …", "Task: …",
+and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …", "Cel: …",
+"Co się zmieniło", "Rezultat", "Co zostaje"; in English "Situation: …", "Goal: …",
 "What changed", "Result", "What remains").
 
 1. **Header**: `doc-kind` "PR proof", the outcome as the title, and right under it the state marks
@@ -79,7 +80,8 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
    and how many things remain (`nothing remains` / `2 remain`).
 2. `situation`: what went wrong or was missing, as the user or client met it, with one
    concrete example.
-3. `task`: what the change must do, as 1-3 promises.
+3. `task`: the goal, what the user gets, as 1-3 promises, and one grey line of what was fixed only
+   when it shaped the change (`goal-first.md`).
 4. `action`: what changed, at most 3 bullets, each named by its behaviour, then the skeleton's
    before/after of what the change is about, filled as `show-it.md` says. A spec that was
    added or changed, or how the criteria are checked, is at most one sentence here, never a
