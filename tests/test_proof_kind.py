@@ -68,10 +68,10 @@ class ProofKind(ProofPage, unittest.TestCase):
         checked = vdoc("check", str(self.page), cwd=self.root)
         self.assertEqual(0, checked.returncode, checked.stdout)
 
-    def test_check_fails_when_the_task_names_no_fixed_points(self):
+    def test_check_warns_when_the_task_names_no_fixed_points(self):
         checked = self.check(HEADER + SITUATION + sec("task", "<p><b>Cel:</b> x.</p>") + ACTION + result() + REMAINING)
-        self.assertNotEqual(0, checked.returncode)
-        self.assertIn('<section data-role="task"> names no fixed points', checked.stdout)
+        self.assertEqual(0, checked.returncode, checked.stdout)
+        self.assertIn('WARN  <section data-role="task"> names no fixed points', checked.stdout)
 
     def test_the_skeleton_judges_the_goal_in_its_marks_and_its_result(self):
         content = re.search(r"<!-- CONTENT START -->(.*?)<!-- CONTENT END -->", self.page.read_text(encoding="utf-8"), re.S)[1]
