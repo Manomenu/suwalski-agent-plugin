@@ -428,8 +428,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       </div>
     </div>
     <div class="stats">
-      <div><b>5</b><span>kinds of page: spec, plan, recap, proof, prototype</span></div>
-      <div><b>13</b><span>skills, started by you or the agent</span></div>
+      <div><b>6</b><span>kinds of page: spec, plan, recap, proof, prototype, roadmap</span></div>
+      <div><b>14</b><span>skills, started by you or the agent</span></div>
       <div><b>3</b><span>hooks: the same rules in every project, some enforced by code</span></div>
       <div><b>0</b><span>accounts or API keys to set up</span></div>
     </div>
@@ -477,7 +477,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <ul><li><b>agent-review</b>: the diff and its tests, a guard per finding</li><li><b>pr-proof</b>: before and after</li><li>you approve; merging asks you</li></ul>
       <div class="foot"><span class="tag ok">merge</span></div></div>
     <div><span class="tag accent">visual-recap</span><h4>Recap</h4><p class="when">work that is not one pull request</p>
-      <ul><li>done</li><li>decided without you</li><li>left for you</li></ul>
+      <ul><li>goal closer?</li><li>done</li><li>decided without you</li><li>left for you</li></ul>
       <p class="when">or <b>deviations</b>: only what differs from the spec</p>
       <div class="foot"><span class="tag">after you were away</span></div></div>
   </div>
@@ -490,7 +490,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="strip">
     <span class="lbl">In git, recommended</span>
     <span class="tag warn">.gitignore</span> plan, recap, proof, prototype <code>docs/visual/{plan,recap,proof,prototype}/</code> ·
-    <span class="tag ok">commit</span> final spec, with the accepted deviations written in
+    <span class="tag ok">commit</span> final spec, with the accepted deviations written in, and the roadmap
   </div>
   <div class="strip">
     <span class="lbl">Every answer ends with</span>
@@ -501,11 +501,12 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section id="skills">
   <div class="group">📄 Visual documents</div>
   <div class="cards" style="--cols:3">
-    <div><span class="ico">🎯</span><h4><code>visual-spec</code></h4><p class="when">before a larger change</p><p>problem, scenarios, behaviour, UI sketches, acceptance criteria, rejected approaches; only what is settled</p><div class="foot"><span class="tag accent">what and why</span></div></div>
-    <div><span class="ico">🔍</span><h4><code>visual-recap</code></h4><p class="when">after work that is not one pull request</p><p>what is done, what was decided without you, what is left for you</p><div class="foot"><span class="tag accent">for when you were away</span></div></div>
+    <div><span class="ico">🎯</span><h4><code>visual-spec</code></h4><p class="when">before a larger change</p><p>goal and what is fixed, scenarios, acceptance criteria, rejected approaches; only what is settled</p><div class="foot"><span class="tag accent">what and why</span></div></div>
+    <div><span class="ico">🔍</span><h4><code>visual-recap</code></h4><p class="when">after work that is not one pull request</p><p>is the goal closer, what is done, what was decided without you, what is left for you</p><div class="foot"><span class="tag accent">for when you were away</span></div></div>
     <div><span class="ico">🧾</span><h4><code>pr-proof</code></h4><p class="when">after CI is green</p><p>a one-minute story in STAR order, with the before/after evidence shown; none for a refactor</p><div class="foot"><span class="tag accent">you read this, not the tests</span></div></div>
     <div><span class="ico">🔎</span><h4><code>agent-review</code></h4><p class="when">a change is ready for review</p><p>a separate reviewer reads the diff and its tests: bugs, edge cases, tests that could not fail, scope beyond the spec</p><div class="foot"><span class="tag accent">findings in chat, not the diff</span></div></div>
     <div><span class="ico">🎨</span><h4><code>prototype-ui</code></h4><p class="when">a screen looks wrong, and how it should look is open</p><p>three to five real looks of the screen, built in a copy of the app and shot as it renders them</p><div class="foot"><span class="tag accent">you pick one by looking</span></div></div>
+    <div><span class="ico">🗺️</span><h4><code>visual-roadmap</code></h4><p class="when">you want to see where the project is heading</p><p>the goals only, as outcomes for you, in a fixed order: reached, now, next</p><div class="foot"><span class="tag accent">updated when a goal is reached</span></div></div>
   </div>
   <div class="group">⚙️ Ways of working</div>
   <div class="cards" style="--cols:4">

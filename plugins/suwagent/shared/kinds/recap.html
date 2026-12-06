@@ -1,5 +1,5 @@
-<!-- A recap: the hand-off of work that is not one pull request. Three parts, always in this order: done, decided,
-     remaining (links, when used, between done and decided). Each comment below names the blocks that usually fit;
+<!-- A recap: the hand-off of work that is not one pull request. Four parts, always in this order: goal, done,
+     decided, remaining (links, when used, between done and decided). Each comment below names the blocks that usually fit;
      any other block of shared/blocks/ may be used too. Replace every placeholder, write in the conversation's
      language, and delete these comments. -->
 <header class="doc-head">
@@ -8,10 +8,23 @@
   <div class="doc-meta"><span>YYYY-MM-DD</span><span>N repositories, N pull requests</span></div>
   <!-- State marks: blocks/marks.md -->
   <ul class="marks">
+    <li class="mark holds">goal closer</li>
     <li class="mark holds">N of N merged</li>
     <li class="mark waits">N wait for you</li>
   </ul>
 </header>
+
+<section data-role="goal">
+  <h2>Goal: reached, closer or not</h2><!-- pl: Cel: osiągnięty, bliżej czy nie -->
+  <!-- blocks/goal.md, as a recap judges it: the goal of the work in one sentence, one sentence whether it is reached,
+       closer or not closer and what shows it, then the fixed rules and decisions the work kept to as blocks/checks.md
+       items, held (data-status "pass") or broken ("fail"), each with its evidence. -->
+  <p><b>Goal:</b> what the user can see or do once the work is done.</p>
+  <p>Closer: what now works and what still does not.</p>
+  <ul class="checks">
+    <li data-status="pass"><b>A rule or decision the work kept to.</b> One sentence.<span class="evidence">What shows it</span></li>
+  </ul>
+</section>
 
 <section data-role="done">
   <h2>Done</h2><!-- pl: Zrobione -->

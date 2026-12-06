@@ -1,6 +1,6 @@
 ---
 name: prototype-ui
-description: Show three to five real looks of one screen on one page, for the owner to look at and pick one. Each variant is built in a throwaway copy of the app from its own components, stylesheet and data, and shot as the app renders it, never drawn as a sketch. The page is a prototype page in the style of the spec and the PR proof (the goal and the screen as it is now, the variants one under another, one question to pick), published as an artifact; the pick then goes into the spec or the build.
+description: Show three to five real looks of one screen on one page, for the owner to look at and pick one. Each variant is built in a throwaway copy of the app from its own components, stylesheet and data, and shot as the app renders it, never drawn as a sketch. The page is a prototype page in the style of the spec and the PR proof (the goal, what is fixed and what was removed, the screen as it is now, the variants one under another, one question to pick), published as an artifact; the pick then goes into the spec or the build.
 when_to_use: The owner asks to see versions of a screen, "prototype-ui", "pokaż kilka wersji", "zaproponuj wygląd", "jak to mogłoby wyglądać", or says a screen looks wrong or unintuitive without saying how it should look.
 argument-hint: "[which screen, and what is wrong with it]"
 ---
@@ -16,6 +16,7 @@ its stylesheet, its fonts, the data the screen gets. A sketch of boxes is not a 
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/linear-page.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/rules/goal-first.md`
 - `${CLAUDE_PLUGIN_ROOT}/hooks/context/first-principles.md`: how the variants are derived from the goal
 - `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off) and the review loop
 - `${CLAUDE_PLUGIN_ROOT}/shared/kinds/prototype.html`: the skeleton `vdoc.py new prototype <slug>` starts the page
@@ -29,7 +30,8 @@ Which screen: $ARGUMENTS (if empty, the screen the conversation is about).
 
 Say in one sentence what the reader of the screen must see or do there; every variant is judged by it. Fixed: the
 data the screen gets (its contract), the app's components and look, and every idea the owner named, which becomes a
-variant as the owner said it. Everything else is open: the layout, the order, what stands out.
+variant as the owner said it. Everything else is open: the layout, the order, what stands out. Ask of each part of the
+screen as it is now whether it serves the goal; what does not is removed from every variant, and said so.
 
 ## 2. Three to five really different ideas
 
@@ -61,7 +63,8 @@ Create it with `vdoc.py new prototype <slug>` (the slug of the spec of this work
 skeleton's placeholders:
 
 1. **Header**: the question as the title ("Oś czasu wątku: która wersja?"), the state marks.
-2. `goal`: the goal sentence, the screen now, one line saying which data is shown.
+2. `goal`, titled "Cel i stałe": the goal, what is fixed and what was removed (`goal-first.md`), then the screen
+   now and one line saying which data is shown.
 3. `variants`: three to five figures of `blocks/variant.md`, the recommended one first.
 4. `pick`: one question with one radio per variant, the recommended one marked.
 5. The last line: what can be asked for (another variant, a mix, the dark theme, the narrow width).

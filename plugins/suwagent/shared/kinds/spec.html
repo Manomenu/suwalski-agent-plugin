@@ -1,4 +1,5 @@
-<!-- A spec: what the feature promises and why, one living page per feature. The parts, always in this order: why,
+<!-- A spec: what the feature promises and why, one living page per feature. The parts, always in this order: goal
+     and what is fixed,
      what it looks like (optional), what we promise, what we do not promise (optional), to decide (temporary). Each
      comment below names the blocks that usually fit; any other block of shared/blocks/ may be used too. Replace every
      placeholder, write in the conversation's language, and delete these comments. -->
@@ -13,9 +14,15 @@
   </ul>
 </header>
 
-<section data-role="problem">
-  <h2>Why</h2><!-- pl: Po co -->
-  <p>Who needs what and why, in two or three sentences, with one real example.</p>
+<section data-role="goal">
+  <h2>Goal and what is fixed</h2><!-- pl: Cel i stałe -->
+  <!-- blocks/goal.md: the goal as an outcome for the user in one sentence, at most 3 fixed points as leads whose note
+       says where each comes from, and one grey line of what was removed, only when something was. -->
+  <p><b>Goal:</b> who can see or do what once this holds, with one real example.</p>
+  <ul class="leads">
+    <li><b>What cannot change.</b> One sentence.<span class="note">Where it comes from: a measurement, the docs, a contract, your decision</span></li>
+  </ul>
+  <p class="muted">Removed: what was questioned and dropped, and why.</p>
 </section>
 
 <!-- Optional: a section with data-role "scenarios" here, titled "What it looks like" (pl: Jak to wygląda), with
@@ -33,7 +40,8 @@
 </section>
 
 <!-- Optional: a section with data-role "decisions" here, titled "What we do not promise, and why" (pl: Czego nie
-     obiecujemy i dlaczego): leads (blocks/leads.md), and rejected approaches side by side (blocks/cols.md). -->
+     obiecujemy i dlaczego): leads (blocks/leads.md), and rejected approaches side by side (blocks/cols.md); the usual
+     way is one of them when the spec departs from it. -->
 
 <!-- Temporary: a section with data-role "questions" here, titled "To decide" (pl: Do rozstrzygnięcia), holding the
      one form of blocks/questions.md. It leaves the page once every question is answered. -->

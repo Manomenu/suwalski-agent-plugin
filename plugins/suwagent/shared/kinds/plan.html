@@ -1,5 +1,5 @@
 <!-- A plan: a high-level overview of how the agent would approach something, written only when the owner asks for
-     one. The parts, always in this order: approach, choices, to decide (optional). No file map, no code, no ordered
+     one. The parts, always in this order: goal and what is fixed, approach, choices, to decide (optional). No file map, no code, no ordered
      steps with checks, no verification. Each comment below names the blocks that usually fit; any other block of
      shared/blocks/ may be used too. Replace every placeholder, write in the conversation's language, and delete these
      comments. -->
@@ -14,9 +14,20 @@
   </ul>
 </header>
 
+<section data-role="goal">
+  <h2>Goal and what is fixed</h2><!-- pl: Cel i stałe -->
+  <!-- blocks/goal.md: the goal as an outcome for the user in one sentence, at most 3 fixed points as leads whose note
+       says where each comes from, and one grey line of what was removed, only when something was. -->
+  <p><b>Goal:</b> what the user can see or do once this works.</p>
+  <ul class="leads">
+    <li><b>What cannot change.</b> One sentence.<span class="note">Where it comes from: a measurement, the docs, a contract, your decision</span></li>
+  </ul>
+  <p class="muted">Removed: what was questioned and dropped, and why.</p>
+</section>
+
 <section data-role="approach">
   <h2>Approach</h2><!-- pl: Podejście -->
-  <!-- Three to five steps as numbered leads (blocks/leads.md). Then one picture of what it is about, before and
+  <!-- Three to five steps as numbered leads (blocks/leads.md), built from the fixed points above. Then one picture of what it is about, before and
        after: blocks/before-after.md, whose sides hold a sequence (blocks/seq.md), a sketch (blocks/wireframe.md) or
        a short example. -->
   <ol class="leads">
@@ -31,7 +42,7 @@
 <section data-role="choices">
   <h2>Choices</h2><!-- pl: Wybory -->
   <!-- What was chosen between options and why not otherwise: blocks/leads.md, the rejected option in the grey note,
-       one line. -->
+       one line. When the approach departs from the usual way, the usual way is one of these notes. -->
   <ul class="leads">
     <li><b>The choice.</b> One sentence why.<span class="note">Not: the other option, and why not, in one line.</span></li>
   </ul>

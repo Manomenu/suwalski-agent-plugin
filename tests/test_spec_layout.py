@@ -13,7 +13,8 @@ VDOC = Path(__file__).resolve().parent.parent / "plugins" / "suwagent" / "script
 SKILL = VDOC.parent.parent / "skills" / "visual-spec" / "SKILL.md"
 
 NEW_LAYOUT = """<header class="doc-head"><span class="doc-kind">Spec</span><h1>Export</h1></header>
-<section data-role="problem"><h2>Po co</h2><p>Analityk potrzebuje danych w Excelu.</p></section>
+<section data-role="goal"><h2>Cel i stałe</h2><p><b>Cel:</b> analityk ma dane w Excelu.</p>
+<ul class="leads"><li><b>Excel czyta średniki.</b> Polskie ustawienia.<span class="note">pomiar</span></li></ul></section>
 <section data-role="scenarios"><h2>Jak to wygląda</h2>
 <div class="flow"><div><h4>Eksport</h4><ul><li>klik w przycisk</li></ul></div></div></section>
 <section data-role="acceptance"><h2>Co obiecujemy</h2>
@@ -83,7 +84,7 @@ class SpecLayout(unittest.TestCase):
 
     def test_the_skill_describes_the_parts_in_order_and_keeps_promises_in_criteria(self):
         skill = SKILL.read_text(encoding="utf-8")
-        order = [skill.index(f"`{role}`, titled") for role in ("problem", "scenarios", "acceptance", "decisions", "questions")]
+        order = [skill.index(f"`{role}`, titled") for role in ("goal", "scenarios", "acceptance", "decisions", "questions")]
         self.assertEqual(sorted(order), order)
         for phrase in ("A promise lives only in a criterion", "Group the criteria by\n   situation", "then its bold lead\n   and one sentence as `shared/rules/light-text.md` says",
                        "nothing inside it carries\n   a `data-role`", "An older spec with other sections still passes `check`"):
