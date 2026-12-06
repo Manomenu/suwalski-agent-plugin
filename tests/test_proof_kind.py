@@ -20,7 +20,8 @@ def sec(role, inner="<p>x</p>"):
     return f'<section data-role="{role}"><h2>H</h2>{inner}</section>\n'
 
 
-SITUATION, TASK, ACTION, REMAINING = sec("situation"), sec("task"), sec("action"), sec("remaining", "<p>Nic.</p>")
+SITUATION, ACTION, REMAINING = sec("situation"), sec("action"), sec("remaining", "<p>Nic.</p>")
+TASK = sec("task", '<p><b>Cel:</b> x.</p><ul class="leads"><li><b>Stałe.</b><span class="note">Spec</span></li></ul>')
 HEADER = '<header class="doc-head"><span class="doc-kind">PR proof</span><h1>T</h1><ul class="marks"><li class="mark holds">gate 1/1</li></ul></header>\n'
 
 
@@ -66,6 +67,17 @@ class ProofKind(ProofPage, unittest.TestCase):
         self.assertIn('<ul class="marks">', content)
         checked = vdoc("check", str(self.page), cwd=self.root)
         self.assertEqual(0, checked.returncode, checked.stdout)
+
+    def test_check_fails_when_the_task_names_no_fixed_points(self):
+        checked = self.check(HEADER + SITUATION + sec("task", "<p><b>Cel:</b> x.</p>") + ACTION + result() + REMAINING)
+        self.assertNotEqual(0, checked.returncode)
+        self.assertIn('<section data-role="task"> names no fixed points', checked.stdout)
+
+    def test_the_skeleton_judges_the_goal_in_its_marks_and_its_result(self):
+        content = re.search(r"<!-- CONTENT START -->(.*?)<!-- CONTENT END -->", self.page.read_text(encoding="utf-8"), re.S)[1]
+        self.assertIn('<li class="mark holds">goal reached</li>', content)
+        result_part = re.search(r'<section data-role="result".*?</section>', content, re.S)[0]
+        self.assertIn("<p><b>Goal reached.</b>", result_part)
 
     def test_the_skill_ships_a_bug_fix_as_the_bug_before_and_the_fix_after(self):
         skill = (VDOC.parent.parent / "skills" / "pr-proof" / "SKILL.md").read_text(encoding="utf-8")
@@ -140,7 +152,7 @@ class ProofKind(ProofPage, unittest.TestCase):
         self.assertIn('WARN  <section data-role="result"> has 4 list items outside its evidence (max 3): keep the ones that matter', checked.stdout)
 
     def test_check_warns_when_the_prose_of_the_page_has_more_than_250_words(self):
-        page = HEADER + "".join(sec(r, "<p>" + "word " * 50 + "</p>") for r in ("situation", "task", "action", "result", "remaining"))
+        page = HEADER + "".join(sec(r, "<p>" + "word " * 50 + '</p><ul class="leads"><li>x</li></ul>') for r in ("situation", "task", "action", "result", "remaining"))
         checked = self.check(page)
         self.assertEqual(0, checked.returncode, checked.stdout)
         self.assertRegex(checked.stdout, r"WARN  the page has \d+ words of prose outside its evidence \(max 250\): a proof is read in a minute; the reader asks for the rest")

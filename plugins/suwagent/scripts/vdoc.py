@@ -449,13 +449,14 @@ def still_problems(page_dir, sources):
     return errors, []
 
 
-def goal_problems(body):
-    """An error when a goal section names no fixed points: the goal alone leaves the reader nothing to check the rest
-    against (rules/goal-first.md)."""
-    goal = next((m[2] for m in SECTION_RE.finditer(body) if attrs(m[1]).get("data-role") == "goal"), None)
+def goal_problems(body, kind):
+    """An error when the goal part names no fixed points: the goal alone leaves the reader nothing to check the rest
+    against (rules/goal-first.md). A proof's goal part is its task."""
+    role = "task" if kind == "proof" else "goal"
+    goal = next((m[2] for m in SECTION_RE.finditer(body) if attrs(m[1]).get("data-role") == role), None)
     if goal is None or FIXED_RE.search(goal):
         return []
-    return ['<section data-role="goal"> names no fixed points: after the goal sentence list what cannot change as'
+    return [f'<section data-role="{role}"> names no fixed points: after the goal sentence list what cannot change as'
             ' blocks/goal.md shows (a recap: the rules and decisions held or broken, as blocks/checks.md)']
 
 
@@ -552,7 +553,7 @@ def cmd_check(a):
             warns.append(f'no <section data-role="{role}">; fine only when the {kind} truly has nothing for it')
     if kind in ORDER and not legacy:
         errors += order_problems(kind, ordered)
-    errors += goal_problems(body)
+    errors += goal_problems(body, kind)
     if kind == "prototype":
         errors += prototype_problems(body)
     if kind == "roadmap":

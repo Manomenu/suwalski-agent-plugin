@@ -33,7 +33,9 @@ shows it is not, as `hooks/context/method.md` says), and published as an artifac
 
 Four things, and every rule below serves one of them:
 
-1. **STAR order**: situation, task, action, result, what remains. Always, all visible.
+1. **STAR order, judged by its goal**: situation, task, action, result, what remains. Always, all visible.
+   The task names the goal and the fixed points the change touches; the result says whether the goal is reached
+   and the fixed points held.
 2. **You see how it looks** (`show-it.md`).
 3. **The text is light** (`light-text.md`).
 4. **The rest is a conversation** (`details-on-request.md`).
@@ -73,21 +75,25 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
 "What changed", "Result", "What remains").
 
 1. **Header**: `doc-kind` "PR proof", the outcome as the title, and right under it the state marks
-   (`blocks/marks.md`): the gate (`gate 11/11` as `holds`, `broken`, or `unchecked` with the reason
+   (`blocks/marks.md`): the goal (`goal reached` as `holds`, `goal partly reached` as `waits`, `goal not reached` as
+   `broken`), the gate (`gate 11/11` as `holds`, `broken`, or `unchecked` with the reason
    when CI has not proven it), the review path (`ordinary`, or `careful: <what it touches, in words>`, such as
    `careful: login`, when the change touches the always-careful list: login and permissions, payments, data migrations,
    code without characterization tests, and what the project's AGENTS.md adds under Review)
    and how many things remain (`nothing remains` / `2 remain`).
 2. `situation`: what went wrong or was missing, as the user or client met it, with one
    concrete example.
-3. `task`: the goal, what the user gets, as 1-3 promises, and one grey line of what was fixed only
-   when it shaped the change (`goal-first.md`).
+3. `task`: the goal, what the user gets, as its heading (one sentence under it only when needed), then the fixed points the change touches and
+   kept to, at most 3 leads (`blocks/leads.md`): a hard limit, a decision or a requirement, in the user's words, its
+   grey note saying where it comes from (a measurement, the docs, a contract, the owner's decision, a spec). A fixed
+   point nobody would miss is left out (`goal-first.md`).
 4. `action`: what changed, at most 3 bullets, each named by its behaviour, then the skeleton's
    before/after of what the change is about, filled as `show-it.md` says. A spec that was
    added or changed, or how the criteria are checked, is at most one sentence here, never a
    section of its own.
-5. `result`: the evidence, by kind of change; each piece is opened by one short sentence
-   saying what it shows:
+5. `result`: first the verdict, one sentence: the goal reached, partly or not, by what the evidence shows,
+   and whether the fixed points of the task held (a broken one is named, and goes into `remaining` too). Then the
+   evidence, by kind of change; each piece is opened by one short sentence saying what it shows:
    - UI: a before/after (`blocks/before-after.md`) per screen that changed (screenshot, and the
      video of the e2e test that walks it);
    - behaviour: one real interaction as `steps` (`blocks/steps.md`), the same steps before and

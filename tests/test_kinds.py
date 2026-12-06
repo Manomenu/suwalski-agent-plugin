@@ -90,6 +90,7 @@ class GoalFirst(unittest.TestCase):
         task = re.search(r'data-role="task".*?</section>', content, re.S)[0]
         self.assertIn("<h2>Goal:", task)
         self.assertIn("rules/goal-first.md", task)
+        self.assertIn('<ul class="leads">', task)
 
     def test_a_goal_without_fixed_points_fails(self):
         root, page, _ = new_page("plan")
