@@ -67,8 +67,8 @@ skeleton's placeholders:
 5. The last line: what can be asked for (another variant, a mix, the dark theme, the narrow width).
 
 Then check, publish and register as authoring.md says. The page is a working page of one task: it goes in
-`docs/visual/prototype/`, gitignored with the plan, recap and PR proof pages (recommend the line as authoring.md says
-when `git check-ignore` says it is not).
+`docs/visual/prototype/`, gitignored with the plan, recap and PR proof pages (add the line when `git check-ignore`
+says it is not, as `hooks/context/method.md` says).
 
 ## 6. After the pick
 

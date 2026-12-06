@@ -25,8 +25,8 @@ the current branch against `master`: the gate mark in the header then says `unch
 from the branch's last green CI run, or, with none, says in one line that it is not proven yet).
 
 Like a recap, the page is a working page of one task: a local `.html` in
-`docs/visual/proof/`, gitignored (recommend the line as authoring.md says when `git check-ignore`
-shows it is not), and published as an artifact in `artifact` mode.
+`docs/visual/proof/`, gitignored (add the line when `git check-ignore`
+shows it is not, as `hooks/context/method.md` says), and published as an artifact in `artifact` mode.
 
 ## What the owner expects of every proof page
 
