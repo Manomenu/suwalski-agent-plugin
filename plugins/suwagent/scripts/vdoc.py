@@ -40,7 +40,7 @@ from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "shared" / "template.html"
 SKELETONS = TEMPLATE.parent / "kinds"  # <kind>.html: the content a new page of that kind starts from
-KINDS = ("spec", "plan", "recap", "proof", "prototype")
+KINDS = ("spec", "plan", "recap", "proof", "prototype", "roadmap")
 LABELS = {"proof": "PR proof"}  # nav link text where capitalize() would read wrong
 BOARD = "board"
 REGISTRY = "claude-artifacts.md"
@@ -69,16 +69,20 @@ EXPECTED = {
     "recap": ["goal", "done", "decided", "remaining"],
     "proof": ["situation", "task", "action", "result", "remaining"],
     "prototype": ["goal", "variants", "pick"],
+    "roadmap": ["goal", "road"],
 }
 REQUIRED = {"proof": ("situation", "task", "action", "result", "remaining"),
             "recap": ("goal", "done", "decided", "remaining"), "plan": ("goal", "approach", "choices"),
-            "prototype": ("goal", "variants", "pick")}
+            "prototype": ("goal", "variants", "pick"), "roadmap": ("goal", "road")}
 # Every page but the proof opens with its goal and what is fixed (rules/goal-first.md). A proof page is one story in
 # STAR order, light enough to read in a minute; a recap judges the goal, then answers what is done, what was decided
 # without the owner and what is left for them, with how things connect between the middle two when they do.
 ORDER = {"proof": REQUIRED["proof"], "recap": ("goal", "done", "links", "decided", "remaining"),
          "plan": ("goal", "approach", "choices", "open"),
-         "prototype": REQUIRED["prototype"]}
+         "prototype": REQUIRED["prototype"], "roadmap": ("goal", "road", "open")}
+# A roadmap is the goals only, in a fixed order: the reached ones, the one we are at, the next, and the rest unordered.
+ROAD_STATES = ("done", "now", "next", "later")
+ROAD_ITEM_RE = re.compile(r'<li\b[^>]*\bclass="(done|now|next|later)"')
 FIXED_RE = re.compile(r'<ul\b[^>]*\bclass="[^"]*\b(?:leads|checks)\b')
 # A prototype shows a few real looks of one screen side by side for the owner to pick from: fewer is no choice, more is
 # no longer looked at.
@@ -455,6 +459,21 @@ def goal_problems(body):
             ' blocks/goal.md shows (a recap: the rules and decisions held or broken, as blocks/checks.md)']
 
 
+def roadmap_problems(body):
+    """Errors of a roadmap: its goals in the order reached, now, next, later, with exactly one goal we are at."""
+    road = next((m[2] for m in SECTION_RE.finditer(body) if attrs(m[1]).get("data-role") == "road"), "")
+    goals = re.search(r'<ol\b[^>]*\bclass="road"[^>]*>(.*)</ol>', road, re.S)
+    states = ROAD_ITEM_RE.findall(goals[1]) if goals else []
+    errors = []
+    if not states:
+        return ['<section data-role="road"> has no <ol class="road"> of goals: one <li> per goal, as blocks/road.md shows']
+    if states.count("now") != 1:
+        errors.append(f'the road has {states.count("now")} goals marked "now" (wanted 1): mark the one goal we are working towards')
+    if states != sorted(states, key=ROAD_STATES.index):
+        errors.append(f"the road's goals come in this order: done, now, next, later (found: {', '.join(states)})")
+    return errors
+
+
 def prototype_problems(body):
     """Errors of a prototype page: 3-5 variants, each a real screen (a picture or a recording, never a sketch), and one
     question to pick from them with one option per variant."""
@@ -536,6 +555,8 @@ def cmd_check(a):
     errors += goal_problems(body)
     if kind == "prototype":
         errors += prototype_problems(body)
+    if kind == "roadmap":
+        errors += roadmap_problems(body)
     if kind == "proof":
         proof_errors, proof_warns = proof_problems(body)
         errors += proof_errors

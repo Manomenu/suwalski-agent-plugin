@@ -314,7 +314,7 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); back
 [data-kind="board"] main > section { padding-bottom: 22px; }
 /* every page kind is calm: one narrow column read top to bottom, state marks in the header; no cards, no side navigation;
    neutral greys, colour only on the state marks (.mark.holds / .waits / .broken), links and the before/after captions of media */
-:is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"], [data-kind="prototype"]) {
+:is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"], [data-kind="prototype"], [data-kind="roadmap"]) {
   & .layout { max-width: 808px; }
   & .doc-head { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin-bottom: 28px; }
   & .doc-kind { background: none; color: var(--muted); padding: 0; border-radius: 0; font-weight: 600; letter-spacing: .08em; }
@@ -338,15 +338,50 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); back
   & .feedback-bar button.primary { background: var(--card); color: var(--ink); border-color: var(--line); font-weight: 400; }
 }
 /* the comment button of a spec or a plan sits quietly at the right of its heading */
-:is([data-kind="spec"], [data-kind="plan"]) main > section > h2:first-child { padding-right: 120px; }
-:is([data-kind="spec"], [data-kind="plan"]) .sec-comment-btn { top: -2px; right: 0; background: none; border-color: transparent; }
-:is([data-kind="spec"], [data-kind="plan"]) .sec-comment-btn:hover { border-color: var(--line); color: var(--ink); }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) main > section > h2:first-child { padding-right: 120px; }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) .sec-comment-btn { top: -2px; right: 0; background: none; border-color: transparent; }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) .sec-comment-btn:hover { border-color: var(--line); color: var(--ink); }
 [data-kind="proof"] main > section[data-role="result"] { border-top: 1px solid var(--line); padding-top: 26px; }
 /* a prototype's variant (shared/blocks/variant.md): its idea above, read first, then the real screen at the column's width */
 .variant { margin: 0 0 32px; }
 [data-kind] .variant figcaption { color: var(--ink); font-size: 1rem; margin: 0 0 .6em; }
 .variant figcaption .note { display: block; color: var(--muted); font-size: .9rem; margin-top: .15em; }
 .variant img, .variant video { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+/* roadmap (shared/blocks/route.md, road.md): the goals in a fixed order, reached ones green, the current one ringed */
+.route { list-style: none; padding: 0; margin: 8px 0 30px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.route li { position: relative; text-align: center; padding: 0 6px; font-size: .9rem; line-height: 1.3; }
+.route li + li::before { content: ""; position: absolute; right: 50%; width: 100%; top: 15px; border-top: 3px dashed var(--line); }
+.route li.done + li::before { border-top: 3px solid var(--ok); }
+.route .pin { position: relative; z-index: 1; display: block; width: 32px; height: 32px; margin: 0 auto 8px; border-radius: 50%; background: var(--paper); border: 3px solid var(--muted); }
+.route .done .pin { background: var(--ok); border-color: var(--ok); }
+.route .now .pin { border-color: var(--accent); box-shadow: 0 0 0 6px var(--accent-soft); }
+.route .now .pin::after { content: ""; display: block; width: 12px; height: 12px; margin: 7px auto; border-radius: 50%; background: var(--accent); }
+.route .later .pin { border-style: dashed; }
+.route b { display: block; }
+.route small { color: var(--muted); }
+.route .now small { color: var(--accent); font-weight: 600; }
+@media (max-width: 520px) { .route li { font-size: .8rem; } .route small { display: none; } }
+.road { list-style: none; padding: 0; margin: 0; }
+.road > li { position: relative; padding: 0 0 26px 44px; }
+.road > li::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: 0; border-left: 3px solid var(--line); }
+.road > li.done::before { border-left-color: var(--ok); }
+.road > li.next::before { border-left-style: dashed; }
+.road > li:last-child::before { display: none; }
+.road .dot { position: absolute; left: 2px; top: 2px; width: 25px; height: 25px; border-radius: 50%; background: var(--paper); border: 3px solid var(--muted); }
+.road .done .dot { background: var(--ok); border-color: var(--ok); }
+.road .now .dot { border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+.road .later .dot { border-style: dashed; }
+.road .state { font-size: .82rem; font-weight: 600; color: var(--muted); }
+.road .done .state { color: var(--ok); } .road .now .state { color: var(--accent); }
+.road h3 { font-size: 1.2rem; margin: .15em 0 .4em; text-wrap: balance; }
+.road p { margin: .3em 0; }
+.road .lbl { color: var(--muted); }
+.road .refs { font-size: .88rem; margin-top: .5em; }
+.road .refs a { margin-right: 1em; white-space: nowrap; }
+.road ul.ideas { list-style: none; padding: 0; margin: .4em 0 0; }
+.road ul.ideas li { padding: 7px 0; border-top: 1px solid var(--line); }
+.road ul.ideas li:first-child { border-top: 0; }
+.road ul.ideas small { display: block; color: var(--muted); }
 /* recap blocks (shared/blocks/): lead lists, numbered actions, a who-does-what sequence, link rows;
    their text is page-text size, and on a phone they stack instead of shrinking */
 .leads { list-style: none; margin: 0; padding: 0; }
@@ -653,7 +688,7 @@ document.querySelectorAll("main table:not(.code)").forEach(tb => { if (!tb.paren
 
 const board = root.dataset.kind === "board";
 /* the owner comments section by section on what he approves: a spec and a plan */
-const commentable = ["spec", "plan"].includes(root.dataset.kind);
+const commentable = ["spec", "plan", "roadmap"].includes(root.dataset.kind);
 
 /* every section gets an id: the key of its comment */
 const secs = [...document.querySelectorAll("main > section")];

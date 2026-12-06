@@ -7,7 +7,7 @@ PLUGIN = Path(__file__).resolve().parent.parent / "plugins" / "suwagent"
 CONTEXT = "hooks/context/"
 PAGE_RULES = "shared/rules/"
 RULES = {
-    "which pages are committed and which are gitignored": ("Only the final spec is committed", CONTEXT + "method.md"),
+    "which pages are committed and which are gitignored": ("Only the final spec and the roadmap are committed", CONTEXT + "method.md"),
     "the agent never runs the full gate": ("An agent never runs the full gate itself", CONTEXT + "method.md"),
     "do not offer again after a no": ("don't offer it again for that task", CONTEXT + "visual-workflow.md"),
     "first principles over the usual way": ("which wins only on its merits", CONTEXT + "working-with-user.md"),

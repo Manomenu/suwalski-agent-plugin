@@ -83,7 +83,7 @@ and find what no item asked for. Every difference is one entry:
   none can be found, say the reason is unknown in a `callout assumption`; never invent one;
 - **impact**: what it changes for a user, a caller, the data or compatibility, and whether a criterion
   now fails (a `fail` needs the test, command or `file:line` that shows it);
-- **recommendation**: `keep` (better; update the spec), `fix` (change the code to match the spec),
+- **recommendation**, judged by the goal of the spec (`goal-first.md`): `keep` (better; update the spec), `fix` (change the code to match the spec),
   or `decide` (a real trade-off that is the user's call).
 
 Leave out what changes no behaviour or decision: a renamed private helper, a file split, steps in

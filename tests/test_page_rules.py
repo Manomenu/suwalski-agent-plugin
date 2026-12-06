@@ -12,7 +12,7 @@ from test_skills import as_shell_path
 PLUGIN = Path(__file__).resolve().parent.parent / "plugins" / "suwagent"
 RULES = PLUGIN / "shared" / "rules"
 RULE_FILES = ("light-text.md", "linear-page.md", "show-it.md", "details-on-request.md", "goal-first.md")
-PAGE_SKILLS = ("pr-proof", "visual-spec", "visual-plan", "visual-recap", "prototype-ui")
+PAGE_SKILLS = ("pr-proof", "visual-spec", "visual-plan", "visual-recap", "prototype-ui", "visual-roadmap")
 POINTER = "Before writing any visual page, read the rule files in"
 
 

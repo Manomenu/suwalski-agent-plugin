@@ -40,7 +40,7 @@ def tracked_text_files():
 
 class Skeletons(unittest.TestCase):
     def test_every_kind_has_a_skeleton_whose_comments_name_only_block_files_that_exist(self):
-        for kind in ("spec", "plan", "recap", "proof", "prototype"):
+        for kind in ("spec", "plan", "recap", "proof", "prototype", "roadmap"):
             with self.subTest(kind=kind):
                 skeleton = SHARED / "kinds" / f"{kind}.html"
                 comments = " ".join(re.findall(r"<!--(.*?)-->", skeleton.read_text(encoding="utf-8"), re.S))
@@ -77,7 +77,7 @@ class Skeletons(unittest.TestCase):
 
 class GoalFirst(unittest.TestCase):
     def test_every_kind_but_the_proof_opens_with_its_goal_and_fixed_points(self):
-        for kind in ("spec", "plan", "recap", "prototype"):
+        for kind in ("spec", "plan", "recap", "prototype", "roadmap"):
             with self.subTest(kind=kind):
                 _, _, content = new_page(kind)
                 self.assertEqual("goal", ROLE_RE.findall(content)[0])
@@ -113,8 +113,8 @@ class GoalFirst(unittest.TestCase):
 class CalmColumnWithComments(unittest.TestCase):
     def test_every_kind_is_calm_and_only_spec_and_plan_get_comment_buttons(self):
         template = (SHARED / "template.html").read_text(encoding="utf-8")
-        self.assertIn(':is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"], [data-kind="prototype"]) {', template)
-        self.assertIn('const commentable = ["spec", "plan"].includes(root.dataset.kind);', template)
+        self.assertIn(':is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"], [data-kind="prototype"], [data-kind="roadmap"]) {', template)
+        self.assertIn('const commentable = ["spec", "plan", "roadmap"].includes(root.dataset.kind);', template)
         self.assertIn("if (!h || !commentable) return;", template)
         self.assertIn("document.body.append(bar)", template, "the feedback bar stays")
 
@@ -153,7 +153,8 @@ class BlockFilesOnly(unittest.TestCase):
             self.assertIn(kept, text)
 
     def test_every_skill_that_writes_a_page_points_to_its_skeleton(self):
-        for skill, kind in (("visual-spec", "spec"), ("visual-plan", "plan"), ("visual-recap", "recap"), ("pr-proof", "proof")):
+        for skill, kind in (("visual-spec", "spec"), ("visual-plan", "plan"), ("visual-recap", "recap"), ("pr-proof", "proof"),
+                            ("visual-roadmap", "roadmap")):
             with self.subTest(skill=skill):
                 text = (PLUGIN / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
                 self.assertIn(f"${{CLAUDE_PLUGIN_ROOT}}/shared/kinds/{kind}.html", text)
