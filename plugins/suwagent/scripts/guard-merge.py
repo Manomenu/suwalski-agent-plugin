@@ -3,20 +3,31 @@
 
 Reads the hook input JSON on stdin. When the command merges into master/main or force-pushes, prints the
 permission decision "ask" (Claude Code shows the reason and asks the user); otherwise prints nothing and
-exits 0, so the normal permission flow applies. It never denies and never fails the tool call: any error
-in this script ends in exit 0 with no output.
+exits 0, so the normal permission flow applies. When the command turns auto-merge on (`gh pr merge --auto`),
+the answer also tells the agent to start merge-watch.py in the background, so a pull request GitHub cannot
+merge does not wait unseen. It never denies and never fails the tool call: any error in this script ends in
+exit 0 with no output.
 """
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 
 MAIN = ("master", "main")
+WATCH_NOW = ("Auto-merge only waits; nothing tells anyone when GitHub cannot merge. Once this command has run, start "
+             "the watch in the background (run_in_background) and keep the pull request until it says merged: {line}  "
+             "It ends with one line: merged, or what stops the merge and the fix. Fix it yourself (merge the base in "
+             "and resolve a conflict, fix a red check, push), start the watch again, and ask the owner only for what "
+             "you cannot fix.")
 REASON = "The owner approves every merge into the main branch and every force-push; ask them first."
 WRAPPERS = {"sudo", "command", "time", "nohup", "exec", "env", "nice", "builtin"}
 SHELLS = {"bash", "sh", "zsh", "dash"}
 PUSH_VALUE_OPTIONS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
+WATCH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "merge-watch.py")
+GH_VALUE_OPTIONS = {"-R", "--repo", "-t", "--subject", "-b", "--body", "-F", "--body-file", "--match-head-commit",
+                    "-A", "--author-email"}
 HEREDOC_RE = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][\w]*)\1")
 
 
@@ -144,9 +155,27 @@ def push_problem(args, branch):
     return None
 
 
+def auto_merge_watch(before, args, cwd):
+    """`before` are gh's words before `pr merge`, `args` the words after it. When they turn auto-merge on, the
+    shell line that watches the pull request until it is merged; else None."""
+    if "--auto" not in args or "--disable-auto" in args:
+        return None
+    repo, positional, words, i = [], [], before + args, 0
+    while i < len(words):
+        if words[i] in GH_VALUE_OPTIONS and i + 1 < len(words):
+            if words[i] in ("-R", "--repo"):
+                repo = ["-R", words[i + 1]]
+            i += 1
+        elif i >= len(before) and not words[i].startswith("-"):
+            positional.append(words[i])
+        i += 1
+    return " ".join(["cd", shlex.quote(cwd), "&&", "python3", shlex.quote(WATCH),
+                     *map(shlex.quote, positional[:1] + repo)])
+
+
 def scan(commands, cwd, branch_of, depth=0):
-    """Return the reason to ask for the first dangerous command, else None. `cwd` and the branch follow `cd`,
-    `git -C` and `git checkout/switch` earlier in the line."""
+    """Return (the reason to ask for the first dangerous command, the watch line when it turns auto-merge on),
+    or None. `cwd` and the branch follow `cd`, `git -C` and `git checkout/switch` earlier in the line."""
     state = {"cwd": cwd, "branch": None}
 
     def branch():
@@ -172,9 +201,12 @@ def scan(commands, cwd, branch_of, depth=0):
                 if found:
                     return found
         elif head in ("gh", "glab"):
-            rest = words[1:7]
-            if any(rest[k:k + 2] in (["pr", "merge"], ["mr", "merge"]) for k in range(len(rest))):
-                return "merge"
+            rest = words[1:]
+            for k in range(min(len(rest), 6)):
+                if rest[k:k + 2] == ["pr", "merge"] and head == "gh":
+                    return "merge", auto_merge_watch(rest[:k], rest[k + 2:], state["cwd"])
+                if rest[k:k + 2] in (["pr", "merge"], ["mr", "merge"]):
+                    return "merge", None
         elif head == "git":
             rest, cwd_here = words[1:], state["cwd"]
             while rest and rest[0].startswith("-"):
@@ -190,10 +222,10 @@ def scan(commands, cwd, branch_of, depth=0):
             if sub == "push":
                 found = push_problem(args, current)
                 if found:
-                    return found
+                    return found, None
             elif sub == "merge":
                 if current in MAIN and not any(a in ("--abort", "--quit", "--continue") for a in args):
-                    return "merge into the main branch"
+                    return "merge into the main branch", None
             elif sub in ("checkout", "switch") and cwd_here == state["cwd"]:
                 names = [a for a in args[:args.index("--")] if not a.startswith("-")] if "--" in args else \
                     [a for a in args if not a.startswith("-")]
@@ -202,18 +234,30 @@ def scan(commands, cwd, branch_of, depth=0):
     return None
 
 
-def decide(command, cwd, branch_of=current_branch):
-    """The reason to ask for `command`, or None to let it pass."""
+def judge(command, cwd, branch_of=current_branch):
+    """(the reason to ask for `command`, the watch line when it turns auto-merge on), or None to let it pass."""
     try:
         commands = split_commands(drop_heredoc_bodies(command))
     except ValueError:
         # Could not parse it: fall back to the plain text, still asking only for the clear cases.
         if re.search(r"\b(gh\s+pr\s+merge|glab\s+mr\s+merge)\b", command):
-            return "merge"
+            return "merge", None
         if re.search(r"\bgit\b.*\bpush\b.*(--force|\s-f\b)", command):
-            return "force-push"
+            return "force-push", None
         return None
     return scan(commands, cwd, branch_of)
+
+
+def decide(command, cwd, branch_of=current_branch):
+    """The reason to ask for `command`, or None to let it pass."""
+    found = judge(command, cwd, branch_of)
+    return found and found[0]
+
+
+def watch_line(command, cwd, branch_of=current_branch):
+    """The shell line that watches the pull request `command` turns auto-merge on for, or None."""
+    found = judge(command, cwd, branch_of)
+    return found and found[1]
 
 
 def main():
@@ -222,10 +266,12 @@ def main():
         if data.get("tool_name") != "Bash":
             return
         command = (data.get("tool_input") or {}).get("command") or ""
-        why = decide(command, data.get("cwd") or os.getcwd())
-        if why:
-            print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
-                                                     "permissionDecisionReason": REASON}}))
+        found = judge(command, data.get("cwd") or os.getcwd())
+        if found:
+            output = {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": REASON}
+            if found[1]:
+                output["additionalContext"] = WATCH_NOW.format(line=found[1])
+            print(json.dumps({"hookSpecificOutput": output}))
     except Exception:
         pass
 

@@ -92,6 +92,20 @@ class Parsing(unittest.TestCase):
         self.assertFalse(asks("echo 'oops; git status"))
 
 
+class AutoMergeIsWatched(unittest.TestCase):
+    def test_turning_auto_merge_on_names_the_watch_of_that_pull_request(self):
+        repo = SCRIPT.parent
+        line = guard.watch_line(f"cd {repo} && gh -R o/r pr merge 17 --auto --merge --body 'a b'", "/tmp", lambda cwd: "f")
+        self.assertTrue(line.startswith(f"cd {repo} && python3 "), line)
+        self.assertTrue(line.endswith("merge-watch.py 17 -R o/r"), line)
+        self.assertTrue(guard.watch_line("gh pr merge --auto", "/tmp", lambda cwd: "f").endswith("merge-watch.py"))
+
+    def test_a_merge_without_auto_or_turning_it_off_names_no_watch(self):
+        for command in ("gh pr merge 3 --squash", "gh pr merge --disable-auto 3", "glab mr merge 4 --auto", "git status"):
+            with self.subTest(command=command):
+                self.assertFalse(guard.watch_line(command, "/tmp", lambda cwd: "f"))
+
+
 class AsHook(unittest.TestCase):
     def run_hook(self, payload, raw=None):
         run = subprocess.run([sys.executable, str(SCRIPT)], input=raw if raw is not None else json.dumps(payload),
@@ -105,6 +119,15 @@ class AsHook(unittest.TestCase):
         self.assertEqual("PreToolUse", decision["hookEventName"])
         self.assertEqual("ask", decision["permissionDecision"])
         self.assertIn("owner approves every merge", decision["permissionDecisionReason"])
+
+    def test_turning_auto_merge_on_also_tells_the_agent_to_start_the_watch(self):
+        out = json.loads(self.run_hook({"tool_name": "Bash", "cwd": "/tmp", "tool_input": {"command": "gh pr merge 12 --auto"}}))
+        decision = out["hookSpecificOutput"]
+        self.assertEqual("ask", decision["permissionDecision"])
+        self.assertIn("run_in_background", decision["additionalContext"])
+        self.assertIn("merge-watch.py 12", decision["additionalContext"])
+        plain = json.loads(self.run_hook({"tool_name": "Bash", "cwd": "/tmp", "tool_input": {"command": "gh pr merge 12"}}))
+        self.assertNotIn("additionalContext", plain["hookSpecificOutput"])
 
     def test_silent_for_a_read_another_tool_and_garbage(self):
         self.assertEqual("", self.run_hook({"tool_name": "Bash", "cwd": "/tmp", "tool_input": {"command": "git log"}}))
