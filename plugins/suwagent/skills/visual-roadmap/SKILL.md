@@ -1,6 +1,6 @@
 ---
 name: visual-roadmap
-description: Keep a project's roadmap of goals as one living visual page: where it is heading and what is fixed, then the goals only, each an outcome for the user and never a task, in a fixed order (reached, the one we are at, the next, the later ideas unordered), drawn as a line at a glance and a vertical road. Written when the owner asks for a roadmap, and updated in the same change whenever a goal is reached or the order changes; every new task serves the goal we are at.
+description: Keep a project's roadmap of goals as one living visual page: where it is heading and what is fixed, then the goals only, each an outcome for the user and never a task, in a fixed order (reached, the one we are at, the next, the later ideas unordered), each written once on a vertical road. Written when the owner asks for a roadmap, and updated in the same change whenever a goal is reached or the order changes; every new task serves the goal we are at.
 when_to_use: The owner asks for a roadmap, "mapa drogi", "roadmapa", "jakie mamy cele", "co dalej", "dokąd zmierzamy"; or a task reaches a goal of the project's roadmap, or the owner changes the order of its goals.
 argument-hint: "[what to change: a goal reached, a new goal, a new order]"
 ---
@@ -50,7 +50,7 @@ Create it with `vdoc.py new roadmap roadmap` and replace the skeleton's placehol
 
 1. **Header**: where we are in one line as the title, the date it is as of, the state marks.
 2. `goal`, titled "Dokąd i co stałe": the destination and the project's fixed choices (`goal-first.md`).
-3. `road`, titled "Cele po kolei": the line at a glance (`blocks/route.md`), then one item per goal (`blocks/road.md`).
+3. `road`, titled "Cele po kolei": one item per goal (`blocks/road.md`), each goal written once on the page.
 4. `open` (optional): what would change the order.
 5. The last line: what can be asked for.
 

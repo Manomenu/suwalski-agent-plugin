@@ -23,7 +23,7 @@ class RoadmapKind(unittest.TestCase):
     def test_a_new_roadmap_lays_out_where_to_then_the_road_and_passes(self):
         root, page, content = new_page("roadmap")
         self.assertEqual(["goal", "road"], ROLE_RE.findall(content))
-        self.assertIn('<ol class="route"', content)
+        self.assertNotIn('class="route"', content, "each goal is written once, on the road")
         self.assertIn('<ol class="road">', content)
         checked = vdoc("check", str(page), cwd=root)
         self.assertEqual(0, checked.returncode, checked.stdout)
