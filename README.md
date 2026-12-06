@@ -198,12 +198,13 @@ limit-guard needs a one-time `/suwagent:limit-guard setup`, which adds the statu
 
 ## What is enforced, measured and cleaned
 
-Some of the working agreement is code, not a request to the model. Two hooks and a read-only agent
+Some of the working agreement is code, not a request to the model. Two hooks, a watch script and a read-only agent
 (`hooks/hooks.json`, `scripts/`, `agents/`), each with unit tests:
 
 | Mechanism | What it does |
 | :- | :- |
-| `guard-merge.py`, PreToolUse on Bash | `gh pr merge`, `glab mr merge`, `git merge` on `master`/`main`, a push to `master`/`main` and any force-push (`--force`, `-f`, `--force-with-lease`, `+ref`) make Claude Code **ask you**, with one sentence of reason. Reads (`git log`, `gh pr view`) and everything else pass untouched. |
+| `guard-merge.py`, PreToolUse on Bash | `gh pr merge`, `glab mr merge`, `git merge` on `master`/`main`, a push to `master`/`main` and any force-push (`--force`, `-f`, `--force-with-lease`, `+ref`) make Claude Code **ask you**, with one sentence of reason. Reads (`git log`, `gh pr view`) and everything else pass untouched. `gh pr merge --auto` also hands the agent the line that starts `merge-watch.py` in the background. |
+| `merge-watch.py`, started by the agent after `gh pr merge --auto` | Watches the pull request until GitHub merged it. A conflict, a red check, auto-merge turned off, or ten minutes with nothing running and no merge end it with one line saying what stops the merge and the fix, so the agent fixes it and watches again instead of leaving it to wait unseen. A branch only behind its base is updated and the watch goes on. |
 | `stop-visual-check.py`, Stop | A page in `docs/visual/<kind>/` that is new or changed and fails `vdoc.py check` does not end the turn: the problems and the fix go back to the agent, once per stop. Nothing happens outside a git repository or when no page changed. |
 | `reviewer` agent | The subagent of `agent-review` has an allowlist of tools without Edit, Write and NotebookEdit. It can only report. |
 | Tests of this repository | A rule stated in two plugin files, and a README that names a skill that is gone, misses one or counts wrong, fail the build. |
@@ -317,6 +318,7 @@ plugins/suwagent/
   scripts/limits.py                 status line tap and usage check for limit-guard
   scripts/session-context.sh        prints the working agreement, part by part
   scripts/guard-merge.py            PreToolUse: ask before a merge or a force-push
+  scripts/merge-watch.py            keeps a pull request with auto-merge on until it is merged
   scripts/stop-visual-check.py      Stop: a failing visual page does not end the turn
   hooks/hooks.json                  SessionStart, PreToolUse, Stop
   hooks/context/*.md                the working agreement
