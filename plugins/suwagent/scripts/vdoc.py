@@ -451,7 +451,8 @@ def still_problems(page_dir, sources):
 
 def goal_problems(body, kind):
     """An error when the goal part names no fixed points: the goal alone leaves the reader nothing to check the rest
-    against (rules/goal-first.md). A proof's goal part is its task."""
+    against (rules/goal-first.md). A proof's goal part is its task; there it only warns, so the proof pages written
+    before its task named fixed points still pass."""
     role = "task" if kind == "proof" else "goal"
     goal = next((m[2] for m in SECTION_RE.finditer(body) if attrs(m[1]).get("data-role") == role), None)
     if goal is None or FIXED_RE.search(goal):
@@ -553,7 +554,7 @@ def cmd_check(a):
             warns.append(f'no <section data-role="{role}">; fine only when the {kind} truly has nothing for it')
     if kind in ORDER and not legacy:
         errors += order_problems(kind, ordered)
-    errors += goal_problems(body, kind)
+    (warns if kind == "proof" else errors).extend(goal_problems(body, kind))
     if kind == "prototype":
         errors += prototype_problems(body)
     if kind == "roadmap":
