@@ -41,7 +41,8 @@ default also a private claude.ai artifact you can open and comment on from any d
 
 Every page opens goal first: the goal as an outcome for you, what is fixed (a measurement, the docs, a contract, your
 decision) with where it comes from, and what was questioned and removed; only then how. A recap judges whether the work
-reached its goal or came closer, and which fixed rules and decisions held. The PR proof keeps it to its task part.
+reached its goal or came closer, and which fixed rules and decisions held; the PR proof does the same in one line
+of its result, under the goal and fixed points of its task part.
 
 `/suwagent:visual-spec` first reads the living specs and routes each acceptance criterion on its own (a new spec, an existing spec, an edit or removal of an existing criterion, or nowhere), in a line of chat, so a feature's criteria don't all land in one new file by default; it waits only when a criterion would change or remove an existing promise. When `/suwagent:visual-spec` has written a spec, it checks it before the hand-off:
 are the guardrails of its criteria at the public boundary and worth their cost, does its prose repeat a

@@ -18,4 +18,5 @@ as leads whose grey note says where it comes from, and, when something was dropp
 - On a recap the part judges the goal instead: `<p><b>Cel:</b> …</p>`, then one sentence whether it is reached, closer or not
   closer, then the fixed rules and decisions as `checks.md` items with `data-status` `pass` (held) or `fail`
   (broken) and their `evidence`.
-- A PR proof keeps it to its task part: the goal, and at most one line of what was fixed.
+- A PR proof puts it in its task part: the goal and the fixed points the change touches, as leads. Its result then opens
+  with one sentence whether the goal is reached and the fixed points held, naming one that broke.

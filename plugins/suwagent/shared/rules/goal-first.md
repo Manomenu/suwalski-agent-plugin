@@ -15,6 +15,8 @@ The reasoning behind it is `hooks/context/first-principles.md`; where the part s
   from it: what it is and why it loses here. When the page matches it, nothing is said.
 - **A recap judges the goal**: reached, closer or not closer, with what shows it, and each fixed rule or
   decision as held or broken. The work is measured by what it was for, not by how much was done.
-- **A PR proof stays high-level**: its task part is the goal, and the fixed points are one line at most.
+- **A PR proof judges its goal too, and stays high-level**: its task part is the goal and the fixed points the change
+  touches (at most 3, one sentence each), and its result opens with whether the goal is reached and the fixed points
+  held, the same verdict as a mark under the title. No files, no code.
 - **Short, never a form.** A fixed point nobody would miss is left out, and a part with nothing in it
   follows `linear-page.md`.

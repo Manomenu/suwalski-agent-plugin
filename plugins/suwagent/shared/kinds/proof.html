@@ -5,8 +5,10 @@
 <header class="doc-head">
   <span class="doc-kind">PR proof</span>
   <h1>The outcome, in one line</h1>
-  <!-- State marks: blocks/marks.md (the gate, the review path, how many things remain) -->
+  <!-- State marks: blocks/marks.md (the goal, the gate, the review path, how many things remain). The goal mark is
+       "goal reached" (holds), "goal partly reached" (waits) or "goal not reached" (broken). -->
   <ul class="marks">
+    <li class="mark holds">goal reached</li>
     <li class="mark holds">gate N/N</li>
     <li class="mark">ordinary review</li>
     <li class="mark">nothing remains</li>
@@ -20,10 +22,15 @@
 
 <section data-role="task">
   <h2>Goal: what the user gets</h2><!-- pl: Cel: … -->
-  <!-- The goal as an outcome for the user, as one to three promises (rules/goal-first.md). One grey line of what was
-       fixed, only when it shaped the change; nothing more: the proof stays high-level. -->
-  <p>One to three promises.</p>
-  <p class="muted">Fixed: what the change could not alter, and where it comes from.</p>
+  <!-- The heading is the goal, an outcome for the user (rules/goal-first.md); one sentence under it only when the
+       heading needs it. Then the fixed points this change
+       touches and kept to, at most three, as blocks/leads.md: a hard limit, a decision, a requirement, one sentence
+       each in the user's words, its grey note saying where it comes from. No files, no code: the proof stays
+       high-level. -->
+  <p>The promise behind it, in one sentence, only when the heading needs it.</p>
+  <ul class="leads">
+    <li><b>A limit, decision or requirement the change touches.</b><span class="note">Where it comes from</span></li>
+  </ul>
 </section>
 
 <section data-role="action">
@@ -46,6 +53,9 @@
        behaviour or a bug fix, the scenario as blocks/steps.md and the before/after of its recording (for a bug
        fix, before shows the bug); a model's behaviour, an evaluation table (blocks/table.md); a new feature, the
        after only. Each piece opened by one short sentence saying what it shows. -->
+  <!-- It opens with the verdict on the goal: reached, partly or not, in one sentence, and whether the fixed points
+       above held; a broken one is named. -->
+  <p><b>Goal reached.</b> What shows it, in one sentence; the fixed points above held.</p>
   <p>What the evidence below shows.</p>
 </section>
 
