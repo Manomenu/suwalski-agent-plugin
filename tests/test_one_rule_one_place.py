@@ -15,6 +15,7 @@ RULES = {
     "a test must be able to fail": ("Judge it against two imagined edits", CONTEXT + "engineering.md"),
     "what proves a finding": ("A `blocker` needs `ran`", "agents/reviewer.md"),
     "promise only what matters": ("a promise nobody would mind seeing broken is written nowhere", CONTEXT + "method.md"),
+    "a spec and its testing are as light as they can be": ("A spec is as light as it can be, and so is its testing", CONTEXT + "method.md"),
     "the aim of the engineering rules": ("The aim is less code, and better code", CONTEXT + "engineering.md"),
     "use the project's tools before building one": ("Use the project's tools before building one", CONTEXT + "engineering.md"),
     "when a helper enters the project": ("A helper enters the project only when the next task would use it too", CONTEXT + "engineering.md"),

@@ -64,6 +64,8 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
 - **Only promises that matter** (method.md, section 3). Before writing a criterion ask: would the
   owner or a user notice and mind if this broke? If not, leave it out everywhere: no criterion, no
   sentence in the prose, no test with an id. A detail of how it happens to be built is not a promise.
+- **As light as it can be** (method.md, section 3): the fewest criteria and the fewest, cheapest
+  guardrails that hold them. Too detailed and too many end-to-end tests is the usual mistake, not too few.
 - **Every criterion has an id**, `AC-<feature>-<n>` (`AC-export-csv-3`), shown at the start of its
   item. Tests and lint rules name the id, so each criterion can be traced to the guardrails that
   keep it true (`vdoc.py criteria`, and a project's own check when it has one). Write the
@@ -129,7 +131,8 @@ in the hand-off, one line per check.
    test is a cost, not a defect; for each slow one say what makes it slow (a real browser where a
    headless one would do, a real database where the API test could seed less, waiting on timers) and
    whether the criterion is worth that cost: keep it, make it cheaper, or reword or drop the
-   criterion. With no guardrails yet (spec before code), judge the planned kind (e2e, integration,
+   criterion. Then the count: a criterion that only repeats another, or that the first use would catch,
+   is dropped, and criteria of one flow share one end-to-end test. With no guardrails yet (spec before code), judge the planned kind (e2e, integration,
    unit) from the criterion's wording and say it is a forecast.
 2. **Is the text redundant?** Read the prose around the criteria. Cut a passage that restates a
    criterion in other words (the criterion is the promise). A passage that states an observable rule
