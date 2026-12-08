@@ -1,8 +1,8 @@
 ---
 name: pr-proof
-description: Write the PR proof of a pull request, the one page the user reads instead of the diff. It tells the change as a short linear story (situation, task, action, result, what remains) that is read top to bottom in a minute, and leaves the details for the reader to ask about. The result is shown by kind of change: screenshots and video before and after for a UI change, one scenario before and after for a behaviour change, an evaluation table before and after for a model's behaviour, the bug before and the fix after for a bug fix, the behaviour after for a new feature. Recordings come from CI (the recordings artifact of the pull request's CI run, named `proof-media` unless the project's AGENTS.md names another), never from rerunning the tests. A screen CI recorded nothing for is still shown, as the agent's own screenshots of the running product, said to be its own. It refuses a refactor, optimisation, performance or stability change, which has nothing to show.
+description: Write the PR proof of a pull request, the one page the user reads instead of the diff. It tells the change as a short linear story (situation, task, action, result, what remains) that is read top to bottom in a minute, and leaves the details for the reader to ask about. The result is shown by kind of change: screenshots and video before and after for a UI change, one scenario before and after for a behaviour change, an evaluation table before and after for a model's behaviour, the bug before and the fix after for a bug fix, the behaviour after for a new feature. Recordings and screenshots come only from the project's own recorder, run on the branch and on `master`, never from CI's test recordings. With no recorder, the agent's own screenshots of the running product, said to be its own. It refuses a refactor, optimisation, performance or stability change, which has nothing to show.
 when_to_use: Called by the project's ship flow after CI is green and the review is clean; or a developer working by hand asks for the page of a pull request or of the current branch, "pr-proof", "dowód PR", "pokaż przed i po".
-argument-hint: "[pull request number | empty for the current branch's] [recordings: folders of the after and before recordings, or run ids]"
+argument-hint: "[pull request number | empty for the current branch's] [recordings: folders of the after and before recordings]"
 ---
 
 # PR proof
@@ -94,15 +94,15 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
 5. `result`: first the verdict, one sentence: the goal reached, partly or not, by what the evidence shows,
    and whether the fixed points of the task held (a broken one is named, and goes into `remaining` too). Then the
    evidence, by kind of change; each piece is opened by one short sentence saying what it shows:
-   - UI: a before/after (`blocks/before-after.md`) per screen that changed (screenshot, and the
-     video of the e2e test that walks it);
+   - UI: a before/after (`blocks/before-after.md`) per screen that changed (screenshot, and a
+     recording that walks it);
    - behaviour: one real interaction as `steps` (`blocks/steps.md`), the same steps before and
      after, and the before/after of its video;
    - a model's behaviour (a prompt, an agent, a writer): a `table` (`blocks/table.md`) of the evaluation before and
      after (the setup and the number of runs in one line above it), then the checks that guard
      exactly the promised behaviour, run by run; a hand count of real answers when one exists;
-   - bug fix: the scenario as `steps`, the same steps before and after, and the before/after of
-     the test that was red before the fix: before shows the bug, after the fix;
+   - bug fix: the scenario as `steps`, the same steps before and after, with their recordings, and
+     the lines of the test that was red before the fix: before shows the bug, after the fix;
    - new feature: the scenario and its video after only.
    A new feature with a screen also gets a screenshot of each state the scenario passes through.
    Numbers only from runs that happened; name the runs on request, never invent one. Where the
@@ -116,44 +116,26 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
 
 ## Where the recordings come from
 
-No test is run again: the tests already ran once, in CI. A recording the project's own recorder
-makes is not a test run, and it is how a model's real behaviour is shown: a gate runs on stand-in
-models, so CI never records what a real model does.
+Only from the project's own recorder: the command its AGENTS.md names for recordings and screenshots of
+the running product. Never from CI's test recordings (nobody can see anything in them) and never by
+rerunning the tests: the tests already ran once, in CI.
 
-**Handed-over recordings win over searching.** When the caller (the project's ship flow, or the
-user) names where the recordings are (folders with the after and the before recordings, or run
-ids), use exactly those and do not search. A caller that says a run recorded nothing means
-there is no recording for that side, and the rule for a screen without a recording (below)
-applies. The After and Before rules that follow are what this skill does when it is started by
-hand with no sources given.
-
-- **After**: the recordings artifact (`proof-media` unless the project's AGENTS.md names another) of the pull request's last green CI run
-  (`gh run list --branch <branch>`, then `gh run download <id> -n <artifact name>`).
-- **Before**: the same artifact of the CI run that actually tested the tree of `master`'s
-  head. Usually that is the last green run on `master` (`gh run list --branch master`, then
-  `gh run download`). When that run skipped its tests because the tree had already passed on
-  the pull request (a gate that stamps trees records this as a commit status), read the
-  commit's statuses (`gh api repos/{owner}/{repo}/commits/<sha>/statuses`) and take the run
-  the status's target URL names. A test that is new in this pull request has no before.
-- **A project recorder**: when the project's AGENTS.md names a command that records the running
-  product (a conversation, a screen walked through), it is the source for what CI cannot record,
-  and above all for a real model's behaviour. Run it against the product of the branch, say in one
-  line of `result` that the recording is local, not CI's, and on which model and setup it ran.
-  Before that the product must run as the project says (AGENTS.md names how); the recorder's
-  `--help` says what it needs.
-  A recording walks what changes; a state that does not move is a screenshot, and a long page is
+- **Handed-over recordings win.** When the caller names folders with the after and the before
+  recordings, use exactly those and record nothing yourself.
+- **After**: the recorder run on the product of the branch. **Before**: the same blocks on the product
+  of `master`'s head (a worktree of it). Something new has no before.
+- Run the product as AGENTS.md says first; the recorder's `--help` says what it needs. Say in one line
+  of `result` on which model and setup it ran when a model's behaviour is shown (CI only runs stand-in models).
+- A recording walks what changes; a state that does not move is a screenshot, and a long page is
   scrolled to what it shows (`show-it.md`).
-- Copy the files you show into `media/` next to the page, named after the page, and pass each
-  in `files` when publishing.
-- No recording of a screen the change added or changed (no e2e test walks it, the repository
-  has none, and no project recorder can record it): the page still shows how it looks. Take screenshots of the real running product
-  yourself, one per state of the scenario (`vdoc.py shot`, or this session's browser tool; see
-  "Screenshots" in authoring.md), say in one line of `result` that they are your own and not
-  CI's, and put the missing e2e test into `remaining`, because the boundary test is what
-  records the proof. Never test data that is real customer data.
+- No recorder: take screenshots of the real running product yourself, one per state of the scenario
+  (`vdoc.py shot`, or this session's browser tool; see "Screenshots" in authoring.md), and say in one
+  line of `result` that they are your own. Never test data that is real customer data.
 - No screen at all (an API, a CLI, a library): show the behaviour from the spec's scenarios as
   `steps`, with the real answers of a run that happened, and say in one line that there is
   nothing to record.
+- Copy the files you show into `media/` next to the page, named after the page, and pass each
+  in `files` when publishing.
 - Never invent a recording, a screenshot or an answer.
 
 ## Hand-off
