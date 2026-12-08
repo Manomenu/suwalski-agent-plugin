@@ -20,7 +20,7 @@ RULES = {
     "the aim of the engineering rules": ("The aim is less code, and better code", CONTEXT + "engineering.md"),
     "use the project's tools before building one": ("Use the project's tools before building one", CONTEXT + "engineering.md"),
     "when a helper enters the project": ("A helper enters the project only when the next task would use it too", CONTEXT + "engineering.md"),
-    "a real model is recorded locally": ("CI never records what a real model does", "skills/pr-proof/SKILL.md"),
+    "recordings come only from the project's recorder": ("Only from the project's own recorder", "skills/pr-proof/SKILL.md"),
     "the three-circle status line": ("🟢 <what is done> when the requested work is finished", CONTEXT + "quick-recap.md"),
     "a list item opens with a short bold lead": ("a bold lead of at most 12 words", PAGE_RULES + "light-text.md"),
     "the state marks answer one question": ("does anything wait on me", PAGE_RULES + "linear-page.md"),

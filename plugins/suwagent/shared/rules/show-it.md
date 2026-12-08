@@ -6,9 +6,9 @@ in its skill.
 - **What is said to have changed visibly is shown, before and after**, as screenshots or
   recordings. The reader should see how it looks, not read about it.
 - **What is new is shown after only.** It has no before.
-- **Sources, in this order: the CI recordings, the project's own recorder, the author's own
-  screenshots of the running product**, the last said in one line to be the author's own. The
-  earlier a source, the less it depends on the writer.
+- **Sources: the project's own recorder, else the author's own screenshots of the running
+  product**, said in one line to be the author's own. Never the recordings of CI's tests: nothing
+  can be seen in them.
 - **A recording only where something moves; a still state is a screenshot.** A video of one
   screen makes the reader wait for nothing (`vdoc.py check` refuses a recording in which nothing
   changes once it has loaded).
