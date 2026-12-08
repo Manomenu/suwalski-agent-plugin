@@ -1,5 +1,5 @@
 {
-  "description": "Add the user's working agreement to the context at session start and its standing rules to every subagent, ask before a merge into the main branch or a force-push and watch a pull request with auto-merge on until it is merged, and keep a failing visual page from ending a turn",
+  "description": "Add the user's working agreement to the context at session start and its standing rules to every subagent, ask before a force-push or a merge into the main branch outside auto-merge, watch a pull request with auto-merge on until it is merged, and keep a failing visual page from ending a turn",
   "hooks": {
     "SessionStart": [
       {

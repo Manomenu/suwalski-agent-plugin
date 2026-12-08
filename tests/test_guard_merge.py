@@ -1,4 +1,5 @@
-"""guard-merge.py asks the user before a merge into the main branch or a force-push, and lets everything else pass."""
+"""guard-merge.py asks the user before a merge into the main branch that skips the owner's yes or a force-push, and lets
+everything else pass, auto-merge of a pull request included: the owner said yes to its PR proof in the conversation."""
 import git_env  # noqa: F401  (drops a hook's GIT_DIR before any test runs git)
 import importlib.util
 import json
@@ -18,10 +19,21 @@ def asks(command, branch="feature/x"):
 
 
 class WhatAsks(unittest.TestCase):
-    def test_merging_a_pull_or_merge_request_asks(self):
-        for command in ("gh pr merge 12 --squash", "gh -R o/r pr merge 3", "glab mr merge 4", "cd app && gh pr merge --auto"):
+    def test_merging_a_pull_or_merge_request_at_once_asks(self):
+        for command in ("gh pr merge 12 --squash", "gh -R o/r pr merge 3", "glab mr merge 4", "gh pr merge --disable-auto 3"):
             with self.subTest(command=command):
                 self.assertTrue(asks(command))
+
+    def test_turning_auto_merge_on_does_not_ask_a_second_time(self):
+        for command in ("gh pr merge 71 --auto --merge", "cd app && gh pr merge --auto",
+                        "git push -u origin feature/x 2>&1 | tail -1 && gh pr merge 71 --auto --merge 2>&1 | tail -1"):
+            with self.subTest(command=command):
+                self.assertFalse(asks(command))
+
+    def test_auto_merge_does_not_hide_a_dangerous_command_beside_it(self):
+        self.assertTrue(asks("gh pr merge 7 --auto && git push --force origin feature/x"))
+        self.assertTrue(asks("gh pr merge 7 --auto; gh pr merge 8"))
+        self.assertTrue(asks("bash -c 'gh pr merge 7 --auto' && git push origin main"))
 
     def test_git_merge_asks_only_on_the_main_branch(self):
         self.assertTrue(asks("git merge feature/x", branch="master"))
@@ -99,6 +111,7 @@ class AutoMergeIsWatched(unittest.TestCase):
         self.assertTrue(line.startswith(f"cd {repo} && python3 "), line)
         self.assertTrue(line.endswith("merge-watch.py 17 -R o/r"), line)
         self.assertTrue(guard.watch_line("gh pr merge --auto", "/tmp", lambda cwd: "f").endswith("merge-watch.py"))
+        self.assertTrue(guard.watch_line("gh pr merge 9 --auto && git push -f", "/tmp", lambda cwd: "f").endswith("py 9"))
 
     def test_a_merge_without_auto_or_turning_it_off_names_no_watch(self):
         for command in ("gh pr merge 3 --squash", "gh pr merge --disable-auto 3", "glab mr merge 4 --auto", "git status"):
@@ -118,12 +131,12 @@ class AsHook(unittest.TestCase):
         decision = out["hookSpecificOutput"]
         self.assertEqual("PreToolUse", decision["hookEventName"])
         self.assertEqual("ask", decision["permissionDecision"])
-        self.assertIn("owner approves every merge", decision["permissionDecisionReason"])
+        self.assertIn("owner approves every force-push", decision["permissionDecisionReason"])
 
-    def test_turning_auto_merge_on_also_tells_the_agent_to_start_the_watch(self):
+    def test_turning_auto_merge_on_only_tells_the_agent_to_start_the_watch(self):
         out = json.loads(self.run_hook({"tool_name": "Bash", "cwd": "/tmp", "tool_input": {"command": "gh pr merge 12 --auto"}}))
         decision = out["hookSpecificOutput"]
-        self.assertEqual("ask", decision["permissionDecision"])
+        self.assertNotIn("permissionDecision", decision)
         self.assertIn("run_in_background", decision["additionalContext"])
         self.assertIn("merge-watch.py 12", decision["additionalContext"])
         plain = json.loads(self.run_hook({"tool_name": "Bash", "cwd": "/tmp", "tool_input": {"command": "gh pr merge 12"}}))
