@@ -1,8 +1,8 @@
 # The method: spec-driven with guardrails
 
 How this user runs software work with agents, in every repository, greenfield or brownfield.
-The SessionStart hook points here; read this file at the start of any task bigger than a
-one-liner, and before writing a spec or reviewing a change.
+The SessionStart hook points here; read this file before writing a spec or reviewing a change. The
+workflow map the hook prints is its short form and is enough for any other task.
 
 ## 1. Size first
 A rule of thumb: no behaviour visible to a user or an API caller changes: a test with an id, no spec; an existing feature changes: a delta in its living spec; a new feature or a contract change: a new spec. The threshold is one question: does it change behaviour someone can see, or a contract? The number of files does not decide.
@@ -17,7 +17,7 @@ Acceptance criteria carry ids (AC-<feature>-<n>) and live outside the spec only 
 Boundaries between repositories are contracts, not shared specs: one spec at the owner; consumers are tied by the generated contract (openapi.json, an event schema) that the owner's CI compares with the main branch and fails on a breaking change. A consumer tags adapting tests with the contract version (contract name@version), not an AC id, and gets a delta in its own spec only when its own behaviour changes.
 
 ## 5. The gate is the only proof
-The gate is the only proof: one script, --quick in the hook after every agent turn within a hard budget of about 20 s, and the full gate once, in CI. An agent never runs the full gate itself: a finished change goes to a pull request through the gate tool's own ship flow when the project has one, as the project's AGENTS.md says: simplify, every step of the gate but the e2e tests that did not change, push, wait for CI, fix a red run. The agent never edits the gate, hooks, lint configs or characterization recordings; it asks the owner. A skipped step fails in CI. A new rule goes as low as it can: type, lint, test, hook; a sentence in AGENTS.md only for what none of these can check. Every review finding names the lowest check that would have caught it (`guard`); each one that is not `none` is a candidate for such a rule.
+The gate is the only proof: one script, --quick in the hook when an agent turn leaves uncommitted code, within a hard budget of about 20 s, before every commit, and the full gate once, in CI. An agent never runs the full gate itself: a finished change goes to a pull request through the gate tool's own ship flow when the project has one, as the project's AGENTS.md says: every step of the gate but the e2e tests that did not change, push, wait for CI, fix a red run. The agent never edits the gate, hooks, lint configs or characterization recordings; it asks the owner. A skipped step fails in CI. A new rule goes as low as it can: type, lint, test, hook; a sentence in AGENTS.md only for what none of these can check. Every review finding names the lowest check that would have caught it (`guard`); each one that is not `none` is a candidate for such a rule.
 
 ## 6. Two review paths
 Review has two paths; on both the human reads the PR proof (/suwagent:pr-proof: a one-minute story in STAR order, situation, task, action, result, what remains; the result is before/after screenshots and video for a UI change, one scenario before and after for a behaviour change, an evaluation table before and after for a model's behaviour, the bug before and the fix after for a bug fix, the behaviour after for a new feature; none for a refactor; details on request) and the spec, never the test code. The PR proof says which path: ordinary (the spec; a separate agent reads the diff through /suwagent:agent-review) or careful (the human also reads the diff, in the files the PR proof names) when the change touches the always-careful list: login and permissions, payments, data migrations, code without characterization tests, and what the project's AGENTS.md adds under Review. The review is done by an agent that did not write the code, returns its findings in chat, and the findings not fixed go into the PR proof's remaining part.
@@ -37,7 +37,7 @@ Only the final spec and the roadmap are committed: the roadmap (docs/visual/road
 | AGENTS.md / CLAUDE.md | map of the repository, commands, the always-careful list, rules nothing can check | always |
 | docs/visual/spec/<feature>.html | the living spec: what, why, criteria with ids | when the task touches that feature |
 | docs/adr/ | decisions that span features; never edited, superseded by a new file | on demand |
-| the gate (check script, tests, lint, hooks) | the rules that are enforced | after every turn (quick), in the project's ship flow (quick + changed e2e), in CI (full) |
+| the gate (check script, tests, lint, hooks) | the rules that are enforced | after a turn that leaves uncommitted code and before a commit (quick), in the project's ship flow (quick + changed e2e), in CI (full) |
 | CONTEXT.md in a legacy module | purpose, traps, where to start | when the task enters the module |
 | the plugin's hooks and agent | enforced by the plugin, not asked: a force-push and a merge into the main branch outside `gh pr merge --auto` ask the owner (PreToolUse); auto-merge after the owner's yes to the PR proof is not asked twice; a changed visual page that fails `vdoc.py check` holds the turn open (Stop); the reviewer agent has no edit tool | always |
 | docs/visual/roadmap/roadmap.html | the goals in order: reached, now, next; every task serves the one now | when a task starts or reaches a goal |
