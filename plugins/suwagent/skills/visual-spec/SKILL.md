@@ -11,9 +11,9 @@ A spec settles **what** the change does and **why**, so the user can approve it 
 is built. It says nothing about files or functions to change: that is the code's business. A sentence that would have to change in a
 refactor that changes no behaviour does not belong in a spec: that is the test for every line.
 
-A spec is a chain: the **goal** a user reaches in the product, the **approach** settled to reach it, the
-**criteria** that prove the goal is reached that way, and the end-to-end tests that prove the criteria.
-Each link follows from the one before it.
+A spec is a chain: the **goal** a user reaches in the product, what is **fixed** on the way (facts,
+limits, the owner's decisions), the **criteria** that prove the goal is reached within them, and the
+end-to-end tests that prove the criteria. Each link follows from the one before it.
 
 One **living spec per feature**, not one per task. A feature is one goal of a user with one owner
 ("discounts"), not a project, a repository, a screen or a layer (the interface, the API). A
@@ -64,8 +64,8 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
   limits. Mention an endpoint, a field or a format only where a user, an API caller or another
   system sees it (a public API, a file format, an event that others depend on).
 - **Criteria prove the goal** (method.md, section 3): the fewest behaviours that, all holding, show
-  the goal reached in the settled approach. Ask of each: if this broke, would the goal stop being
-  reached, or the approach change, without anyone noticing? If not, it is written nowhere: no
+  the goal reached within what is fixed. Ask of each: if this broke, would the goal stop being
+  reached, or a fixed decision be broken, without anyone noticing? If not, it is written nowhere: no
   criterion, no prose, no test with an id. Each is observable (a user action and what they see), so
   an end-to-end test shows it pass or fail. Too detailed and too many is the usual mistake, not too few.
 - **Every criterion has an id**, `AC-<feature>-<n>` (`AC-export-csv-3`), shown at the start of its
@@ -79,7 +79,7 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
 
 ## The page, in order
 
-Four lasting parts and two that come and go. A promise lives only in a criterion: what would have
+Three lasting parts and two that come and go. A promise lives only in a criterion: what would have
 been an edge-case table, a contract section or a rule in prose is a criterion, or it is not promised.
 The skeleton lays them out.
 
@@ -89,14 +89,12 @@ The skeleton lays them out.
    holds, with one real example (a real request, record or screen), then what is fixed and what was
    removed (`goal-first.md`). A lasting reason, not a picture of the system before the change: that
    goes to the last part.
-3. `approach`, titled "Podejście" / "Approach": the route settled from the fixed points to reach the
-   goal, a few sentences, each with its reason. The routes not taken go to `decisions`.
-4. `scenarios`, titled "Jak to wygląda" / "What it looks like", **optional**: pictures that show the
+3. `scenarios`, titled "Jak to wygląda" / "What it looks like", **optional**: pictures that show the
    criteria at work, in the order a person meets them. A `flow` of the steps is the usual one; a
    wireframe when something visible changes, a diagram when there are branches or states, a table of
    fields when what someone sends or gets changes. Each picture names the ids it shows and states no
    promise of its own: a sentence here that promises something no criterion holds is a mistake.
-5. `acceptance`, titled "Co obiecujemy" / "What we promise": the proof of the goal. Group the criteria by
+4. `acceptance`, titled "Co obiecujemy" / "What we promise": the proof of the goal. Group the criteria by
    situation ("Gdy szukasz adresu", "Gdy coś się nie uda") with an `<h3>` per group when it helps reading,
    in the order of use. Each criterion opens with its id, then its bold lead
    and one sentence as `shared/rules/light-text.md` says: the lead says the promise in plain words,
@@ -104,7 +102,7 @@ The skeleton lays them out.
    into tests is the build's business and never appears in the spec. Everything stays
    in this one section, and nothing inside it carries
    a `data-role`: the gate reads the ids from here.
-6. `decisions`, titled "Czego nie obiecujemy i dlaczego" / "What we do not promise, and why",
+5. `decisions`, titled "Czego nie obiecujemy i dlaczego" / "What we do not promise, and why",
    **optional**: what was chosen between options (one sentence each: what, and why not otherwise),
    what a reader would expect but is left out, what another spec owns, and the lasting limits. Close
    with **Rejected approaches** when there are any: a `cols` block of `rejected` items, each with a
@@ -112,7 +110,7 @@ The skeleton lays them out.
    why, told as an option, not as "today", and so is the usual way when the spec departs from it. A decision that concerns several features goes to
    `docs/adr/` as its own file, linked from here; a decision is never edited, a change of mind is a
    new sentence or file that says what it supersedes.
-7. `questions`, titled "Do rozstrzygnięcia" / "To decide", **temporary**: the single Open questions
+6. `questions`, titled "Do rozstrzygnięcia" / "To decide", **temporary**: the single Open questions
    form, each question with a recommended answer. The answer goes into the text once given and the
    part disappears.
 
@@ -125,7 +123,7 @@ changes it anyway.
 Run both checks on the criteria the task added or edited. Fix what they find, then state the result
 in the hand-off, one line per check.
 
-1. **Does each criterion earn its place and its test?** It proves part of the goal or the approach,
+1. **Does each criterion earn its place and its test?** It proves part of the goal or of a fixed decision,
    or it goes; so does one that repeats another or that the first use would catch. Its guardrail is
    at the public boundary (method.md, section 3): one guarded only by a unit test moves there or
    leaves the spec, its unit test kept without an id. For a slow guardrail (the runner's timings or

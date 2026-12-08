@@ -84,7 +84,7 @@ class SpecLayout(unittest.TestCase):
 
     def test_the_skill_describes_the_parts_in_order_and_keeps_promises_in_criteria(self):
         skill = SKILL.read_text(encoding="utf-8")
-        order = [skill.index(f"`{role}`, titled") for role in ("goal", "approach", "scenarios", "acceptance", "decisions", "questions")]
+        order = [skill.index(f"`{role}`, titled") for role in ("goal", "scenarios", "acceptance", "decisions", "questions")]
         self.assertEqual(sorted(order), order)
         for phrase in ("A promise lives only in a criterion", "Group the criteria by\n   situation", "then its bold lead\n   and one sentence as `shared/rules/light-text.md` says",
                        "nothing inside it carries\n   a `data-role`", "An older spec with other sections still passes `check`"):

@@ -52,7 +52,7 @@ class Skeletons(unittest.TestCase):
 
     def test_new_spec_lays_out_goal_and_promises_and_ids_numbers_its_criterion(self):
         root, page, content = new_page("spec")
-        self.assertEqual(["goal", "approach", "acceptance"], ROLE_RE.findall(content))
+        self.assertEqual(["goal", "acceptance"], ROLE_RE.findall(content))
         self.assertIn('<ul class="marks">', content)
         for optional in ('"scenarios"', '"decisions"', '"questions"'):
             self.assertIn(optional, content, "the optional parts are named in the skeleton's comments")
