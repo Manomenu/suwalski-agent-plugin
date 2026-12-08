@@ -39,6 +39,6 @@ Only the final spec and the roadmap are committed: the roadmap (docs/visual/road
 | docs/adr/ | decisions that span features; never edited, superseded by a new file | on demand |
 | the gate (check script, tests, lint, hooks) | the rules that are enforced | after every turn (quick), in the project's ship flow (quick + changed e2e), in CI (full) |
 | CONTEXT.md in a legacy module | purpose, traps, where to start | when the task enters the module |
-| the plugin's hooks and agent | enforced by the plugin, not asked: a merge into the main branch and a force-push ask the owner (PreToolUse); a changed visual page that fails `vdoc.py check` holds the turn open (Stop); the reviewer agent has no edit tool | always |
+| the plugin's hooks and agent | enforced by the plugin, not asked: a force-push and a merge into the main branch outside `gh pr merge --auto` ask the owner (PreToolUse); auto-merge after the owner's yes to the PR proof is not asked twice; a changed visual page that fails `vdoc.py check` holds the turn open (Stop); the reviewer agent has no edit tool | always |
 | docs/visual/roadmap/roadmap.html | the goals in order: reached, now, next; every task serves the one now | when a task starts or reaches a goal |
 | plans, recaps, PR proof and prototype pages | working pages of one task, gitignored (section 8) | never after the merge |

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""PreToolUse hook for Bash: a merge into the main branch and a force-push need the user's yes.
+"""PreToolUse hook for Bash: a merge into the main branch that skips the owner's yes, and a force-push, ask the user.
 
-Reads the hook input JSON on stdin. When the command merges into master/main or force-pushes, prints the
-permission decision "ask" (Claude Code shows the reason and asks the user); otherwise prints nothing and
-exits 0, so the normal permission flow applies. When the command turns auto-merge on (`gh pr merge --auto`),
-the answer also tells the agent to start merge-watch.py in the background, so a pull request GitHub cannot
-merge does not wait unseen. It never denies and never fails the tool call: any error in this script ends in
-exit 0 with no output.
+Reads the hook input JSON on stdin. When the command merges into master/main by hand, merges a pull request at
+once or force-pushes, prints the permission decision "ask" (Claude Code shows the reason and asks the user);
+otherwise it prints no decision, so the normal permission flow applies. Turning auto-merge on
+(`gh pr merge --auto`) is not asked here: the owner already said yes in the conversation, to the PR proof, and
+only the permission flow sees the conversation; a prompt here would ask a second time. The answer then tells
+the agent to start merge-watch.py in the background, so a pull request GitHub cannot merge does not wait
+unseen. It never denies and never fails the tool call: any error in this script ends in exit 0 with no output.
 """
 import json
 import os
@@ -21,7 +22,8 @@ WATCH_NOW = ("Auto-merge only waits; nothing tells anyone when GitHub cannot mer
              "It ends with one line: merged, or what stops the merge and the fix. Fix it yourself (merge the base in "
              "and resolve a conflict, fix a red check, push), start the watch again, and ask the owner only for what "
              "you cannot fix.")
-REASON = "The owner approves every merge into the main branch and every force-push; ask them first."
+REASON = ("The owner approves every force-push and every merge into the main branch outside a pull request; ask "
+          "them first. A pull request merges with `gh pr merge --auto` once the owner agreed with its PR proof.")
 WRAPPERS = {"sudo", "command", "time", "nohup", "exec", "env", "nice", "builtin"}
 SHELLS = {"bash", "sh", "zsh", "dash"}
 PUSH_VALUE_OPTIONS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
@@ -174,9 +176,11 @@ def auto_merge_watch(before, args, cwd):
 
 
 def scan(commands, cwd, branch_of, depth=0):
-    """Return (the reason to ask for the first dangerous command, the watch line when it turns auto-merge on),
-    or None. `cwd` and the branch follow `cd`, `git -C` and `git checkout/switch` earlier in the line."""
+    """Return (the reason to ask for the first dangerous command or None, the watch line when the line turns
+    auto-merge on), or None when neither. `cwd` and the branch follow `cd`, `git -C` and `git checkout/switch`
+    earlier in the line."""
     state = {"cwd": cwd, "branch": None}
+    watch = None
 
     def branch():
         if state["branch"] is None:
@@ -198,15 +202,20 @@ def scan(commands, cwd, branch_of, depth=0):
             idx = words.index("-c")
             if idx + 1 < len(words):
                 found = scan(split_commands(drop_heredoc_bodies(words[idx + 1])), state["cwd"], branch_of, depth + 1)
-                if found:
-                    return found
+                if found and found[0]:
+                    return found[0], watch or found[1]
+                watch = watch or (found and found[1])
         elif head in ("gh", "glab"):
             rest = words[1:]
             for k in range(min(len(rest), 6)):
                 if rest[k:k + 2] == ["pr", "merge"] and head == "gh":
-                    return "merge", auto_merge_watch(rest[:k], rest[k + 2:], state["cwd"])
+                    line = auto_merge_watch(rest[:k], rest[k + 2:], state["cwd"])
+                    if not line:
+                        return "merge", watch
+                    watch = watch or line
+                    break
                 if rest[k:k + 2] in (["pr", "merge"], ["mr", "merge"]):
-                    return "merge", None
+                    return "merge", watch
         elif head == "git":
             rest, cwd_here = words[1:], state["cwd"]
             while rest and rest[0].startswith("-"):
@@ -222,16 +231,16 @@ def scan(commands, cwd, branch_of, depth=0):
             if sub == "push":
                 found = push_problem(args, current)
                 if found:
-                    return found, None
+                    return found, watch
             elif sub == "merge":
                 if current in MAIN and not any(a in ("--abort", "--quit", "--continue") for a in args):
-                    return "merge into the main branch", None
+                    return "merge into the main branch", watch
             elif sub in ("checkout", "switch") and cwd_here == state["cwd"]:
                 names = [a for a in args[:args.index("--")] if not a.startswith("-")] if "--" in args else \
                     [a for a in args if not a.startswith("-")]
                 if names and names[0] != ".":
                     state["branch"] = names[0]
-    return None
+    return (None, watch) if watch else None
 
 
 def judge(command, cwd, branch_of=current_branch):
@@ -268,7 +277,9 @@ def main():
         command = (data.get("tool_input") or {}).get("command") or ""
         found = judge(command, data.get("cwd") or os.getcwd())
         if found:
-            output = {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": REASON}
+            output = {"hookEventName": "PreToolUse"}
+            if found[0]:
+                output.update(permissionDecision="ask", permissionDecisionReason=REASON)
             if found[1]:
                 output["additionalContext"] = WATCH_NOW.format(line=found[1])
             print(json.dumps({"hookSpecificOutput": output}))
