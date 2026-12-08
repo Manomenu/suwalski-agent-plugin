@@ -18,7 +18,7 @@ end-to-end tests that prove the criteria. Each link follows from the one before 
 
 One **living spec per feature**, not one per task. A feature is one goal of a user with one owner
 ("discounts"), not a project, a repository, a screen or a layer (the interface, the API). A
-criterion lives in one spec; another spec points to it, never repeats it. When the spec of the feature already
+criterion lives in one spec; another spec points to it by its id, never repeats it. When the spec of the feature already
 exists, a task is a **delta** in it: criteria added, changed or dropped, edited in place, with
 no changelog and no "changed from" notes; the chat message names the delta, git keeps the
 history. A new spec is written only for a new feature.
