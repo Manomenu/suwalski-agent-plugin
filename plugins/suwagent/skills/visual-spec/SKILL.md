@@ -64,8 +64,9 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
 - **Only promises that matter** (method.md, section 3). Before writing a criterion ask: would the
   owner or a user notice and mind if this broke? If not, leave it out everywhere: no criterion, no
   sentence in the prose, no test with an id. A detail of how it happens to be built is not a promise.
-- **As light as it can be** (method.md, section 3): the fewest criteria and the fewest, cheapest
-  guardrails that hold them. Too detailed and too many end-to-end tests is the usual mistake, not too few.
+- **As light as it can be** (method.md, section 3): only the criteria needed to keep the product
+  reaching the spec's goal in its settled approach, proven end to end, in as few and as short
+  end-to-end tests as is reasonable. Too detailed and too many end-to-end tests is the usual mistake, not too few.
 - **Every criterion has an id**, `AC-<feature>-<n>` (`AC-export-csv-3`), shown at the start of its
   item. Tests and lint rules name the id, so each criterion can be traced to the guardrails that
   keep it true (`vdoc.py criteria`, and a project's own check when it has one). Write the
