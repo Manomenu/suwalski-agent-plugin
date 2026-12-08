@@ -8,8 +8,9 @@ argument-hint: "[what to specify]"
 # Visual spec
 
 A spec settles **what** the change does and **why**, so the user can approve it before anything
-is built. It says nothing about files or functions to change: that is the code's business. A sentence that would have to change in a
-refactor that changes no behaviour does not belong in a spec: that is the test for every line.
+is built. It talks about users, inputs, outputs, states and limits, and names an endpoint, a field or a
+format only where someone outside sees it (a public API, a file format). A sentence that would have to
+change in a refactor that changes no behaviour does not belong in a spec: that is the test for every line.
 
 A spec is a chain: the **goal** a user reaches in the product, what is **fixed** on the way (facts,
 limits, the owner's decisions), the **criteria** that prove the goal is reached within them, and the
@@ -22,8 +23,7 @@ exists, a task is a **delta** in it: criteria added, changed or dropped, edited 
 no changelog and no "changed from" notes; the chat message names the delta, git keeps the
 history. A new spec is written only for a new feature.
 
-**First, before writing anything:** read the living specs in `docs/visual/spec/`. A feature
-that already has a spec gets a delta in it, never a new spec. Send each criterion to one of:
+**First, before writing anything:** read the living specs in `docs/visual/spec/` and send each criterion to one of:
 a new spec, an existing spec, an edit or a removal of an existing criterion, or nowhere. Say
 the routing in one or two lines of chat and go on, without waiting for a confirmation unless a
 criterion would change or remove an existing promise. Then write exactly that: a page per new
@@ -50,19 +50,15 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
   spec pages the routing names.
 - **Research first.** Read the code involved so you know what the change departs from:
   today's behaviour, screens, data and limits. The paths and symbols you find stay off
-  this page. Delegate wide exploration to a subagent if it's large.
+  this page.
 - **Describe what is settled, not what it replaces.** Every section says how the feature
   behaves once the spec holds, in the present tense, as if it had always been so. No
   "today", "currently", "as before", "no longer", "now also": a sentence about the state
   before the change is true for one task and false the day it ships, so the spec starts to
-  rot at merge. Where the old behaviour matters to the why, it goes into **Rejected
-  approaches** (the last lasting part) as one option that was weighed and not kept, with its reason.
+  rot at merge. Where the old behaviour matters to the why, it is a rejected approach (`decisions`).
 - **Ask little, up front.** Ask a clarifying question in chat only when the answer changes the
   whole shape of the spec (up to 3, batched). Everything else goes in as a recommended
   default in the Open questions form.
-- **Specify the behaviour, not the code.** Talk about users, inputs, outputs, states, rules and
-  limits. Mention an endpoint, a field or a format only where a user, an API caller or another
-  system sees it (a public API, a file format, an event that others depend on).
 - **Criteria prove the goal** (method.md, section 3): the fewest behaviours that, all holding, show
   the goal reached within what is fixed. Ask of each: if this broke, would the goal stop being
   reached, or a fixed decision be broken, without anyone noticing? If not, it is written nowhere: no
@@ -74,8 +70,7 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
   criteria without ids and run `vdoc.py ids <spec>`: it numbers the new ones and never reuses a
   number, not even one of a criterion dropped earlier (it reads the folder's git history). An id
   stays with its criterion for good: never renumber, because a guardrail of the old number would
-  silently guard the new text. `check` fails on a criterion without an id, with two, or with an id
-  another spec of the folder defines.
+  silently guard the new text.
 
 ## The page, in order
 
@@ -87,13 +82,11 @@ The skeleton lays them out.
    (`blocks/marks.md`), such as the number of criteria and of questions that wait on the owner.
 2. `goal`, titled "Cel i stałe" / "Goal and what is fixed": who can see or do what once the spec
    holds, with one real example (a real request, record or screen), then what is fixed and what was
-   removed (`goal-first.md`). A lasting reason, not a picture of the system before the change: that
-   goes to the last part.
+   removed (`goal-first.md`).
 3. `scenarios`, titled "Jak to wygląda" / "What it looks like", **optional**: pictures that show the
    criteria at work, in the order a person meets them. A `flow` of the steps is the usual one; a
    wireframe when something visible changes, a diagram when there are branches or states, a table of
-   fields when what someone sends or gets changes. Each picture names the ids it shows and states no
-   promise of its own: a sentence here that promises something no criterion holds is a mistake.
+   fields when what someone sends or gets changes. Each picture names the ids it shows.
 4. `acceptance`, titled "Co obiecujemy" / "What we promise": the proof of the goal. Group the criteria by
    situation ("Gdy szukasz adresu", "Gdy coś się nie uda") with an `<h3>` per group when it helps reading,
    in the order of use. Each criterion opens with its id, then its bold lead
@@ -106,10 +99,9 @@ The skeleton lays them out.
    **optional**: what was chosen between options (one sentence each: what, and why not otherwise),
    what a reader would expect but is left out, what another spec owns, and the lasting limits. Close
    with **Rejected approaches** when there are any: a `cols` block of `rejected` items, each with a
-   real example of how it fails. The behaviour before the change is one of them when it explains the
-   why, told as an option, not as "today", and so is the usual way when the spec departs from it. A decision that concerns several features goes to
-   `docs/adr/` as its own file, linked from here; a decision is never edited, a change of mind is a
-   new sentence or file that says what it supersedes.
+   real example of how it fails; the usual way is one of them when the spec departs from it. A decision
+   that concerns several features goes to `docs/adr/` as its own file, linked from here; an ADR is never
+   edited, a change of mind is a new file that says what it supersedes.
 6. `questions`, titled "Do rozstrzygnięcia" / "To decide", **temporary**: the single Open questions
    form, each question with a recommended answer. The answer goes into the text once given and the
    part disappears.
@@ -130,9 +122,8 @@ in the hand-off, one line per check.
    the last CI log) say what makes it slow and how to make it cheaper without losing the proof. With
    no guardrails yet, say the kind you forecast.
 2. **Is the text redundant?** Read the prose around the criteria. Cut a passage that restates a
-   criterion in other words (the criterion is the promise). A passage that states an observable rule
-   no criterion holds becomes a criterion with a guardrail, or it is an unchecked promise. A passage
-   that describes how instead of what is cut. Keep prose that explains *why*, or that a
+   criterion in other words. A passage that promises something no criterion holds becomes a
+   criterion, or goes. A passage that describes how instead of what is cut. Keep prose that explains *why*, or that a
    criterion cannot say (a sketch, a scenario's context).
 
 ## Hand-off
