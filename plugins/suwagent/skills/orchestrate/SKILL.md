@@ -24,13 +24,11 @@ Task: $ARGUMENTS
 
 ## 2. Pick the model per slice
 
-Use the Agent tool's `model` option. Choose the cheapest model that can do the slice well:
-
-| Slice | Model |
-| :- | :- |
-| search, inventory, log or output reduction, docs extraction | `haiku` |
-| bounded code edits, writing tests, running and diagnosing tests | `sonnet` |
-| a slice that needs real design judgment | keep it in the main session |
+Use the Agent tool's `model` option and choose the cheapest model that does the slice well. A
+cheaper model pays off where the work is reading or running and the result is easy to check
+(search, inventories, docs extraction, log reduction, test runs); bounded edits and tests usually
+need a mid model; a slice that needs design judgment stays in the main session. When a cheap
+slice comes back wrong or thin, give the next one a stronger model instead of more instructions.
 
 ## 3. Write hand-off packets
 
@@ -47,16 +45,17 @@ Each subagent starts cold, so its prompt has to stand alone:
 
 ## 4. Run in waves
 
-- At most **3 subagents in parallel** per wave, unless the user sets another number.
+- Run as many subagents in parallel as the work splits into, within the user's number when they
+  set one; the real limit is the plan's usage, which `limit-guard` reads.
 - Never let two agents edit the same files at once. Give editing agents disjoint files, or
   `isolation: "worktree"`.
 - Between waves, apply the `limit-guard` skill when the work is long.
 
 ## 5. Review before you believe
 
-Treat subagent reports as leads, not verdicts. Before building on a high-impact finding or
-declaring the task done, reopen the cited files, re-run the verification that matters, and
-review the final change as a whole. Resolve disagreements between subagents yourself.
+Treat subagent reports as leads, not verdicts: check a finding yourself only when much is built
+on it or two subagents disagree. The finished change is checked once, by the project's gate and
+ship flow.
 
 ## Finish
 

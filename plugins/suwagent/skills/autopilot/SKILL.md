@@ -7,7 +7,7 @@ argument-hint: "[the task to finish]"
 # Autopilot
 
 The user is away and wants the task finished, not a list of questions. Keep moving: decide
-what a sensible colleague would decide, write each decision down, verify as you go, and
+what a sensible colleague would decide, write each decision down, and
 leave a recap good enough that the user can audit every choice in five minutes.
 
 Task: $ARGUMENTS
@@ -49,8 +49,7 @@ input needed, and the next command or file to look at.
 2. Prefer local, reversible changes with a small blast radius.
 3. Keep scope to what was asked. Note ideas for later in the recap; don't build them.
 4. Correctness and readability over cleverness.
-5. Verify with the smallest meaningful check first, and widen it only when risk justifies it.
-6. Between two close options, pick the one easier to explain later.
+5. Between two close options, pick the one easier to explain later.
 
 ## Work loop
 
@@ -59,11 +58,10 @@ input needed, and the next command or file to look at.
    external libraries and APIs.
 3. Work in small coherent steps on the branch the user's and the project's conventions call
    for (the current branch unless they say otherwise), committing at stable points.
-4. After each step, run the relevant check and fix what it finds.
-5. For work longer than about an hour, or with parallel subagents, apply the `limit-guard`
+4. For work longer than about an hour, or with parallel subagents, apply the `limit-guard`
    skill between steps.
-6. Repeat until the acceptance criteria are met or a hard stop applies.
-7. Review the whole change against the original task before finishing.
+5. Repeat until the acceptance criteria are met or a hard stop applies. The project's gate and
+   ship flow are the checks of the finished work; fix what they report.
 
 ## Decision log
 
