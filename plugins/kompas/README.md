@@ -9,7 +9,7 @@ It follows first-principles work: a goal is an outcome for you, never a task, an
 - **decision**: your choice that still stands;
 - **requirement**: what the result must do, with an owner and a reason.
 
-Claude keeps the goals and the waiting list current with two tools of the mod, sets an obvious goal without asking, and removes a goal as soon as it is reached. A red dot means Claude stopped and waits for your decision; a yellow one means it is your move and nothing is blocked. The goals of a folder are shared by every session in it; `/compass` prints them.
+Claude keeps the goals and the waiting list current with two tools of the mod, sets an obvious goal without asking, and removes a goal as soon as it is reached. A red dot means Claude stopped and waits for your decision; a yellow one means it is your move and nothing is blocked. The goals of a folder are shared by every session in it; `/compass` prints them. When a new red item appears in any session, a soft chime rings once, in one session only.
 
 ## Install
 

@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { Register } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 import { readGoals, readWaiting, writeGoals, writeWaiting, type Goal, type Item, type Kind, type Mark } from './data'
 import { ICONS, type IconName } from './icons'
@@ -7,6 +7,9 @@ import { EM_PER_COLUMN, INDENT_EM, lines } from './measure'
 
 const SET_GOALS = 'set_goals'
 const SET_WAITING = 'set_waiting'
+// The red items already rung for, shared by every session, so a new one rings once and in one session only.
+const RUNG = 'rung'
+const CHIME = 'sounds/waiting.wav'
 
 const isOpen = atom({ plugin: 'kompas', key: 'isOpen' } as const, false)
 const openGoal = atom({ plugin: 'kompas', key: 'goal' } as const, 0)
@@ -102,6 +105,31 @@ const describeGoals = (goals: Goal[]) =>
     ? 'No goal set for this folder.'
     : goals.map(g => [`🎯 ${g.goal}`, ...g.fixed.map(f => `   ${f.kind ?? 'constraint'}: ${f.text} · ${f.source}`)].join('\n')).join('\n')
 
+// Rings once when a new red item appears in any session. The rung list is written only if no other
+// session wrote it since this one read it, so of all the sessions that see the item, one rings.
+async function chimeForNew($: EngineInterface) {
+  const red = (await readWaiting($)).filter(item => item.mark === 'blocked').map(item => `${item.where}|${item.what}|${item.since}`)
+  const held = await $.store.get(RUNG, { isVersioned: true })
+  const rung = (held.value as string[] | undefined) ?? []
+  const isNew = red.some(id => !rung.includes(id))
+  if (!isNew && red.length === rung.length) {
+    return
+  }
+  const saved = await $.store.set(RUNG, red, { ifVersion: held.version })
+  if (isNew && saved.isSet) {
+    $.ui.log('kompas: a new red item, ringing')
+    // A mod's clip resolves whether or not it was heard, and Claude Desktop on Linux may play nothing,
+    // so the system player goes first where there is one; elsewhere (macOS) the engine plays the clip.
+    const played = await $.process
+      .run(['paplay', `${$.plugin.root}/${CHIME}`], { timeoutMs: 5000 })
+      .then(result => result.exitCode === 0)
+      .catch(() => false)
+    if (!played) {
+      await $.audio.play({ asset: CHIME }, { gain: 0.8 }).catch((error: unknown) => $.ui.log(`kompas: chime not played: ${String(error)}`))
+    }
+  }
+}
+
 export const register: Register = on => {
   let loggedColumns = -1
 
@@ -121,7 +149,10 @@ export const register: Register = on => {
       isDeferred: false,
     })
     await $.command.register({ name: 'compass', description: 'Show the goals and hard constraints of this folder' })
-    $.clock.every(5000, () => void update($, tick, n => n + 1))
+    $.clock.every(5000, () => {
+      void update($, tick, n => n + 1)
+      void chimeForNew($)
+    })
     return next(e)
   })
 
@@ -196,20 +227,15 @@ export const register: Register = on => {
     if (!open) {
       const main = GOALS[goalAt]
       const [top] = ON_ME
+      // Two lines and no more: the counters sit right of the goal, the toggle right of the top item.
       return (
-        <Box position="relative" flexDirection="column" paddingRight={6}>
+        <Box position="relative" flexDirection="column" paddingRight={10}>
           {line(
             icon(main ? 'goal' : 'goalIdle', 'goal'),
             main ? <Text><Text bold>{main.goal}</Text>{GOALS.length > 1 && <Text dimColor> +{GOALS.length - 1}</Text>}</Text> : <Text dimColor>?</Text>,
           )}
-          {top
-            ? line(markIcon(top), (
-                <Box columnGap={1} alignItems="center" flexWrap="wrap">
-                  <Text><Text bold>{top.what}</Text><Text dimColor> · {top.where}</Text></Text>
-                  {counters}
-                </Box>
-              ))
-            : counters}
+          {top ? line(markIcon(top), <Text><Text bold>{top.what}</Text><Text dimColor> · {top.where}</Text></Text>) : <Text> </Text>}
+          <Box position="absolute" top={0} right={0}>{counters}</Box>
           {corner}
         </Box>
       )
