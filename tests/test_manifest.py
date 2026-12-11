@@ -36,7 +36,7 @@ class Manifest(unittest.TestCase):
 
     def test_the_marketplace_description_names_no_skill_the_plugin_lacks(self):
         for entry, folder in plugins():
-            skills = {p.name for p in (folder / "skills").iterdir() if p.is_dir()}
+            skills = {p.name for p in (folder / "skills").iterdir() if p.is_dir()} if (folder / "skills").is_dir() else set()
             for gone in ("task triage", "ship to a pull request", "garden"):
                 self.assertNotIn(gone, entry["description"], f'the marketplace still promises "{gone}"; the plugin has {sorted(skills)}')
 
@@ -68,7 +68,10 @@ class Manifest(unittest.TestCase):
         import subprocess
         import sys
         for _, folder in plugins():
-            hooks = json.loads((folder / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+            config = json.loads((folder / "hooks" / "hooks.json").read_text(encoding="utf-8"))
+            if "hooks" not in config:
+                continue  # a mod: a hooks module, no command hooks and no subagents of its own
+            hooks = config["hooks"]
             self.assertIn("subagent-context.py", json.dumps(hooks["SubagentStart"]))
             out = subprocess.run([sys.executable, str(folder / "scripts" / "subagent-context.py")], capture_output=True,
                                  text=True, encoding="utf-8", check=True).stdout
