@@ -177,9 +177,10 @@ export const register: Register = on => {
       </Box>
     )
     // The toggle sits in the bottom-right corner in both states, so it never moves.
+    // The band grows upward from the prompt, so the arrow points the way it will move: up to expand, down to collapse.
     const corner = (
       <Box position="absolute" bottom={0} right={0}>
-        <Button key="toggle" label={open ? '▴' : '▾'} onPress={toggle} />
+        <Button key="toggle" label={open ? '▾' : '▴'} onPress={toggle} />
       </Box>
     )
     // Page arrows, kept in session state so collapsing and expanding does not reset them.
