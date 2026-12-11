@@ -211,7 +211,12 @@ export const register: Register = on => {
     // The band grows upward from the prompt, so the arrow points the way it will move: up to expand, down to collapse.
     const corner = (
       <Box position="absolute" bottom={0} right={0}>
-        <Button key="toggle" label={open ? '▾' : '▴'} onPress={toggle} />
+        {/* A card with no chrome: a desktop draws only its own Box, so the arrow alone, one line high. */}
+        <Button key="toggle" plain label={open ? 'Collapse' : 'Expand'} onPress={toggle}>
+          <Box paddingX={1}>
+            <Text bold>{open ? '▾' : '▴'}</Text>
+          </Box>
+        </Button>
       </Box>
     )
     // Page arrows, kept in session state so collapsing and expanding does not reset them.
