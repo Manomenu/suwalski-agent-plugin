@@ -1,0 +1,19 @@
+{
+  "name": "kompas",
+  "displayName": "Kompas",
+  "version": "0.1.0",
+  "description": "Goal compass above the prompt: the folder's goals with their facts, constraints, decisions and requirements, and what waits on you across all sessions",
+  "author": {
+    "name": "Piotr Gugnowski"
+  },
+  "homepage": "https://github.com/Manomenu/suwalski-agent-plugin",
+  "repository": "https://github.com/Manomenu/suwalski-agent-plugin",
+  "license": "MIT",
+  "keywords": [
+    "mod",
+    "goals",
+    "first-principles",
+    "claude-desktop"
+  ],
+  "types": "./types/index.d.ts"
+}

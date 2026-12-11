@@ -1,6 +1,6 @@
 {
   "name": "suwalski-agent-plugin",
-  "description": "Suwalski's Claude Code plugins for reviewing agent work.",
+  "description": "Suwalski's Claude Code plugins: reviewing agent work, a goal compass above the prompt, and a Catppuccin theme.",
   "owner": {
     "name": "Piotr Gugnowski"
   },
@@ -9,6 +9,16 @@
       "name": "suwagent",
       "source": "./plugins/suwagent",
       "description": "Spec-driven work with guardrails: visual spec, recap, PR proof and roadmap pages that open with their goal and what is fixed, a read-only reviewer whose findings carry a proof, hooks that ask before a merge or a force-push, and a session hook that carries the working agreement, first-principles reasoning and the engineering rules into every project."
+    },
+    {
+      "name": "kompas",
+      "source": "./plugins/kompas",
+      "description": "Goal compass above the prompt: the project folder's goals with what is fixed under each (facts, constraints, decisions, requirements, each with its source), and what waits on you across all your sessions. Claude keeps both current and removes reached goals."
+    },
+    {
+      "name": "catppuccin",
+      "source": "./plugins/catppuccin",
+      "description": "Catppuccin for Claude Desktop and the Claude Code terminal: Mocha when the app is dark, Latte when it is light."
     }
   ]
 }

@@ -17,6 +17,10 @@ In a Claude Code session:
 Pick a scope (user scope gives it to you in every project), then type `/suwagent:` to see the skills.
 Requirements: `git` and `python3` (standard library only).
 
+The same marketplace also holds two mods for Claude Desktop and the Claude Code terminal, each installed on its own:
+[kompas](plugins/kompas/README.md), a goal compass above the prompt (`/plugin install kompas@suwalski-agent-plugin`), and
+[catppuccin](plugins/catppuccin/README.md), the Catppuccin theme (`/plugin install catppuccin@suwalski-agent-plugin`).
+
 > [!NOTE]
 > **The working agreement is the owner's.** Replies come in the language you write in, Polish or
 > English, short, with pictures over prose. To change any of it, fork the repository and edit

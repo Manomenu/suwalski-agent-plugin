@@ -1,0 +1,17 @@
+{
+  "name": "catppuccin",
+  "displayName": "Catppuccin",
+  "version": "0.1.0",
+  "description": "Catppuccin Mocha (dark) and Latte (light) for Claude Desktop and the Claude Code terminal",
+  "author": {
+    "name": "Piotr Gugnowski"
+  },
+  "homepage": "https://github.com/Manomenu/suwalski-agent-plugin",
+  "repository": "https://github.com/Manomenu/suwalski-agent-plugin",
+  "license": "MIT",
+  "keywords": [
+    "mod",
+    "theme",
+    "catppuccin"
+  ]
+}
