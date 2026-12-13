@@ -56,21 +56,16 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
   "today", "currently", "as before", "no longer", "now also": a sentence about the state
   before the change is true for one task and false the day it ships, so the spec starts to
   rot at merge. Where the old behaviour matters to the why, it is a rejected approach (`decisions`).
-- **Ask little, up front.** Ask a clarifying question in chat only when the answer changes the
-  whole shape of the spec (up to 3, batched). Everything else goes in as a recommended
-  default in the Open questions form.
-- **Criteria prove the goal** (method.md, section 3): the fewest behaviours that, all holding, show
-  the goal reached within what is fixed. Ask of each: if this broke, would the goal stop being
-  reached, or a fixed decision be broken, without anyone noticing? If not, it is written nowhere: no
-  criterion, no prose, no test with an id. Each is observable (a user action and what they see), so
-  an end-to-end test shows it pass or fail. Too detailed and too many is the usual mistake, not too few.
+- **Ask little, up front.** Ask in chat only what changes the whole shape of the spec; everything
+  else goes in as a recommended default in the Open questions form.
+- **Criteria prove the goal** (method.md, section 3): the fewest observable behaviours (a user action
+  and what they see) that, all holding, show the goal reached within what is fixed. Too detailed and
+  too many is the usual mistake, not too few.
 - **Every criterion has an id**, `AC-<feature>-<n>` (`AC-export-csv-3`), shown at the start of its
   item. Tests and lint rules name the id, so each criterion can be traced to the guardrails that
-  keep it true (`vdoc.py criteria`, and a project's own check when it has one). Write the
-  criteria without ids and run `vdoc.py ids <spec>`: it numbers the new ones and never reuses a
-  number, not even one of a criterion dropped earlier (it reads the folder's git history). An id
-  stays with its criterion for good: never renumber, because a guardrail of the old number would
-  silently guard the new text.
+  keep it true (`vdoc.py criteria`, and a project's own check when it has one). Ids come only
+  from `vdoc.py ids <spec>`, never by hand, and an id is never renumbered: a guardrail of the old
+  number would silently guard the new text.
 
 ## The page, in order
 
@@ -91,8 +86,7 @@ The skeleton lays them out.
    situation ("Gdy szukasz adresu", "Gdy coś się nie uda") with an `<h3>` per group when it helps reading,
    in the order of use. Each criterion opens with its id, then its bold lead
    and one sentence as `shared/rules/light-text.md` says: the lead says the promise in plain words,
-   the sentence holds only the values the owner would mind seeing change. How the criteria are split
-   into tests is the build's business and never appears in the spec. Everything stays
+   the sentence holds only the values the owner would mind seeing change. Everything stays
    in this one section, and nothing inside it carries
    a `data-role`: the gate reads the ids from here.
 5. `decisions`, titled "Czego nie obiecujemy i dlaczego" / "What we do not promise, and why",
@@ -110,34 +104,22 @@ A risk of the rollout or the migration belongs to the pull request, not here: it
 false the day the change ships. An older spec with other sections still passes `check`, with a warning for its missing goal; move it to this shape when a task
 changes it anyway.
 
-## Self-check before the hand-off
+## Before the hand-off
 
-Run both checks on the criteria the task added or edited. Fix what they find, then state the result
-in the hand-off, one line per check.
-
-1. **Does each criterion earn its place and its test?** It proves part of the goal or of a fixed decision,
-   or it goes; so does one that repeats another or that the first use would catch. Its guardrail is
-   at the public boundary (method.md, section 3): one guarded only by a unit test moves there or
-   leaves the spec, its unit test kept without an id. For a slow guardrail (the runner's timings or
-   the last CI log) say what makes it slow and how to make it cheaper without losing the proof. With
-   no guardrails yet, say the kind you forecast.
-2. **Is the text redundant?** Read the prose around the criteria. Cut a passage that restates a
-   criterion in other words. A passage that promises something no criterion holds becomes a
-   criterion, or goes. A passage that describes how instead of what is cut. Keep prose that explains *why*, or that a
-   criterion cannot say (a sketch, a scenario's context).
+Each criterion the task added or edited proves part of the goal or of a fixed decision, repeats no other, and its
+guardrail sits at the public boundary (method.md, section 3); a slow guardrail says what makes it slow and how to make
+it cheaper without losing the proof, and with no guardrails yet, the kind you forecast. No prose restates a criterion,
+promises what none holds, or describes how; prose stays only for *why* or what a criterion cannot say (a sketch, a
+scenario's context).
 
 ## Hand-off
 
-Follow the hand-off step in authoring.md, and add the one-line result of each self-check. End by
-asking the user to review the page and comment on it or paste the feedback. Once the spec is
-approved (status `approved`), the build starts. Don't start coding before that.
+Follow the hand-off step in authoring.md. The build starts once the spec is approved (status `approved`), never before.
 
 ## When the task is finished
 
-The spec is the one page of the task that is committed, and it is committed as the **final
-spec**: rewritten so that it reads as if it had assumed the deviations the user accepted (see
-`/suwagent:visual-recap deviations`) from the start, with no history of what changed. Its acceptance
-criteria then describe what was built and verified.
+The spec is committed as the **final spec** (`hooks/context/method.md`, section 8; the accepted deviations come
+from `/suwagent:visual-recap deviations`). Its acceptance criteria then describe what was built and verified.
 
 Send a reviewer the spec files' diff in the merge request, not a link to this page: a living spec moves as
 other tasks land, and it never says what this task touched. Publishing this page to the same

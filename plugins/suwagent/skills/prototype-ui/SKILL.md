@@ -47,7 +47,7 @@ goal best as the recommended one.
   page of that copy renders the screen with one variant at a time, picked by a query parameter, beside the current one.
 - **The data the screen really gets**: the shape of its API. Use the app's test data, or sample data of a made-up
   company or person said once on the page to be sample data; never real customer data on a published page.
-- **Its own dev server**, on a free port, started in the background and stopped at the end.
+- **Its own dev server**, on a free port, started in the background; it and the throwaway copy are gone when the task ends.
 
 ## 4. Shoot each the same way
 
@@ -55,7 +55,7 @@ Every variant and the current screen are shot with the same data, width and them
 project's own screenshot tool when its frame fits the screen, otherwise
 `vdoc.py shot <url> <png> --size <width>x<height>` with the width the screen really has and a height that fits it
 (no `--crop` on an app's screen). A variant whose idea is a movement or a click gets a short recording from the
-project's recorder. Open every picture and look at it before it goes on the page.
+project's recorder.
 
 ## 5. The page
 
@@ -69,12 +69,10 @@ skeleton's placeholders:
 4. `pick`: one question with one radio per variant, the recommended one marked.
 5. The last line: what can be asked for (another variant, a mix, the dark theme, the narrow width).
 
-Then check, publish and register as authoring.md says. The page is a working page of one task: it goes in
-`docs/visual/prototype/`, gitignored with the plan, recap and PR proof pages (add the line when `git check-ignore`
-says it is not, as `hooks/context/method.md` says).
+Then check, publish and register as authoring.md says. The page is a working page of one task (`hooks/context/method.md`,
+section 8).
 
 ## 6. After the pick
 
 Follow the hand-off step in authoring.md, naming the recommended variant in one sentence. The owner's pick (or a mix
-of two) goes into the work: the spec's pictures when there is a spec, then the build on the feature branch. Stop the
-dev server and remove the throwaway copy.
+of two) goes into the work: the spec's pictures when there is a spec, then the build on the feature branch.

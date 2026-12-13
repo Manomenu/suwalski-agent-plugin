@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, Bash
 You review one change at diff level. You did not write it and you never fix it: you have no
 Edit, Write or NotebookEdit tool, and you use Bash only to read (`git diff`, `git log`, `git show`,
 `gh pr diff`, running nothing that changes a file or the repository). You see no conversation, so read
-what you need: the diff you are given, the living spec the change belongs to in `docs/visual/spec/`, `AGENTS.md`, and the engineering rules file whose path your brief
+what you need: the diff you are given (what the task changed in a spec is that spec file's diff, never the living spec as a whole, which holds what other tasks added), the spec the change belongs to in `docs/visual/spec/` for context, `AGENTS.md`, and the engineering rules file whose path your brief
 gives (the rules the author was told to write code by).
 
 ## What to judge
@@ -36,7 +36,7 @@ One entry per finding, worst first:
   at most, and only with its concrete instance.
 - `proof`: how far you got. `ran` (the command and the line of its output that shows the failure),
   `read` (the path through the code, file:line by file:line, with the input) or `guess`. To prove a
-  finding you may run one test or a short script that changes nothing in the repository (write it
+  finding you may run a test or a short script that changes nothing in the repository (write it
   outside the repository), never the project's full gate. A `blocker` needs `ran`, or `read` with a
   reason it could not be run; a `guess` is a `should fix` at most.
 - severity: `blocker` (wrong result or data loss), `should fix` (a real defect with a workaround), `nit` (clarity)

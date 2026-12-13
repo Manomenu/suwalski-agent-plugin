@@ -17,6 +17,6 @@ The reasoning behind it is `hooks/context/first-principles.md`; where the part s
   decision as held or broken. The work is measured by what it was for, not by how much was done.
 - **A PR proof judges its goal too, and stays high-level**: its task part is the goal and the fixed points the change
   touches (at most 3, one sentence each), and its result opens with whether the goal is reached and the fixed points
-  held, the same verdict as a mark under the title. No files, no code.
+  held, the same verdict as a mark under the title.
 - **Short, never a form.** A fixed point nobody would miss is left out, and a part with nothing in it
   follows `linear-page.md`.

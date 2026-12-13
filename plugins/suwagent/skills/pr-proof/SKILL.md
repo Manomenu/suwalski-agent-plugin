@@ -25,20 +25,7 @@ Pull request: $ARGUMENTS (if empty, the open pull request of the current branch;
 the current branch against `master`: the gate mark in the header then says `unchecked`, the result comes
 from the branch's last green CI run, or, with none, says in one line that it is not proven yet).
 
-Like a recap, the page is a working page of one task: a local `.html` in
-`docs/visual/proof/`, gitignored (add the line when `git check-ignore`
-shows it is not, as `hooks/context/method.md` says), and published as an artifact in `artifact` mode.
-
-## What the owner expects of every proof page
-
-Four things, and every rule below serves one of them:
-
-1. **STAR order, judged by its goal**: situation, task, action, result, what remains. Always, all visible.
-   The task names the goal and the fixed points the change touches; the result says whether the goal is reached
-   and the fixed points held.
-2. **You see how it looks** (`show-it.md`).
-3. **The text is light** (`light-text.md`).
-4. **The rest is a conversation** (`details-on-request.md`).
+The page is a working page of one task (`hooks/context/method.md`, section 8), published as an artifact in `artifact` mode.
 
 ## Refuse first
 
@@ -61,7 +48,7 @@ with the reason ("no spec and no snapshot changed: behaviour unchanged"), and st
 ## How it reads
 
 One story in STAR order (situation, task, action, result, what remains), read top to bottom in
-about a minute, in the language of the conversation, by the four rule files above. The proof's
+about a minute, in the language of the conversation. The proof's
 own budget: at most 250 words of prose on the whole page and at most 60 in each section other
 than `result`. No lists of tests, no numbers that are not the evidence, no restating the spec.
 `vdoc.py check` enforces the order and warns when the text runs long or `result` has no evidence.
@@ -78,22 +65,18 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
    (`blocks/marks.md`): the goal (`goal reached` as `holds`, `goal partly reached` as `waits`, `goal not reached` as
    `broken`), the gate (`gate 11/11` as `holds`, `broken`, or `unchecked` with the reason
    when CI has not proven it), the review path (`ordinary`, or `careful: <what it touches, in words>`, such as
-   `careful: login`, when the change touches the always-careful list: login and permissions, payments, data migrations,
-   code without characterization tests, and what the project's AGENTS.md adds under Review)
+   `careful: login`, when the change touches the always-careful list of `hooks/context/method.md`)
    and how many things remain (`nothing remains` / `2 remain`).
 2. `situation`: what went wrong or was missing, as the user or client met it, with one
    concrete example.
-3. `task`: the goal, what the user gets, as its heading (one sentence under it only when needed), then the fixed points the change touches and
-   kept to, at most 3 leads (`blocks/leads.md`): a hard limit, a decision or a requirement, in the user's words, its
-   grey note saying where it comes from (a measurement, the docs, a contract, the owner's decision, a spec). A fixed
-   point nobody would miss is left out (`goal-first.md`).
+3. `task`: the goal, what the user gets, as its heading (one sentence under it only when needed), then the fixed
+   points the change touches and kept to, at most 3 leads (`blocks/leads.md`), as `goal-first.md` says.
 4. `action`: what changed, at most 3 bullets, each named by its behaviour, then the skeleton's
    before/after of what the change is about, filled as `show-it.md` says. A spec that was
    added or changed, or how the criteria are checked, is at most one sentence here, never a
    section of its own.
-5. `result`: first the verdict, one sentence: the goal reached, partly or not, by what the evidence shows,
-   and whether the fixed points of the task held (a broken one is named, and goes into `remaining` too). Then the
-   evidence, by kind of change; each piece is opened by one short sentence saying what it shows:
+5. `result`: first the verdict on the goal and the fixed points (`goal-first.md`); a broken fixed point goes into
+   `remaining` too. Then the evidence, by kind of change; each piece is opened by one short sentence saying what it shows:
    - UI: a before/after (`blocks/before-after.md`) per screen that changed (screenshot, and a
      recording that walks it);
    - behaviour: one real interaction as `steps` (`blocks/steps.md`), the same steps before and
@@ -126,23 +109,16 @@ rerunning the tests: the tests already ran once, in CI.
   of `master`'s head (a worktree of it). Something new has no before.
 - Run the product as AGENTS.md says first; the recorder's `--help` says what it needs. Say in one line
   of `result` on which model and setup it ran when a model's behaviour is shown (CI only runs stand-in models).
-- A recording walks what changes; a state that does not move is a screenshot, and a long page is
-  scrolled to what it shows (`show-it.md`).
 - No recorder: take screenshots of the real running product yourself, one per state of the scenario
   (`vdoc.py shot`, or this session's browser tool; see "Screenshots" in authoring.md), and say in one
-  line of `result` that they are your own. Never test data that is real customer data.
+  line of `result` that they are your own.
 - No screen at all (an API, a CLI, a library): show the behaviour from the spec's scenarios as
   `steps`, with the real answers of a run that happened, and say in one line that there is
   nothing to record.
 - Copy the files you show into `media/` next to the page, named after the page, and pass each
   in `files` when publishing.
-- Never invent a recording, a screenshot or an answer.
 
 ## Hand-off
 
-Run `vdoc.py check` and clear its warnings, publish, `register`, add the link to the pull request
-description (`gh pr edit --body`, keeping the rest of the body) when a pull request is open, and
-return the link in one line.
-
-Then the proof is a conversation (`details-on-request.md`): a question about a refusal case, a
-number, a file or a why is answered in chat.
+Check, publish and register as authoring.md says; add the link to the pull request description
+(`gh pr edit --body`, keeping the rest of the body) when a pull request is open, and return the link in one line.

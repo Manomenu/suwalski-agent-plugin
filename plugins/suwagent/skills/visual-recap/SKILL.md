@@ -33,11 +33,11 @@ the deviations-only recap, below.
 - **One pull request**: its PR proof (`/suwagent:pr-proof`) is the page. Say so in one line.
 - **A tiny change**: one sentence in chat.
 
-## Gather, once
+## Evidence
 
-List every pull request, merge and repository the work touched (`gh pr list --author @me`,
-`gh pr view <n>`, `git log`), the decision log of an autopilot run, and what was run with its real
-result. A claim with no run behind it is marked unverified, never passed.
+The page covers every pull request, merge and repository the work touched, and the decision log of an
+autopilot run. A claim rests on what was run with its real result; a claim with no run behind it is marked
+unverified, never passed.
 
 ## The parts, in order
 
@@ -104,9 +104,7 @@ reconstruct a spec from the code. No deviations: no page, one line with the coun
 (e.g. "12/12 criteria as specified"), and offer the full recap.
 
 **After the user decides**, what they want fixed goes back to implementation, and the deviations
-they keep go into the **final spec**: rewritten, once the task is finished, as if it had assumed them
-from the start, with no "changed from" notes and no link to this page. The final spec is the only
-page of the task that is committed.
+they keep go into the **final spec** (`hooks/context/method.md`, section 8), with no link to this page.
 
 ## Hand-off
 

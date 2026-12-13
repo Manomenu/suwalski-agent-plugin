@@ -52,24 +52,13 @@ panels. A suwagent spec or recap of the project can also give a picture:
 
 ## 3. Build the board
 
-```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py" new board readme --title "<project> README"
-```
-
-If `docs/visual/board/readme.html` already exists, edit it instead, and run `vdoc.py
+Make it with `vdoc.py new board readme --title "<project> README"` (authoring.md, "Boards"). If `docs/visual/board/readme.html` already exists, edit it instead, and run `vdoc.py
 refresh` on it first so it has the current blocks. Write the panels between `<!-- CONTENT
 START -->` and `<!-- CONTENT END -->`, in the README's language (the project's, not
 necessarily the user's), with real names, real commands and real numbers. Keep each panel's
-text short: a picture with paragraphs in it is a wall of text with extra steps. Then:
+text short: a picture with paragraphs in it is a wall of text with extra steps. Then check and render it with `--picture`, as authoring.md "Boards" says.
 
-```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py" check docs/visual/board/readme.html
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py" render docs/visual/board/readme.html --picture
-```
-
-**Open every PNG** and fix what you see before going on: cut-off content, a card alone in a
-row, a line wrapping badly, an empty area, a picture taller than about one screen.
-`render --only <id>` redraws one panel.
+Look at every picture as authoring.md says; `render --only <id>` redraws one panel.
 
 ## 4. Write the README
 
@@ -91,6 +80,6 @@ row, a line wrapping badly, an empty area, a picture taller than about one scree
 
 - Every path in the README exists (pictures, links), and every command was checked against
   the code or the docs.
-- Don't commit unless the user asks; the board, the PNGs and the README go in together.
-- Tell the user in at most 5 lines: which panels, what text was kept or dropped, what
-  wasn't verified (GitHub's rendering can only be seen after a push), and the status line.
+- The board, the PNGs and the README go in together, when the user commits.
+- Hand over as authoring.md says: which panels, what text was kept or dropped, what wasn't
+  verified (GitHub's rendering can only be seen after a push).
