@@ -13,14 +13,12 @@ changes reach it by merge, and its MR targets `Bk-1`. A reviewer reads each MR o
 
 Task: $ARGUMENTS
 
-Phases: split (the user approves), build without tests, test and fix on the last branch, hand over.
-On an existing chain, start from section 4. Intermediate states rarely work, so testing each MR wastes
-time on failures a later MR removes.
+On an existing chain, start from section 4.
 
 ## 1. Split the feature into MRs
 
 Get the user's approval of the MRs before any branch exists. Split the work the approved spec
-describes; with no spec and a large feature, suggest `/suwagent:visual-spec` in one line first. Ask
+describes. Ask
 for the ticket id if the project uses one.
 
 A good MR:
@@ -33,8 +31,7 @@ A good MR:
   test-first (they may fail until later MRs land); renames and contracts; data; the core mechanism;
   features, simplest first; removal of what the chain replaces, early if possible (section 5).
 - **Keeps data apart from code**: a big content or data change is its own MR.
-- **Is small enough for one sitting**: up to about 400 changed lines of code, not counting generated
-  files and data; larger means another split, unless the user prefers fewer MRs.
+- **Is small enough to review in one sitting**; larger means another split, unless the user prefers fewer MRs.
 - **Contains nothing a later MR rewrites**: otherwise the split is wrong, or MR k should already
   have the final shape (section 3).
 
@@ -55,7 +52,7 @@ every fix on an early MR into merges through branches that hold nothing yet.
 - **Do it the final way the first time.** If a later MR will change what you write in MR k, write the
   final version now. Churn to avoid: names or paths renamed later; a test replaced instead of extended; a file copied instead of `git mv`; docs edited in two MRs.
 - **Good enough, not perfect.** Move on once the MR looks done and its static checks pass; no tests
-  per MR. Tell the user in a line what landed and which MR is next.
+  per MR.
 
 ## 4. Where a change goes: the earliest branch that has the code
 
@@ -100,12 +97,11 @@ chain**, or to a separate task. Ask once.
 ## 7. Test at the end, fix in place
 
 - Tests, end-to-end and evaluation runs start only **when the whole chain exists**, **on the last
-  branch**, never on intermediate ones.
+  branch**, never on intermediate ones: they rarely work, and a later MR removes their failures.
 - For each failure find the owning MR (section 4), commit the fix there, merge down to `Bn`, rerun on
   `Bn`; repeat until the chain passes. Never patch the newest MR to make a failure go away. Test every
   branch only when the user asks, or before the first push.
 - Expensive runs use a subset (a tag, a filter) while fixing, the full set once at the end.
-- Report each MR's net size before (`git diff --shortstat origin/Bk-1 origin/Bk`) and after (`Bk-1 Bk`).
 
 ## 8. Several agents, one chain
 
@@ -151,13 +147,12 @@ continue` (`undo` reverts the sync); `git town propose` opens an MR, then check 
 ## 11. Reviewing the finished chain
 
 Before the user merges a complete chain, offer one read-only hindsight review against remote refs
-(`git diff origin/Bk-1 origin/Bk`), never by checking out. Four dimensions for parallel
-read-only subagents: **churn** (introduced in one MR, changed in a later one), **wasted edits** (code a later MR deletes),
+(`git diff origin/Bk-1 origin/Bk`), never by checking out. Four dimensions: **churn** (introduced in one MR, changed in a later one), **wasted edits** (code a later MR deletes),
 **unneeded code** (confirm with `git grep` on the last branch) and **overcomplication**. Each finding
 names the MR that introduced it, the simpler shape and the lines saved. Rank them in one list with a recommended action each;
 the user decides before anything changes.
 
 ## 12. Reporting
 
-After each round: what landed where, conflicts and their resolution, each MR's size before and after,
+After each round: what landed where, conflicts and their resolution, each MR's size before and after (`git diff --shortstat origin/Bk-1 origin/Bk`, then `Bk-1 Bk`),
 the checks and where they ran, what was skipped, what is not pushed. Ask decisions as questions.

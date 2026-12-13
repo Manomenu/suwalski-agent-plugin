@@ -1,7 +1,6 @@
 # First principles
 
-How this user wants every decision of approach made, in every repository. The SessionStart hook
-points here; read this file before proposing an approach: a spec, a plan, an architecture, a
+How this user wants every decision of approach made, in every repository. Read this file before proposing an approach: a spec, a plan, an architecture, a
 choice of tool or library, a process, or a fix for a problem that keeps coming back.
 
 ## The rule

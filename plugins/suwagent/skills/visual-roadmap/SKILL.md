@@ -58,6 +58,6 @@ Create it with `vdoc.py new roadmap roadmap` and replace the skeleton's placehol
 
 ## When a goal is reached
 
-In the same change that reaches it: mark it `done` with the month, keep only its `refs`, make the next goal `now` with
-its "how far", promote the following one to `next` when the owner set it, update the marks and the date, check,
-publish to the same artifact. Say in one line which goal is reached and which is now.
+The change that reaches it also updates the page: the goal `done` with its month and only its `refs`, the next one
+`now` with its "how far", the following one `next` only when the owner set it, the marks and the date current, the
+same artifact republished. Say in one line which goal is reached and which is now.

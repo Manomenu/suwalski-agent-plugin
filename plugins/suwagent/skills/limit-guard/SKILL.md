@@ -37,19 +37,14 @@ The output is one of:
   **7d ≥ 95%**; pass `--max-5h` / `--max-7d` when the user has asked for other limits).
 - `UNKNOWN …`: no snapshot, or one older than 15 minutes. The tap isn't set up, or the plan
   has no such limits (API key, Bedrock and so on). Say so once, and continue without the
-  guard. Don't nag.
+  guard.
 
 ## When the answer is PAUSE
 
-1. Let running subagents finish; interrupting them loses their work. Start nothing new.
-2. Write a self-contained hand-off in chat: the remaining steps, the exact next action, the
-   check-then-continue rule, and the thresholds.
-3. Wait until the window that crossed its threshold resets (`resets_at` is in the status
-   output). Use the session's way of waiting without spending tokens: a background
-   `sleep <seconds>` (Bash with `run_in_background`, which notifies when it ends), or a
-   wake-up tool if the session has one. For waits longer than an hour, chain waits and
-   re-check after each.
-4. On waking, run `status` again. Continue only on `OK`; trust the numbers, not the clock.
+Start nothing new and let running subagents finish (interrupting them loses their work). Leave a
+self-contained hand-off in chat, then wait without spending tokens (a background `sleep`, or a
+wake-up tool) until the crossed window's `resets_at`. Continue only when `status` says `OK`: trust
+the numbers, not the clock.
 
 Tell the user in one line when you pause: which window, its percentage, and when work
 resumes.

@@ -32,16 +32,9 @@ slice comes back wrong or thin, give the next one a stronger model instead of mo
 
 ## 3. Write hand-off packets
 
-Each subagent starts cold, so its prompt has to stand alone:
-
-- the repository path and the exact objective;
-- what is in scope (files, packages, surfaces) and what is explicitly out of scope;
-- the commands that verify the work, and what success looks like;
-- the return format: findings with file:line, changed files, commands run with results,
-  open uncertainties, and what the main model must decide;
-- the stop conditions: the code doesn't match the packet's assumptions, a command fails
-  twice after a reasonable fix, or the work needs files outside the scope. In any of these
-  cases, stop and report rather than improvise.
+Each subagent starts cold, so its brief stands alone: the repository path, the goal, the scope and what is out
+of it, how the result is verified, and what the main model must decide. Its standing rules (scope, when to stop, how
+to report) reach it through the hook (`${CLAUDE_PLUGIN_ROOT}/hooks/context/worker.md`); don't restate them.
 
 ## 4. Run in waves
 
@@ -49,7 +42,6 @@ Each subagent starts cold, so its prompt has to stand alone:
   set one; the real limit is the plan's usage, which `limit-guard` reads.
 - Never let two agents edit the same files at once. Give editing agents disjoint files, or
   `isolation: "worktree"`.
-- Between waves, apply the `limit-guard` skill when the work is long.
 
 ## 5. Review before you believe
 
@@ -59,6 +51,4 @@ ship flow.
 
 ## Finish
 
-Report like any task under the working agreement: when the work spans more than one pull
-request, offer (or, under autopilot, write) the visual recap, and end with the status line. Mention in one line how
-the work was split: how many subagents, on which models.
+Report like any task under the working agreement. Mention in one line how the work was split: how many subagents, on which models.

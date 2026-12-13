@@ -9,29 +9,17 @@ allowed-tools:
 
 # Update suwagent
 
-The installed copy of the plugin is cached and changes only when it is updated. Run these
-commands in order (Claude Code docs: "Plugin commands reference", `plugin marketplace update`
-and `plugin update`):
-
-1. Note the installed version: the `Version:` line under `suwagent@suwalski-agent-plugin` in
-   ```bash
-   claude plugin list
-   ```
-2. Refresh the marketplace from GitHub:
-   ```bash
-   claude plugin marketplace update suwalski-agent-plugin
-   ```
-3. Update the plugin. The scope it is installed at is found by itself:
-   ```bash
-   claude plugin update suwagent@suwalski-agent-plugin
-   ```
-4. Run `claude plugin list` again and compare the version.
+The installed copy of the plugin is cached and changes only when it is updated. Refresh the
+marketplace (`claude plugin marketplace update suwalski-agent-plugin`), then update the plugin
+(`claude plugin update suwagent@suwalski-agent-plugin`; it finds its scope itself). `claude plugin list`
+before and after gives the version (the `Version:` line under `suwagent@suwalski-agent-plugin`).
+Claude Code docs: "Plugin commands reference".
 
 If a command fails, show its error and stop. Typical causes: no network or no access to
 GitHub, or the plugin installed under another name (then `claude plugin list` shows the
 right `name@marketplace`; use it).
 
-Report in at most 3 lines: the version before and after, or that it was already the latest.
+Report the version before and after, or that it was already the latest.
 If it changed, tell the user to run **`/reload-plugins`** (or start a new session) to load
 it in this session: the skill can't run that command itself. Mention once that
 `/plugin` → **Marketplaces** → `suwalski-agent-plugin` → **Enable auto-update** makes this
