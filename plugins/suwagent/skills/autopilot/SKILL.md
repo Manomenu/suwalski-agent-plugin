@@ -14,9 +14,8 @@ Task: $ARGUMENTS
 
 ## What changes under autopilot
 
-- **No routine questions.** Where you would ask "A or B?", pick the option that is smallest,
-  reversible and closest to existing patterns, then **log it** (see Decision log) and keep
-  going.
+- **No routine questions.** Where you would ask "A or B?", choose from first principles
+  (`${CLAUDE_PLUGIN_ROOT}/hooks/context/first-principles.md`), **log it** (see Decision log) and keep going.
 - **No approval gates.** The spec approval step of the working agreement is skipped. For a
   larger task, still think the approach through, and keep it in the decision log rather than
   waiting for sign-off.
@@ -42,26 +41,11 @@ Task: $ARGUMENTS
 When you stop, leave a self-contained hand-off in chat: what's done, what blocks, the exact
 input needed, and the next command or file to look at.
 
-## Decision rules
+## Done means
 
-1. Derive the approach from first principles (`${CLAUDE_PLUGIN_ROOT}/hooks/context/first-principles.md`);
-   between options that reach the goal equally well, reuse what the codebase already does.
-2. Prefer local, reversible changes with a small blast radius.
-3. Keep scope to what was asked. Note ideas for later in the recap; don't build them.
-4. Correctness and readability over cleverness.
-5. Between two close options, pick the one easier to explain later.
-
-## Work loop
-
-1. Pin the goal and its acceptance criteria. Write them at the top of the decision log.
-2. Read the real code, docs and tests before changing anything. Follow mandatory-docs for
-   external libraries and APIs.
-3. Work in small coherent steps on the branch the user's and the project's conventions call
-   for (the current branch unless they say otherwise), committing at stable points.
-4. For work longer than about an hour, or with parallel subagents, apply the `limit-guard`
-   skill between steps.
-5. Repeat until the acceptance criteria are met or a hard stop applies. The project's gate and
-   ship flow are the checks of the finished work; fix what they report.
+The goal and its acceptance criteria, written at the top of the decision log, are met, or a hard stop applies.
+The project's gate and ship flow check the finished work. For work longer than about an hour, or with parallel
+subagents, `limit-guard` keeps the user's plan headroom.
 
 ## Decision log
 
