@@ -56,7 +56,7 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
   "today", "currently", "as before", "no longer", "now also": a sentence about the state
   before the change is true for one task and false the day it ships, so the spec starts to
   rot at merge. Where the old behaviour matters to the why, it is a rejected approach (`decisions`).
-- **Ask little, up front.** Ask in chat only what changes the whole shape of the spec; everything
+- **Ask up front what shapes the spec.** Ask in chat, however many, what changes the whole shape of the spec; everything
   else goes in as a recommended default in the Open questions form.
 - **Criteria prove the goal** (method.md, section 3): the fewest observable behaviours (a user action
   and what they see) that, all holding, show the goal reached within what is fixed. Too detailed and
