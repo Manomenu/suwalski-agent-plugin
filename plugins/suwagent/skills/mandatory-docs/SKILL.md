@@ -29,29 +29,18 @@ It does **not** apply to plain language syntax, typos, formatting, or self-conta
 with no external contract. When the answer is already in the repository (a helper used
 nearby, typed interfaces, tests, an ADR, a package README), reading that locally is enough.
 
-## How
+## What counts
 
-1. **Pin the surface**: the package and its **installed** version (from the lockfile or
-   `package.json`, `pyproject.toml`, `go.mod` and so on), the target version if upgrading,
-   and the exact feature, endpoint, command or config key.
-2. **Find the authoritative source**, in this order:
-   1. the repository's own docs, specs, schemas, generated types and tests (for project
-      behaviour);
-   2. the official docs, API reference, migration guide or changelog for that major version
-      (use web search and web fetch when the URL isn't known). For Claude Code itself, use
-      code.claude.com/docs;
-   3. the library's source or type definitions when the docs are incomplete.
-
-   Before adding a dependency, check its current version (`npm view <pkg> version`,
-   `pip index versions <pkg>`, or the ecosystem's equivalent). Blog posts, Stack Overflow
-   and snippets are only for debugging symptoms once the contract is known.
-3. **Extract the few facts the task needs**: names, imports, defaults, limits, required
-   permissions, breaking changes, and an example for this version.
-4. **Build from those facts.** Where the docs disagree with existing code, look at the code
-   path and say so; don't silently pick one.
-5. **Verify with the smallest real check**: the type check, a test, a build, a dry run of the
-   CLI, or one real call.
-6. **Name the sources** in the answer (a URL or a file path) when they shaped the decision.
+- The docs of the **installed** version (the lockfile or `package.json`, `pyproject.toml`, `go.mod` and so on), or of the
+  target version when upgrading.
+- Authoritative sources, in this order: the repository's own docs, specs, schemas, generated types and tests (for project
+  behaviour); the official docs, API reference, migration guide or changelog for that major version (web search and web
+  fetch when the URL isn't known; for Claude Code itself, code.claude.com/docs); the library's source or type definitions
+  when the docs are incomplete. Blog posts, Stack Overflow and snippets only debug a symptom once the contract is known.
+- Before adding a dependency, its current version (`npm view <pkg> version`, `pip index versions <pkg>`, or the
+  ecosystem's equivalent).
+- Where the docs disagree with existing code, say so; don't silently pick one. Name the sources in the answer when they
+  shaped the decision.
 
 ## When the docs can't be read
 
