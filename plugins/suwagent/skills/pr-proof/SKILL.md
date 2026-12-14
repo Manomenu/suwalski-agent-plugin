@@ -36,7 +36,7 @@ Read the kind of change from the diff against the merge-base with `master`:
 | a spec in `docs/visual/spec/` added | new feature | after only |
 | a spec edited | behaviour | one scenario, before and after |
 | snapshots of the `visual` step changed, specs not | UI | screenshots and video, before/after |
-| a test added or changed that was red before the fix, specs not | bug fix | one scenario, before (the bug) and after |
+| a test added or changed that was red before the fix, specs not | bug fix | one scenario, before (the bug) and after; none where the repository opted out of proofs for fixes (`hooks/context/workflow-map.md`, step 5) |
 | none of these | refactor, optimisation, performance, stability | none: "behaviour unchanged" |
 
 Code that visibly changes behaviour while no spec changed and no test was red before it is a
