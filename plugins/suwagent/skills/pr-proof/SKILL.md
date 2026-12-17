@@ -65,7 +65,7 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
    (`blocks/marks.md`): the goal (`goal reached` as `holds`, `goal partly reached` as `waits`, `goal not reached` as
    `broken`), the gate (`gate 11/11` as `holds`, `broken`, or `unchecked` with the reason
    when CI has not proven it), the review path (`ordinary`, or `careful: <what it touches, in words>`, such as
-   `careful: login`, when the change touches the always-careful list of `hooks/context/method.md`)
+   `careful: login`, when the change touches the always-careful list of `hooks/context/method.md`, which makes it a pull request of its own)
    and how many things remain (`nothing remains` / `2 remain`).
 2. `situation`: what went wrong or was missing, as the user or client met it, with one
    concrete example.

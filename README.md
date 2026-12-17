@@ -52,7 +52,7 @@ of its result, under the goal and fixed points of its task part.
 are the guardrails of its criteria at the public boundary and worth their cost, does its prose repeat a
 criterion. The PR proof (`/suwagent:pr-proof`) is a short, calm story in STAR order (situation, goal, action, result, what remains), with the gate, the review path and what remains as state marks under the title and the evidence (before/after screenshots and recordings, steps or a table) as the result. It tells a reviewer which of two paths a finished change
 takes: ordinary (read the spec; a separate agent reads the diff) or
-careful (read the diff too), decided by a short always-careful list, not by a ladder of trust levels.
+careful (the same, as a pull request of its own that nothing else rides on, so it can be reverted alone), decided by a short always-careful list, not by a ladder of trust levels. Nobody reads the diff.
 A reviewer reads what a task changed in the specs from the spec files' diff in the merge request, never a link to the living spec, which also
 holds whatever other tasks added.
 
