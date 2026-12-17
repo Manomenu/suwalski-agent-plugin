@@ -22,6 +22,9 @@ tree when the branch has no commits of its own).
   severities, the tests of the touched criteria) are in `agents/reviewer.md`; do not restate them
   to it. This session never reviews the change it wrote. If this session wrote nothing of the
   change, it may review directly, and says so.
+- **A kind, when the caller gives a list.** When the caller passes a list of kinds of mistake with their
+  meanings (a project's gate may keep one, so its dashboard can count mistakes by kind), hand it to the
+  reviewer word for word, and keep each finding's `kind` in what comes back. Without a list, findings have no kind.
 - **Guard candidates.** A finding whose `guard` (defined in `agents/reviewer.md`) is not `none` is a
   guard candidate; the owner decides which become rules (method.md, section 5).
 - **No page.** A review is valid for one merge request only, so it stays in the conversation.
@@ -30,8 +33,8 @@ tree when the branch has no commits of its own).
 
 A short list in chat, from the reviewer's report, blockers first, then should-fix, then nits:
 
-- one line per finding: severity, `file:line`, what is wrong, how it was proven (`ran`, `read` or
-  `guess`), and the guard;
+- one line per finding: severity, its kind when a list was given, `file:line`, what is wrong, how it was
+  proven (`ran`, `read` or `guess`), and the guard;
 - one line on whether the diff stays inside the spec, naming what it does beyond it;
 - the count of guard candidates.
 
