@@ -46,6 +46,15 @@ class Reviewer(unittest.TestCase):
         self.assertIn("whether they would go red if the behaviour broke", agent)
         self.assertIn("rule 16 of the engineering rules", agent)
 
+    def test_a_finding_gets_a_kind_only_from_a_list_the_caller_gives(self):
+        skill = (PLUGIN / "skills" / "agent-review" / "SKILL.md").read_text(encoding="utf-8")
+        agent = (PLUGIN / "agents" / "reviewer.md").read_text(encoding="utf-8")
+        self.assertIn("`kind`, only when your brief gives a list of kinds", agent)
+        self.assertIn("`other` when none fits", agent)
+        self.assertIn("Never a kind outside the list", agent)
+        self.assertIn("hand it to the\n  reviewer word for word", skill)
+        self.assertIn("Without a list, findings have no kind", skill)
+
     def test_the_shipper_agent_moved_out_and_suwagent_names_no_other_plugin(self):
         self.assertFalse((PLUGIN / "agents" / "shipper.md").exists())
         skill = (PLUGIN / "skills" / "agent-review" / "SKILL.md").read_text(encoding="utf-8")

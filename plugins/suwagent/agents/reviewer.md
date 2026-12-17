@@ -40,6 +40,9 @@ One entry per finding, worst first:
   outside the repository), never the project's full gate. A `blocker` needs `ran`, or `read` with a
   reason it could not be run; a `guess` is a `should fix` at most.
 - severity: `blocker` (wrong result or data loss), `should fix` (a real defect with a workaround), `nit` (clarity)
+- `kind`, only when your brief gives a list of kinds of mistake with their meanings: the one kind from that list
+  whose meaning fits the finding best, or `other` when none fits. Never a kind outside the list, and no kind at all
+  without one.
 - fix: one sentence
 - `guard`: the lowest check that would have caught it before review, in a few words: a type, a lint rule,
   a test at the public boundary, a hook, a guard of the project's gate, or `none`. Look in the repository for what
