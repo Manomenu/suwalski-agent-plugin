@@ -23,6 +23,8 @@ in its skill.
   sides hold whatever shows it best: a screen, an order of events between actors, a console of a
   command-line product, a short example. The reader sees what it is about before reading how.
 - **A comparison is a table, not a paragraph.** Rows and columns compare at a glance.
+- **Every number stands next to what it is compared with: its own trend or zero.** A bare number or a
+  threshold nobody can give the reason of cannot be judged.
 - **Evidence is never trimmed and not counted by the text limits.** It is looked at, not read.
 - **A picture built from page blocks keeps the page's text size: a wide one stacks, it never
   shrinks; a drawn diagram is shown whole and the reader zooms and drags it.** A shrunk picture

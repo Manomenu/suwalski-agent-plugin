@@ -290,7 +290,8 @@ Plugins installed on your machine are not loaded in cloud sessions (claude.ai/co
 | No spec offers or status line | check **Configure options**, then start a new session (the hook runs at session start) |
 | Diagrams show as source text | the page was not drawn yet: run `vdoc.py diagrams <page>` (`check` says so) |
 | limit-guard says `UNKNOWN` | run `/suwagent:limit-guard setup` once; until then the agent works without the guard |
-| A page looks broken | `python3 plugins/suwagent/scripts/vdoc.py check <page.html>` lists what is wrong |
+| A page looks broken | `python3 plugins/suwagent/scripts/vdoc.py check <page.html>` lists what is wrong, text sticking out of its box included (rendered in a headless browser) |
+| `check` says `layout not checked` | install Chrome, Chromium, Edge or Firefox; without one the layout is not checked and the page still passes |
 
 </details>
 
