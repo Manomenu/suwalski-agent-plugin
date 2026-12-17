@@ -227,7 +227,7 @@ review: a type, a lint rule, a test at the public boundary, a hook, a guard of t
 review counts the candidates; the project's ship flow hands the list back to you, and you decide
 which become rules. A new rule goes as low as it can.
 
-**Works well with.** The gate, `ship` and `garden` come from a separate plugin of the gate tool, [suwgate](https://github.com/Manomenu/suwgate); suwagent works alone without it.
+**Works well with.** Use suwagent together with [suwgate](https://github.com/Manomenu/suwgate), the quality gate and ship flow.
 
 ## Settings and privacy
 
