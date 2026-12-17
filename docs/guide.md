@@ -1,4 +1,4 @@
-# Ściąga: jak pracować z suwagentem i suwgate
+# Ściąga: jak pracować z suwagentem
 
 Jedna strona dla człowieka i dla agenta. To samo w przeglądarce: <https://claude.ai/artifact/DYhKHcTSKcTCosorShCWNs> (prywatny artefakt właściciela). Źródło obrazków: [`visual/board/guide.html`](visual/board/guide.html); po zmianie `python3 plugins/suwagent/scripts/vdoc.py render docs/visual/board/guide.html`.
 
@@ -11,12 +11,12 @@ Jedna strona dla człowieka i dla agenta. To samo w przeglądarce: <https://clau
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="visual/board/img/guide/co-piszesz-dark.png">
-  <img alt="Co wpisujesz: nowa funkcja albo zmiana zachowania: zrób spec; zmiana gotowa: shipuj (/suwgate:ship); stan repozytorium: /suwgate:dashboard-open; rób beze mnie: autopilot; dużo czytania: orchestrate; raz w tygodniu: garden (/suwgate:garden)." src="visual/board/img/guide/co-piszesz-light.png" width="100%">
+  <img alt="Co wpisujesz: nowa funkcja albo zmiana zachowania: zrób spec; zmiana gotowa: shipuj (ship projektu); stan repozytorium: dashboard projektu; rób beze mnie: autopilot; dużo czytania: orchestrate; raz w tygodniu: garden projektu." src="visual/board/img/guide/co-piszesz-light.png" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="visual/board/img/guide/samo-dark.png">
-  <img alt="Co dzieje się samo: szybka bramka po każdej turze, push bez ship odrzucony, pełna bramka w CI (suwgate); pytanie przed merge, osobny recenzent (mała zmiana go pomija), strony zamiast ścian tekstu (suwagent)." src="visual/board/img/guide/samo-light.png" width="100%">
+  <img alt="Co dzieje się samo: szybka bramka po każdej turze, push bez ship odrzucony, pełna bramka w CI (bramka projektu); pytanie przed merge, osobny recenzent (mała zmiana go pomija), strony zamiast ścian tekstu (suwagent)." src="visual/board/img/guide/samo-light.png" width="100%">
 </picture>
 
 <picture>
@@ -28,19 +28,19 @@ Jedna strona dla człowieka i dla agenta. To samo w przeglądarce: <https://clau
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="visual/board/img/guide/kto-co-dark.png">
-  <img alt="Kto co robi. suwagent: strony do przeglądu (spec, recap, PR proof), przegląd diffu w czacie i sposoby pracy (autopilot, orchestrate); nie wie o suwgate. suwgate: bramka, haki, ship z upraszczaniem i przeglądem, garden, dashboard i dane dla agenta; korzysta ze stron suwagenta." src="visual/board/img/guide/kto-co-light.png" width="100%">
+  <img alt="Kto co robi. suwagent: strony do przeglądu (spec, recap, PR proof), przegląd diffu w czacie i sposoby pracy (autopilot, orchestrate); działa sam. Bramka projektu: bramka, haki, ship z upraszczaniem i przeglądem, garden, dashboard i dane dla agenta; korzysta ze stron suwagenta." src="visual/board/img/guide/kto-co-light.png" width="100%">
 </picture>
 
 ## Agent
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="visual/board/img/guide/agent-widzi-dark.png">
-  <img alt="Co dociera do agenta. Zawsze: mapa pracy w 5 krokach, umowa i skrót metody (około 6 KB na start sesji), żywy stan repozytorium (wersja suwgate, brakujące haki, ostatnia bramka), lista umiejętności, reguły repozytorium. Dopiero gdy sam otworzy: pełna metoda, treść umiejętności, dane z dashboardu przez umiejętność insights, specyfikacje i dokumentacja suwgate. Nigdy sam: ochrona gałęzi na GitHubie, wynik CI, poprzednie sesje." src="visual/board/img/guide/agent-widzi-light.png" width="100%">
+  <img alt="Co dociera do agenta. Zawsze: mapa pracy w 5 krokach, umowa i skrót metody (około 6 KB na start sesji), żywy stan repozytorium (wersja bramki, brakujące haki, ostatnia bramka), lista umiejętności, reguły repozytorium. Dopiero gdy sam otworzy: pełna metoda, treść umiejętności, dane z dashboardu przez umiejętność insights, specyfikacje i dokumentacja bramki. Nigdy sam: ochrona gałęzi na GitHubie, wynik CI, poprzednie sesje." src="visual/board/img/guide/agent-widzi-light.png" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="visual/board/img/guide/agent-haki-dark.png">
-  <img alt="Co zatrzyma agenta, nawet gdy nic nie przeczytał: zmiana bramki albo pliku generowanego: odmowa; koniec tury z czerwoną szybką bramką: tura się nie kończy; commit z sekretem albo przy czerwonej bramce: odrzucony; push albo pull request bez ship: odrzucone (suwgate); merge do głównej gałęzi albo force-push: pyta Ciebie; koniec tury z błędną stroną wizualną: tura się nie kończy (suwagent)." src="visual/board/img/guide/agent-haki-light.png" width="100%">
+  <img alt="Co zatrzyma agenta, nawet gdy nic nie przeczytał: zmiana bramki albo pliku generowanego: odmowa; koniec tury z czerwoną szybką bramką: tura się nie kończy; commit z sekretem albo przy czerwonej bramce: odrzucony; push albo pull request bez ship: odrzucone (bramka projektu); merge do głównej gałęzi albo force-push: pyta Ciebie; koniec tury z błędną stroną wizualną: tura się nie kończy (suwagent)." src="visual/board/img/guide/agent-haki-light.png" width="100%">
 </picture>
 
 <picture>

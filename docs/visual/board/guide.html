@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ściąga suwagent i suwgate</title>
+<title>Ściąga suwagent</title>
 <!--
   suwagent visual document. Copy this file, then replace only TITLE and the
   content between CONTENT START and CONTENT END. Leave the <style> and <script>
@@ -448,20 +448,20 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Ty · Co wpisujesz</h2>
   <div class="pick">
     <div class="if">Nowa funkcja albo zmiana zachowania</div><div class="then">„zrób spec” <small>strona do zatwierdzenia</small></div>
-    <div class="if">Zmiana gotowa, chcę pull request</div><div class="then">„shipuj” <small>/suwgate:ship, jedyna droga do PR</small></div>
-    <div class="if">Chcę zobaczyć stan repozytorium</div><div class="then">/suwgate:dashboard-open <small>karta w przeglądarce</small></div>
+    <div class="if">Zmiana gotowa, chcę pull request</div><div class="then">„shipuj” <small>ship projektu, jedyna droga do PR</small></div>
+    <div class="if">Chcę zobaczyć stan repozytorium</div><div class="then">dashboard projektu <small>karta w przeglądarce</small></div>
     <div class="if">Idę spać, rób beze mnie</div><div class="then note">„autopilot” <small>decyzje spisane na końcu</small></div>
     <div class="if">Dużo czytania i mechanicznych zmian</div><div class="then note">„orchestrate” <small>tańsi subagenci</small></div>
-    <div class="if">Raz w tygodniu: czy dokumentacja nie kłamie</div><div class="then note">„garden” <small>/suwgate:garden</small></div>
+    <div class="if">Raz w tygodniu: czy dokumentacja nie kłamie</div><div class="then note">„garden” <small>garden projektu</small></div>
   </div>
 </section>
 
 <section id="samo">
   <h2>Ty · Co dzieje się samo</h2>
   <div class="cards" style="--cols:3">
-    <div><span class="ico">⏱</span><h4>Szybka bramka</h4><p>po każdej turze agenta, do 20 sekund</p><div class="foot"><span class="tag ok">suwgate</span></div></div>
-    <div><span class="ico">🚧</span><h4>Push bez „ship” odrzucony</h4><p>agent nie ominie drogi do PR</p><div class="foot"><span class="tag ok">suwgate</span></div></div>
-    <div><span class="ico">🧱</span><h4>Pełna bramka w CI</h4><p>raz, na pull requeście</p><div class="foot"><span class="tag ok">suwgate</span></div></div>
+    <div><span class="ico">⏱</span><h4>Szybka bramka</h4><p>po każdej turze agenta, do 20 sekund</p><div class="foot"><span class="tag ok">bramka projektu</span></div></div>
+    <div><span class="ico">🚧</span><h4>Push bez „ship” odrzucony</h4><p>agent nie ominie drogi do PR</p><div class="foot"><span class="tag ok">bramka projektu</span></div></div>
+    <div><span class="ico">🧱</span><h4>Pełna bramka w CI</h4><p>raz, na pull requeście</p><div class="foot"><span class="tag ok">bramka projektu</span></div></div>
     <div><span class="ico">✋</span><h4>Pytanie przed merge</h4><p>merge do głównej gałęzi i force-push wymagają Twojej zgody</p><div class="foot"><span class="tag accent">suwagent</span></div></div>
     <div><span class="ico">🔍</span><h4>Osobny recenzent</h4><p>czyta diff zamiast Ciebie; mała zmiana go pomija</p><div class="foot"><span class="tag accent">suwagent</span></div></div>
     <div><span class="ico">📄</span><h4>Strony zamiast ścian tekstu</h4><p>spec, PR proof i recap jako strony do przeglądu</p><div class="foot"><span class="tag accent">suwagent</span></div></div>
@@ -482,8 +482,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section id="kto-co">
   <h2>Dwa pluginy · Kto co robi</h2>
   <div class="cards" style="--cols:2">
-    <div><span class="ico">📄</span><h4>suwagent</h4><p>strony do przeglądu (spec, recap, PR proof), przegląd diffu w czacie i sposoby pracy (autopilot, orchestrate)</p><div class="foot"><span class="tag accent">nie wie o suwgate</span></div></div>
-    <div><span class="ico">🧱</span><h4>suwgate</h4><p>bramka, haki, ship z upraszczaniem i przeglądem, garden, dashboard i dane dla agenta</p><div class="foot"><span class="tag ok">korzysta ze stron suwagenta</span></div></div>
+    <div><span class="ico">📄</span><h4>suwagent</h4><p>strony do przeglądu (spec, recap, PR proof), przegląd diffu w czacie i sposoby pracy (autopilot, orchestrate)</p><div class="foot"><span class="tag accent">działa sam</span></div></div>
+    <div><span class="ico">🧱</span><h4>bramka projektu</h4><p>bramka, haki, ship z upraszczaniem i przeglądem, garden, dashboard i dane dla agenta</p><div class="foot"><span class="tag ok">korzysta ze stron suwagenta, jeśli jest</span></div></div>
   </div>
 </section>
 <section id="agent-widzi">
@@ -492,7 +492,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <div><h4><span class="tag ok">zawsze</span> Od pierwszej chwili</h4>
       <ul>
         <li><b>Mapa pracy w 5 krokach</b>, Twoja umowa i skrót metody: około 6 KB na start każdej sesji</li>
-        <li><b>Żywy stan repozytorium</b>: wersja suwgate, brakujące haki, ostatnia bramka na tej gałęzi</li>
+        <li><b>Żywy stan repozytorium</b>: wersja bramki, brakujące haki, ostatnia bramka na tej gałęzi</li>
         <li><b>Lista umiejętności</b>: nazwa i jedno zdanie opisu każdej</li>
         <li><b>Reguły repozytorium</b>: <code>CLAUDE.md</code> → <code>AGENTS.md</code> → <code>AGENTS.shared.md</code></li>
       </ul></div>
@@ -501,7 +501,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
         <li><b>Pełna metoda</b>: osobny plik, 7,4 KB</li>
         <li><b>Treść umiejętności</b>: ładuje się dopiero przy jej uruchomieniu</li>
         <li><b>Dane z dashboardu</b>: umiejętność <code>insights</code> czyta je jako dane</li>
-        <li><b>Specyfikacje</b> repozytorium i dokumentacja suwgate</li>
+        <li><b>Specyfikacje</b> repozytorium i dokumentacja bramki</li>
       </ul></div>
     <div><h4><span class="tag bad">nigdy sam</span> Jeśli nie zapyta</h4>
       <ul>
@@ -516,10 +516,10 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 <section id="agent-haki">
   <h2>Agent · Co go zatrzyma, nawet gdy nic nie przeczytał</h2>
   <div class="pick">
-    <div class="if">Zmienia bramkę albo plik generowany</div><div class="then ok">odmowa <small>suwgate</small></div>
-    <div class="if">Kończy turę z czerwoną szybką bramką</div><div class="then ok">tura się nie kończy <small>suwgate</small></div>
-    <div class="if">Commit z sekretem albo przy czerwonej bramce</div><div class="then ok">commit odrzucony <small>suwgate</small></div>
-    <div class="if">Push albo pull request bez „ship”</div><div class="then ok">odrzucone <small>suwgate</small></div>
+    <div class="if">Zmienia bramkę albo plik generowany</div><div class="then ok">odmowa <small>bramka projektu</small></div>
+    <div class="if">Kończy turę z czerwoną szybką bramką</div><div class="then ok">tura się nie kończy <small>bramka projektu</small></div>
+    <div class="if">Commit z sekretem albo przy czerwonej bramce</div><div class="then ok">commit odrzucony <small>bramka projektu</small></div>
+    <div class="if">Push albo pull request bez „ship”</div><div class="then ok">odrzucone <small>bramka projektu</small></div>
     <div class="if">Merge do głównej gałęzi albo force-push</div><div class="then">pyta Ciebie <small>suwagent</small></div>
     <div class="if">Kończy turę z błędną stroną wizualną</div><div class="then">tura się nie kończy <small>suwagent</small></div>
   </div>

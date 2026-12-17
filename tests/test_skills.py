@@ -1,5 +1,6 @@
 """Every skill has a valid frontmatter whose name matches its folder, and the session context names every page kind."""
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -64,12 +65,19 @@ class Skills(unittest.TestCase):
             for stale in ("suwagent:ship", "suwagent:garden", "suwagent:shipper"):
                 self.assertNotIn(stale, text, f"{path} still names {stale}")
 
-    def test_suwagent_does_not_know_the_gate_tool(self):
-        for path in PLUGIN.rglob("*"):
-            if path.is_file() and path.suffix in (".md", ".json", ".py", ".sh", ".html", ".yml", ".yaml", ".txt"):
-                self.assertNotIn("suwgate", path.read_text(encoding="utf-8", errors="replace").lower(),
-                                 f"{path.relative_to(PLUGIN)} names the gate tool: what depends on the gate belongs to the gate"
-                                 " tool's own plugin, and suwagent must work alone")
+    def test_suwgate_is_named_only_in_the_readme_recommendation(self):
+        root = PLUGIN.parents[1]
+        tracked = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, check=True).stdout.split("\n")
+        for name in filter(None, tracked):
+            path = root / name
+            if name == "tests/test_skills.py" or not path.is_file() or path.suffix == ".png":
+                continue
+            lines = path.read_text(encoding="utf-8", errors="replace").lower().split("\n")
+            hits = [line for line in lines if "suwgate" in line]
+            if name == "README.md":
+                hits = [line for line in hits if not line.startswith("**works well with.**")]
+                self.assertEqual(sum("suwgate" in line for line in lines), 1, "README names suwgate in one line only")
+            self.assertEqual(hits, [], f"{name} names the gate tool: suwagent works alone, only the README recommendation may name it")
 
     def test_pr_proof_records_with_the_project_recorder_never_from_ci(self):
         skill = (SKILLS / "pr-proof" / "SKILL.md").read_text(encoding="utf-8")
