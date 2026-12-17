@@ -4,7 +4,8 @@
     vdoc.py new KIND SLUG --title T [--lang pl]   create docs/visual/KIND/<date>-SLUG.html from the template
                                                   (KIND board: docs/visual/board/SLUG.html, a page of picture panels;
                                                   a kind with shared/kinds/KIND.html starts from that skeleton)
-    vdoc.py check PATH                            report problems that would break the page
+    vdoc.py check PATH                            report problems that would break the page, its layout in a
+                                                  headless browser included (with every <details> and popover open)
     vdoc.py open PATH                             open the local page in the default browser
     vdoc.py links PATH                            the page's published artifact URL and its sibling documents
     vdoc.py register PATH URL                     record the published artifact in KIND/claude-artifacts.md
@@ -25,6 +26,7 @@ import hashlib
 import html
 import http.server
 import json
+import mimetypes
 import re
 import shutil
 import struct
@@ -33,6 +35,7 @@ import tempfile
 import sys
 import textwrap
 import threading
+import urllib.parse
 import webbrowser
 import zlib
 from array import array
@@ -498,6 +501,86 @@ def prototype_problems(body):
                       " in a form of blocks/questions.md")
     return errors
 
+LAYOUT_JS = """
+(async () => {
+  await new Promise(r => document.readyState === "complete" ? r() : addEventListener("load", r));
+  await document.fonts.ready;
+  for (const d of document.querySelectorAll("details")) d.open = true;
+  for (const p of document.querySelectorAll("[popover]")) { p.popover = "manual"; try { p.showPopover(); } catch (e) {} }
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const flows = el => el.nodeType === 3 || !["absolute", "fixed"].includes(getComputedStyle(el).position);
+  const boxOf = n => { let b = n.parentElement;
+    while (b && b !== document.documentElement && ["inline", "contents"].includes(getComputedStyle(b).display)) b = b.parentElement;
+    return b; };
+  const name = n => { const el = n.nodeType === 3 ? n.parentElement : n;
+    const cls = typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\\s+/).join(".") : "";
+    const text = (n.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 40);
+    return el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + cls + (text ? ` "${text}"` : ""); };
+  const found = [], reported = new Set();
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (n.nodeType === 3 ? !n.textContent.trim() : ["SCRIPT", "STYLE", "TEMPLATE", "NOSCRIPT"].includes(n.tagName)) continue;
+    const el = n.nodeType === 3 ? n.parentElement : n;
+    if (el.closest("svg") && n !== el.closest("svg")) continue;
+    const st = getComputedStyle(el);
+    if (st.display === "none" || st.visibility === "hidden" || !flows(n)) continue;
+    let r;
+    if (n.nodeType === 3) { const range = document.createRange(); range.selectNodeContents(n); r = range.getBoundingClientRect(); }
+    else r = n.getBoundingClientRect();
+    if (!r.width && !r.height) continue;
+    const box = boxOf(n);
+    if (!box) continue;
+    const bs = getComputedStyle(box);
+    const scrolls = ["auto", "scroll"].includes(bs.overflowX) && !box.matches("[popover], dialog");
+    if (scrolls || bs.textOverflow === "ellipsis") continue;
+    let up = n.parentElement, inside = false;
+    for (; up && up !== box; up = up.parentElement) if (reported.has(up)) inside = true;
+    if (inside || reported.has(box)) continue;
+    const b = box.getBoundingClientRect(), left = b.left + box.clientLeft, right = left + box.clientWidth;
+    const px = Math.round(Math.max(r.right - right, left - r.left));
+    if (px > 1) { reported.add(el); found.push({ what: name(n), box: name(box), px, cut: bs.overflowX !== "visible" }); }
+  }
+  await fetch("/done", { method: "POST", body: JSON.stringify(found) });
+})().catch(e => fetch("/done", { method: "POST", body: JSON.stringify({ fatal: String(e) }) }));
+"""
+LAYOUT_TIMEOUT = 20
+LAYOUT_SHOWN = 5
+
+
+def layout_problems(path):
+    """(errors, warnings) for what sticks out of its box or is cut off when the page is rendered at 1280 px wide.
+
+    Every element and every piece of text is measured against the box it sits in, with each <details> and popover
+    open. A box that scrolls sideways is fine (the reader scrolls a wide table), but nobody scrolls a popover or a
+    dialog sideways; an absolutely placed element (a popover, a badge) is measured only against its own content,
+    never against where it hangs. No browser is a warning, not an error: the machine lacks it, the page is not wrong,
+    and a page check must not hold a turn open that nothing can fix."""
+    if not installed_browser():
+        return [], ["layout not checked: no headless browser (Chrome, Chromium, Edge or Firefox) is installed; install one"
+                    " so `check` can see an element that sticks out of its box"]
+    folder = path.resolve().parent
+    text, probe = path.read_text(encoding="utf-8"), f"<script>{LAYOUT_JS}</script>"
+    page = text.replace("</body>", probe + "</body>", 1) if "</body>" in text else text + probe
+
+    def route(url):
+        if url == "/":
+            return "text/html; charset=utf-8", page.encode()
+        file = (folder / urllib.parse.unquote(url.lstrip("/"))).resolve()
+        if file.is_relative_to(folder) and file.is_file():
+            return mimetypes.guess_type(file.name)[0] or "application/octet-stream", file.read_bytes()
+        return None
+    found, name = browser_answer(route, "checking the layout", timeout=LAYOUT_TIMEOUT)
+    if found is None:
+        return [], [f"layout not checked: {name} did not render the page in {LAYOUT_TIMEOUT} s"]
+    if isinstance(found, dict):
+        return [], [f"layout not checked: {found['fatal']}"]
+    errors = [f"{f['what']} {'is cut off by' if f['cut'] else 'sticks out of'} {f['box']} by {f['px']} px"
+              " at 1280 px wide: let it wrap (no white-space: nowrap, no fixed width) or widen its box"
+              for f in found[:LAYOUT_SHOWN]]
+    if len(found) > LAYOUT_SHOWN:
+        errors.append(f"and {len(found) - LAYOUT_SHOWN} more element(s) outside their box")
+    return errors, []
+
 
 def cmd_check(a):
     path = Path(a.path)
@@ -590,6 +673,9 @@ def cmd_check(a):
     warns += still_warns
     if kind == "spec":
         errors += spec_problems(path, body)
+    layout_errors, layout_warns = layout_problems(path)
+    errors += layout_errors
+    warns += layout_warns
     # a drawn diagram's SVG carries its own <style>, scoped to its id
     if re.search(r"<(?:html|head|body|style)[\s>]", re.sub(r"<svg\b.*?</svg>", "", body, flags=re.S), re.I):
         errors.append("the content area contains <html>, <head>, <body> or <style>; use the template's classes")
@@ -616,14 +702,18 @@ def cmd_open(a):
     print(url)
 
 
-def find_browser(choice, purpose="a screenshot"):
-    """An installed headless-capable browser as (kind, executable); kind is chrome or firefox."""
+def installed_browser(choice=None):
+    """An installed headless-capable browser as (kind, executable), kind chrome or firefox; None when there is none."""
     names = {"chrome": [("chrome", n) for n in CHROMES], "firefox": [("firefox", n) for n in FIREFOXES]}
     for kind, name in names.get(choice) or names["chrome"] + names["firefox"]:
         exe = shutil.which(name) or (name if Path(name).is_file() else None)
         if exe:
             return kind, exe
-    sys.exit(f"{purpose} needs Chrome, Chromium, Edge or Firefox and none was found: install one"
+    return None
+
+
+def find_browser(choice, purpose="a screenshot"):
+    return installed_browser(choice) or sys.exit(f"{purpose} needs Chrome, Chromium, Edge or Firefox and none was found: install one"
              " (such as Firefox from your system's package manager, or Google Chrome) and run the command again")
 
 
@@ -859,11 +949,9 @@ def diagram_problems(body, path):
     return errors
 
 
-def draw_diagrams(jobs, browser=None, timeout=90):
-    """{key: {"light": svg, "dark": svg} or {"error": message}} for jobs [{key, code}], drawn in a headless browser
-    that loads a local page; the page posts the SVGs back. No file of the user's is served."""
-    page = (BAKE_PAGE.replace("VERSION", MERMAID["version"]).replace("URL", MERMAID["url"])
-            .replace("SRI", MERMAID["sri"]).replace("TYPES", json.dumps(MERMAID_TYPES)))
+def browser_answer(route, purpose, browser=None, timeout=90, size=(1280, 900)):
+    """What a page served on 127.0.0.1 by `route` (a path to (content type, bytes) or None) posts to /done, loaded
+    in a headless browser, as (answer, browser name); the answer is None when nothing came in `timeout` seconds."""
     done, box = threading.Event(), {}
 
     class Handler(http.server.BaseHTTPRequestHandler):
@@ -871,11 +959,11 @@ def draw_diagrams(jobs, browser=None, timeout=90):
             pass
 
         def do_GET(self):
-            body = page if self.path == "/" else json.dumps(jobs) if self.path == "/jobs" else None
-            self.send_response(200 if body is not None else 404)
-            self.send_header("Content-Type", "text/html; charset=utf-8" if self.path == "/" else "application/json")
+            found = route(self.path.split("?")[0])
+            self.send_response(200 if found else 404)
+            self.send_header("Content-Type", found[0] if found else "text/plain")
             self.end_headers()
-            self.wfile.write((body or "").encode())
+            self.wfile.write(found[1] if found else b"")
 
         def do_POST(self):
             box["result"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -883,14 +971,16 @@ def draw_diagrams(jobs, browser=None, timeout=90):
             self.end_headers()
             done.set()
 
+    kind, exe = find_browser(browser, purpose)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_address[1]}/"
-    kind, exe = find_browser(browser, "drawing diagrams")
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "profile").mkdir()
-        cmd = ([exe, "--headless", "--disable-gpu", f"--user-data-dir={tmp}/profile", url] if kind == "chrome"
-               else [exe, "--headless", "--profile", f"{tmp}/profile", url])
+        w, h = size
+        cmd = ([exe, "--headless", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={tmp}/profile",
+                f"--window-size={w},{h}", url] if kind == "chrome"
+               else [exe, "--headless", "--profile", f"{tmp}/profile", f"--window-size={w},{h}", url])
         proc = subprocess.Popen(cmd, cwd=tmp, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             finished = done.wait(timeout)
@@ -901,9 +991,18 @@ def draw_diagrams(jobs, browser=None, timeout=90):
             except subprocess.TimeoutExpired:
                 proc.kill()
             server.shutdown()
-    if not finished:
-        sys.exit(f"{Path(exe).name} drew nothing in {timeout} s; check that it starts headless and can reach cdn.jsdelivr.net")
-    result = box["result"]
+    return (box["result"] if finished else None), Path(exe).name
+
+
+def draw_diagrams(jobs, browser=None, timeout=90):
+    """{key: {"light": svg, "dark": svg} or {"error": message}} for jobs [{key, code}], drawn in a headless browser
+    that loads a local page; the page posts the SVGs back. No file of the user's is served."""
+    page = (BAKE_PAGE.replace("VERSION", MERMAID["version"]).replace("URL", MERMAID["url"])
+            .replace("SRI", MERMAID["sri"]).replace("TYPES", json.dumps(MERMAID_TYPES)))
+    routes = {"/": ("text/html; charset=utf-8", page.encode()), "/jobs": ("application/json", json.dumps(jobs).encode())}
+    result, name = browser_answer(routes.get, "drawing diagrams", browser, timeout)
+    if result is None:
+        sys.exit(f"{name} drew nothing in {timeout} s; check that it starts headless and can reach cdn.jsdelivr.net")
     if isinstance(result, dict):
         sys.exit(result["fatal"])
     return {r["key"]: r for r in result}

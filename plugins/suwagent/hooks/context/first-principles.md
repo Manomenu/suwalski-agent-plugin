@@ -34,6 +34,9 @@ an architecture that "has always been like that" is a fact about history, not a 
 The order of improving anything is fixed: question the requirement, delete, simplify, speed up,
 automate. Automating first locks in a step that should have been deleted.
 
+Before adding a block (a hook or a check that refuses), ask whether a separate, visible change would do: the agent
+acts, but in its own reviewable change, so nobody waits on the owner.
+
 ## Where it stops
 
 - **Facts are checked, not remembered.** A fundamental truth is a measurement or current

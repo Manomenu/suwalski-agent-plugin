@@ -31,6 +31,11 @@ RULES = {
     "a page opens with its goal": ("The first part names the goal as an outcome for the user", PAGE_RULES + "goal-first.md"),
     "a recap judges the goal": ("A recap judges the goal", PAGE_RULES + "goal-first.md"),
     "the answer stays in chat": ("Do not rewrite the page to hold the answer", PAGE_RULES + "details-on-request.md"),
+    "a checked rule reaches the agent before the change": ("by the shortest channel", CONTEXT + "method.md"),
+    "when to clean up": ("the ski-rental rule", CONTEXT + "method.md"),
+    "a visible change before a block": ("Before adding a block", CONTEXT + "first-principles.md"),
+    "a reworded criterion with an unchanged test": ("while its tests did not", "agents/reviewer.md"),
+    "a number stands next to its comparison": ("Every number stands next to what it is compared with", PAGE_RULES + "show-it.md"),
 }
 TEXT_SUFFIXES = {".md", ".json", ".sh", ".py", ".html"}
 

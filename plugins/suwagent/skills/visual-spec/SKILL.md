@@ -108,7 +108,8 @@ changes it anyway.
 
 Each criterion the task added or edited proves part of the goal or of a fixed decision, repeats no other, and its
 guardrail sits at the public boundary (method.md, section 3); a slow guardrail says what makes it slow and how to make
-it cheaper without losing the proof, and with no guardrails yet, the kind you forecast. No prose restates a criterion,
+it cheaper without losing the proof, and with no guardrails yet, the kind you forecast. A criterion whose words you
+changed gets a changed test, or a line in the hand-off saying why its unchanged test proves the new words. No prose restates a criterion,
 promises what none holds, or describes how; prose stays only for *why* or what a criterion cannot say (a sketch, a
 scenario's context).
 
