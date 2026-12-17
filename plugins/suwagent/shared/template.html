@@ -278,7 +278,7 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); back
 .versus .before li::before { content: "✗"; color: var(--bad); } .versus .after li::before { content: "✓"; color: var(--ok); }
 .pick { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 15em); gap: 8px 0; align-items: center; margin: 14px 0; }
 .pick > .if { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font-size: .93rem; }
-.pick > .then { grid-column: 3; position: relative; display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 14px; border-radius: var(--radius); font-family: var(--mono); font-size: .86rem; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+.pick > .then { grid-column: 3; position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; align-items: center; padding: 8px 14px; border-radius: var(--radius); font-family: var(--mono); font-size: .86rem; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
 .pick > .then::before { content: "→"; position: absolute; left: -21px; color: var(--muted); font-family: var(--sans); font-weight: 400; }
 .pick > .then small { font-family: var(--sans); font-weight: 600; font-size: .7rem; opacity: .85; }
 .pick > .then.note { background: var(--note-soft); color: var(--note); }
