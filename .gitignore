@@ -25,3 +25,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Working pages of one task (PR proofs), never committed
+docs/visual/proof/
