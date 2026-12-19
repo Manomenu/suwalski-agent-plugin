@@ -83,7 +83,7 @@ EXPECTED = {
 REQUIRED = {"proof": ("situation", "task", "action", "result", "remaining"),
             "recap": ("goal", "done", "decided", "remaining"), "plan": ("goal", "approach", "choices"),
             "prototype": ("goal", "variants", "pick"), "roadmap": ("goal", "road")}
-# Every page but the proof opens with its goal and what is fixed (rules/goal-first.md). A proof page is one story in
+# Every page but the proof opens with its goal and the facts (rules/goal-first.md). A proof page is one story in
 # STAR order, light enough to read in a minute; a recap judges the goal, then answers what is done, what was decided
 # without the owner and what is left for them, with how things connect between the middle two when they do.
 ORDER = {"proof": REQUIRED["proof"], "recap": ("goal", "done", "links", "decided", "remaining"),
@@ -459,15 +459,31 @@ def still_problems(page_dir, sources):
 
 
 def goal_problems(body, kind):
-    """An error when the goal part names no fixed points: the goal alone leaves the reader nothing to check the rest
+    """An error when the goal part names no facts: the goal alone leaves the reader nothing to check the rest
     against (rules/goal-first.md). A proof's goal part is its task; there it only warns, so the proof pages written
-    before its task named fixed points still pass."""
+    before its task named facts still pass."""
     role = "task" if kind == "proof" else "goal"
     goal = next((m[2] for m in SECTION_RE.finditer(body) if attrs(m[1]).get("data-role") == role), None)
     if goal is None or FIXED_RE.search(goal):
         return []
-    return [f'<section data-role="{role}"> names no fixed points: after the goal sentence list what cannot change as'
+    return [f'<section data-role="{role}"> names no facts: after the goal sentence list what cannot change as'
             ' blocks/goal.md shows (a recap: the rules and decisions held or broken, as blocks/checks.md)']
+
+
+FACT_KINDS = ("Fact:", "Your decision:", "Assumption:", "Agent's proposal:",
+              "Fakt:", "Twoja decyzja:", "Założenie:", "Propozycja agenta:")
+LEADS_RE = re.compile(r'<ul\b[^>]*\bclass="[^"]*\bleads\b[^"]*"[^>]*>(.*?)</ul>', re.S)
+NOTE_RE = re.compile(r'<span class="note">(.*?)</span>', re.S)
+
+
+def fact_kind_problems(body, kind):
+    """A warning per fact of the goal part whose grey note does not open with its kind (rules/goal-first.md), so the
+    reader tells a checked fact from an assumption or an agent's proposal at a glance."""
+    role = "task" if kind == "proof" else "goal"
+    goal = next((m[2] for m in SECTION_RE.finditer(body) if attrs(m[1]).get("data-role") == role), "")
+    notes = [html.unescape(re.sub(r"<[^>]+>", "", n)).strip() for ul in LEADS_RE.findall(goal) for n in NOTE_RE.findall(ul)]
+    return [f'<section data-role="{role}">: the fact note "{n[:40]}" opens with no kind: start it with one of'
+            f' {", ".join(FACT_KINDS[:4])} (pl: {", ".join(FACT_KINDS[4:])})' for n in notes if not n.startswith(FACT_KINDS)]
 
 
 def roadmap_problems(body):
@@ -773,6 +789,7 @@ def cmd_check(a):
     if kind in ORDER and not legacy:
         errors += order_problems(kind, ordered)
     (warns if kind == "proof" else errors).extend(goal_problems(body, kind))
+    warns += fact_kind_problems(body, kind)
     if kind == "prototype":
         errors += prototype_problems(body)
     if kind == "roadmap":

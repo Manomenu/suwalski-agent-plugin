@@ -21,7 +21,7 @@ def sec(role, inner="<p>x</p>"):
 
 
 SITUATION, ACTION, REMAINING = sec("situation"), sec("action"), sec("remaining", "<p>Nic.</p>")
-TASK = sec("task", '<p><b>Cel:</b> x.</p><ul class="leads"><li><b>Stałe.</b><span class="note">Spec</span></li></ul>')
+TASK = sec("task", '<p><b>Cel:</b> x.</p><ul class="leads"><li><b>Stałe.</b><span class="note">Fakt: spec</span></li></ul>')
 HEADER = '<header class="doc-head"><span class="doc-kind">PR proof</span><h1>T</h1><ul class="marks"><li class="mark holds">gate 1/1</li></ul></header>\n'
 
 
@@ -71,7 +71,7 @@ class ProofKind(ProofPage, unittest.TestCase):
     def test_check_warns_when_the_task_names_no_fixed_points(self):
         checked = self.check(HEADER + SITUATION + sec("task", "<p><b>Cel:</b> x.</p>") + ACTION + result() + REMAINING)
         self.assertEqual(0, checked.returncode, checked.stdout)
-        self.assertIn('WARN  <section data-role="task"> names no fixed points', checked.stdout)
+        self.assertIn('WARN  <section data-role="task"> names no facts', checked.stdout)
 
     def test_the_skeleton_judges_the_goal_in_its_marks_and_its_result(self):
         content = re.search(r"<!-- CONTENT START -->(.*?)<!-- CONTENT END -->", self.page.read_text(encoding="utf-8"), re.S)[1]

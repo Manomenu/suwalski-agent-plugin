@@ -43,9 +43,9 @@ You don't have to remember any command: the agent offers each page in one line w
 enough. Every page is a self-contained HTML file in `docs/visual/<kind>/`, and by
 default also a private claude.ai artifact you can open and comment on from any device.
 
-Every page opens goal first: the goal as an outcome for you, what is fixed (a measurement, the docs, a contract, your
-decision with its reason) with where it comes from, and what was questioned and removed; what the agent added on its
-own is tagged as its proposal until you approve it; only then how. A recap judges whether the work
+Every page opens goal first: the goal as an outcome for you, the facts this work changes, each marked as a fact (a
+measurement, the docs, a contract), your decision with its reason, an assumption to check or the agent's proposal, and
+what was questioned and removed; only then how. A recap judges whether the work
 reached its goal or came closer, and which fixed rules and decisions held; the PR proof does the same in one line
 of its result, under the goal and fixed points of its task part.
 

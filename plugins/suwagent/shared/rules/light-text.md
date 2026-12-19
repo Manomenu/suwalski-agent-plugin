@@ -13,7 +13,7 @@ that reads badly, not by an agent's derivation.
   reasoning, so a reader who stops there still has the point.
 - **A prose paragraph is at most 2 short sentences.** A longer one is skimmed, not read.
 - **A list outside the evidence has at most 3 items.** Keep the ones that matter; the reader asks
-  for the rest. The fixed points of a goal part are the exception: they are as many as the facts the work stands on.
+  for the rest. The facts of a goal part are the exception: as many as the work changes.
 - **A list item or a criterion opens with a bold lead of at most 12 words, then one sentence.**
   The leads alone read as a summary.
 - **What the reader must do starts with a verb** ("Approve the limit"). An action is found at a

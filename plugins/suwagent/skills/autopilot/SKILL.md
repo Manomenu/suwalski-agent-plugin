@@ -9,7 +9,7 @@ argument-hint: "[the task to finish]"
 The user is away and wants the task finished, not a list of questions. Keep moving: choose
 what a sensible colleague would choose, write each choice down, and
 leave a recap good enough that the user can audit every choice in five minutes. A choice made here is the agent's
-proposal (`first-principles.md`, "Who set each requirement"): the task goes on with it, but it becomes no fixed point
+proposal (`first-principles.md`, "Who set each requirement"): the task goes on with it, but it becomes no fact
 of a spec, a plan or a later task until the user approves it with a reason.
 
 Task: $ARGUMENTS

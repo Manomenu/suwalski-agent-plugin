@@ -1,5 +1,5 @@
 <!-- A plan: a high-level overview of how the agent would approach something, written only when the owner asks for
-     one. The parts, always in this order: goal and what is fixed, approach, choices, to decide (optional). No file map, no code, no ordered
+     one. The parts, always in this order: goal and the facts, approach, choices, to decide (optional). No file map, no code, no ordered
      steps with checks, no verification. Each comment below names the blocks that usually fit; any other block of
      shared/blocks/ may be used too. Replace every placeholder, write in the conversation's language, and delete these
      comments. -->
@@ -15,20 +15,20 @@
 </header>
 
 <section data-role="goal">
-  <h2>Goal and what is fixed</h2><!-- pl: Cel i stałe -->
-  <!-- blocks/goal.md: the goal as an outcome for the user in one sentence, the fixed points it stands on as leads whose note
-       says where each comes from, and one grey line of what was removed, only when something was. Only a checked fact
-       or the owner's decision with its reason is fixed; an inherited limit is checked first (hooks/context/first-principles.md). -->
+  <h2>Goal and the facts</h2><!-- pl: Cel i fakty -->
+  <!-- blocks/goal.md: the goal as an outcome for the user in one sentence, the facts this work changes as leads whose note
+       opens with its kind and says where it comes from, and one grey line of what was removed, only when something was. The four kinds are in
+       rules/goal-first.md; an inherited limit is an assumption until checked (hooks/context/first-principles.md). -->
   <p><b>Goal:</b> what the user can see or do once this works.</p>
   <ul class="leads">
-    <li><b>What cannot change.</b> One sentence.<span class="note">Where it comes from: a measurement, the docs, a contract, or you with your reason</span></li>
+    <li><b>What cannot change.</b> One sentence.<span class="note">Fact: its source · Your decision: its reason · Assumption: how to check it · Agent's proposal: its reason</span></li>
   </ul>
   <p class="muted">Removed: what was questioned and dropped, and why.</p>
 </section>
 
 <section data-role="approach">
   <h2>Approach</h2><!-- pl: Podejście -->
-  <!-- Three to five steps as numbered leads (blocks/leads.md), built from the fixed points above; a plan that improves
+  <!-- Three to five steps as numbered leads (blocks/leads.md), built from the facts above; a plan that improves
        something that exists deletes before it simplifies, speeds up or automates (The Algorithm). Then one picture of what it is about, before and
        after: blocks/before-after.md, whose sides hold a sequence (blocks/seq.md), a sketch (blocks/wireframe.md) or
        a short example. -->

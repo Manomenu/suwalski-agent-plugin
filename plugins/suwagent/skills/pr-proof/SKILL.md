@@ -75,7 +75,7 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
    before/after of what the change is about, filled as `show-it.md` says. A spec that was
    added or changed, or how the criteria are checked, is at most one sentence here, never a
    section of its own.
-5. `result`: first the verdict on the goal and the fixed points (`goal-first.md`); a broken fixed point goes into
+5. `result`: first the verdict on the goal and the facts (`goal-first.md`); a broken fact goes into
    `remaining` too. Then the evidence, by kind of change; each piece is opened by one short sentence saying what it shows:
    - UI: a before/after (`blocks/before-after.md`) per screen that changed (screenshot, and a
      recording that walks it);
