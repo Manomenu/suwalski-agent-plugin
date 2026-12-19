@@ -12,8 +12,8 @@ is built. It talks about users, inputs, outputs, states and limits, and names an
 format only where someone outside sees it (a public API, a file format). A sentence that would have to
 change in a refactor that changes no behaviour does not belong in a spec: that is the test for every line.
 
-A spec is a chain: the **goal** a user reaches in the product, what is **fixed** on the way (facts,
-limits, the owner's decisions), the **criteria** that prove the goal is reached within them, and the
+A spec is a chain: the **goal** a user reaches in the product, what is **fixed** on the way (checked facts and
+the owner's decisions with their reasons, never an inherited limit taken on trust), the **criteria** that prove the goal is reached within them, and the
 end-to-end tests that prove the criteria. Each link follows from the one before it.
 
 One **living spec per feature**, not one per task. A feature is one goal of a user with one owner
@@ -36,6 +36,7 @@ spec, a delta in each existing spec, nothing for what went nowhere.
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/goal-first.md`
+- `${CLAUDE_PLUGIN_ROOT}/hooks/context/first-principles.md`: how the goal, the facts and the authors of requirements are found
 - `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off) and the review loop
 - `${CLAUDE_PLUGIN_ROOT}/shared/kinds/spec.html`: the skeleton `vdoc.py new spec <slug>` starts the page
   from; its comments name the block files of `${CLAUDE_PLUGIN_ROOT}/shared/blocks/` that fit each part

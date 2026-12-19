@@ -29,8 +29,8 @@ Which screen: $ARGUMENTS (if empty, the screen the conversation is about).
 ## 1. The goal and what is fixed
 
 Say in one sentence what the reader of the screen must see or do there; every variant is judged by it. Fixed: the
-data the screen gets (its contract), the app's components and look, and every idea the owner named, which becomes a
-variant as the owner said it. Everything else is open: the layout, the order, what stands out. Ask of each part of the
+data the screen gets (its contract) and the app's components and look. An idea the owner named is not fixed: it
+becomes a variant as the owner said it, and the goal behind it is asked about when it is not clear. Everything else is open: the layout, the order, what stands out. Ask of each part of the
 screen as it is now whether it serves the goal; what does not is removed from every variant, and said so.
 
 ## 2. Three to five really different ideas

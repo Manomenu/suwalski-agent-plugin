@@ -44,7 +44,8 @@ enough. Every page is a self-contained HTML file in `docs/visual/<kind>/`, and b
 default also a private claude.ai artifact you can open and comment on from any device.
 
 Every page opens goal first: the goal as an outcome for you, what is fixed (a measurement, the docs, a contract, your
-decision) with where it comes from, and what was questioned and removed; only then how. A recap judges whether the work
+decision with its reason) with where it comes from, and what was questioned and removed; what the agent added on its
+own is tagged as its proposal until you approve it; only then how. A recap judges whether the work
 reached its goal or came closer, and which fixed rules and decisions held; the PR proof does the same in one line
 of its result, under the goal and fixed points of its task part.
 
@@ -248,7 +249,7 @@ The working agreement is plain Markdown that a `SessionStart` hook adds to every
 | File | Part |
 | :- | :- |
 | [`working-with-user.md`](plugins/suwagent/hooks/context/working-with-user.md) | language, length, pictures over prose, no raw code, first principles, honest status (always on) |
-| [`first-principles.md`](plugins/suwagent/hooks/context/first-principles.md) | how to reason from first principles instead of "as always": the five steps, where it stops and where it comes from; read by the agent before it proposes an approach (the rule itself is one line of `working-with-user.md`) |
+| [`first-principles.md`](plugins/suwagent/hooks/context/first-principles.md) | how to reason from first principles instead of "as always": when to copy instead, the five steps (goal as an outcome, facts apart from assumptions), The Algorithm in its order, who set each requirement, five questions that find an assumption, where it stops; read by the agent before it proposes an approach (the rule itself is one line of `working-with-user.md`) |
 | [`engineering.md`](plugins/suwagent/hooks/context/engineering.md) | how code is written: 19 rules, each with a yes/no test (data shape first, one owner per state, validate at the boundary, delete first, safe to run twice, a test must be able to fail); read by the agent before it writes code and by the reviewer, which judges the diff against it |
 | [`worker.md`](plugins/suwagent/hooks/context/worker.md) | the standing rules every subagent gets when it starts, through a `SubagentStart` hook: read the first-principles and engineering files, never ask the person, stop for what cannot be undone, say how each claim was established |
 | [`workflow-map.md`](plugins/suwagent/hooks/context/workflow-map.md) | how a task runs, in five numbered steps; opens the session context |
