@@ -2,6 +2,10 @@
 
 How the words of every suwagent page read. A page kind's own word budget stays in its skill.
 The rules are about text only: the evidence is not counted (`show-it.md`).
+The owner set these limits for a page that reads lightly, and copied the numbers on purpose from proven practice of
+readable product writing (short paragraphs, scannable bold leads, as in Linear or on Twitter) instead of deriving them:
+a known problem, so it is copied (`hooks/context/first-principles.md`). A limit changes when the owner sees a page
+that reads badly, not by an agent's derivation.
 
 - **The title is the outcome, in one line** ("SR-109: writer nie zmyśla"). The reader knows the
   result before reading on.
