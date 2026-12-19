@@ -49,7 +49,7 @@ artifact; never start a second. Git keeps its history: no changelog on the page.
 Create it with `vdoc.py new roadmap roadmap` and replace the skeleton's placeholders:
 
 1. **Header**: where we are in one line as the title, the date it is as of, the state marks.
-2. `goal`, titled "Dokąd i co stałe": the destination and the project's fixed choices (`goal-first.md`).
+2. `goal`, titled "Dokąd i co stałe": the destination and what the project stands on: checked facts and the owner's decisions with their reasons, never a choice without one (`goal-first.md`).
 3. `road`, titled "Cele po kolei": one item per goal (`blocks/road.md`), each goal written once on the page.
 4. `open` (optional): what would change the order.
 5. The last line: what can be asked for.

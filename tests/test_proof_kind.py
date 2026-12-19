@@ -124,6 +124,10 @@ class ProofKind(ProofPage, unittest.TestCase):
         self.assertEqual(0, checked.returncode, checked.stdout)
         self.assertIn('WARN  <section data-role="action"> has 4 list items outside its evidence (max 3): keep the ones that matter', checked.stdout)
 
+    def test_the_fixed_points_of_the_task_are_not_cut_to_a_count(self):
+        checked = self.check(HEADER + SITUATION + sec("task", '<ul class="leads"><li>a</li><li>b</li><li>c</li><li>d</li></ul>') + ACTION + result() + REMAINING)
+        self.assertNotIn("list items", checked.stdout)
+
     def test_check_warns_on_a_section_of_more_than_sixty_words(self):
         checked = self.check(HEADER + sec("situation", "<p>" + "word " * 70 + "</p>") + TASK + ACTION + result() + REMAINING)
         self.assertEqual(0, checked.returncode, checked.stdout)

@@ -70,7 +70,7 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
 2. `situation`: what went wrong or was missing, as the user or client met it, with one
    concrete example.
 3. `task`: the goal, what the user gets, as its heading (one sentence under it only when needed), then the fixed
-   points the change touches and kept to, at most 3 leads (`blocks/leads.md`), as `goal-first.md` says.
+   points the change touches and kept to, as leads (`blocks/leads.md`), as `goal-first.md` says.
 4. `action`: what changed, at most 3 bullets, each named by its behaviour, then the skeleton's
    before/after of what the change is about, filled as `show-it.md` says. A spec that was
    added or changed, or how the criteria are checked, is at most one sentence here, never a

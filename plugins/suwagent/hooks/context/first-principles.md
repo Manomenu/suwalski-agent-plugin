@@ -26,6 +26,8 @@ It costs a lot of thought, so it is not for every decision.
 
 ## The five steps, in this order
 
+It starts by noticing that you are copying, and naming the assumption you are about to inherit.
+
 1. **Name the goal as an outcome, never as a tool**: the hole in the wall, not the drill. The goal is what whoever
    benefits can see or do once it works; "add a cache" is a tool, "the page opens in under a second" is the goal.
    A goal written as a tool only finds solutions that look like the first idea. This is the most important step.
@@ -35,11 +37,14 @@ It costs a lot of thought, so it is not for every decision.
    requirement nobody can name the author or the reason of. Only facts limit the solution. Before accepting a limit,
    check where it comes from: physics, a measurement, a contract or a law is real, design around it; a vendor, a
    habit, a usual price or history is inherited and can move. "It has always been so" is a claim to check, not a fact.
+   A price is not physics: do not argue with it, ask what the thing is made of and what those parts cost. When the
+   price is far above its parts, the gap holds the hidden assumptions.
 3. **Delete before improving.** Every requirement, step, part, file and check has an author and must defend that it
    should exist at all.
 4. **Build up from the facts**: the simplest thing that reaches the goal, as if nothing existed yet. Three moves:
    break the problem into parts, check what is surely true of each part and cut what is only assumed, build a new
-   answer from what survived. The result is a new answer, not the old one improved.
+   answer from what survived. The result is a new answer, not the old one improved: built up from checked facts, never
+   down from the answer everyone uses. Test it at a small scale before committing to it.
 5. **Compare with the usual way.** When they match, keep it: now the reason is known. When they differ, say so in
    one line: the usual way, the proposal, the reason, and what leaving the usual way costs (consistency, a
    migration, what others expect). Name at least one option nobody uses.

@@ -6,9 +6,11 @@ argument-hint: "[the task to finish]"
 
 # Autopilot
 
-The user is away and wants the task finished, not a list of questions. Keep moving: decide
-what a sensible colleague would decide, write each decision down, and
-leave a recap good enough that the user can audit every choice in five minutes.
+The user is away and wants the task finished, not a list of questions. Keep moving: choose
+what a sensible colleague would choose, write each choice down, and
+leave a recap good enough that the user can audit every choice in five minutes. A choice made here is the agent's
+proposal (`first-principles.md`, "Who set each requirement"): the task goes on with it, but it becomes no fixed point
+of a spec, a plan or a later task until the user approves it with a reason.
 
 Task: $ARGUMENTS
 
@@ -59,6 +61,6 @@ has the question you would have asked, the choice made, why, and how easy it is 
 ## Finish
 
 Write a visual recap with the `visual-recap` skill without asking first, because the user
-expects it. Every logged decision goes into its `decided` part ("Decided without you"), with
-its reason and how hard it is to undo, the hardest first; what waits on the user goes into
+expects it. Every logged choice goes into its `decided` part ("Decided without you"), with
+its reason and how hard it is to undo, the hardest first, as a proposal that waits for the user's yes; what waits on the user goes into
 `remaining`. End the chat message with the recap link and the status line.

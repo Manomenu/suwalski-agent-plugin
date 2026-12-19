@@ -406,7 +406,7 @@ def proof_problems(body):
             warns.append('<section data-role="result"> has no evidence: show a media-pair (screenshots or video, before and after),'
                          " a figure, a steps list or a table")
         items = len(re.findall(r"<li\b", prose))
-        if items > lim["items"]:
+        if items > lim["items"] and role != "task":
             warns.append(f'<section data-role="{role}"> has {items} list items outside its evidence (max {lim["items"]}): keep the ones that matter')
         for para in re.findall(r"<p\b[^>]*>(.*?)</p>", prose, re.S):
             n = len([s for s in SENTENCE_END_RE.split(re.sub(r"<[^>]+>", "", html.unescape(para)).strip()) if s.strip()])
