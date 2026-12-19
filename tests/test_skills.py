@@ -102,8 +102,10 @@ class Skills(unittest.TestCase):
         self.assertIn('First principles, never "as always"', out)
         self.assertIn(as_shell_path(PLUGIN / "hooks" / "context" / "first-principles.md"), out)
         procedure = (PLUGIN / "hooks" / "context" / "first-principles.md").read_text(encoding="utf-8")
-        for phrase in ("Name the goal", "Separate what is fixed from what is habit", "Delete before improving",
-                       "Compare with the usual way", "Propose, never rebuild silently"):
+        for phrase in ("Name the goal as an outcome, never as a tool", "Separate facts from assumptions",
+                       "Delete before improving", "Compare with the usual way", "The Algorithm", "Who set each requirement",
+                       "A small, known problem: copy.", "Five questions that find an assumption", "A price is not physics", "Test it at a small scale",
+                       "Propose, never rebuild silently"):
             self.assertIn(phrase, procedure)
         self.assertIn("engineering.md beside it", out)
         rules = (PLUGIN / "hooks" / "context" / "engineering.md").read_text(encoding="utf-8")

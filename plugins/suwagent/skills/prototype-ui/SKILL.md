@@ -1,6 +1,6 @@
 ---
 name: prototype-ui
-description: Show three to five real looks of one screen on one page, for the owner to look at and pick one. Each variant is built in a throwaway copy of the app from its own components, stylesheet and data, and shot as the app renders it, never drawn as a sketch. The page is a prototype page in the style of the spec and the PR proof (the goal, what is fixed and what was removed, the screen as it is now, the variants one under another, one question to pick), published as an artifact; the pick then goes into the spec or the build.
+description: Show three to five real looks of one screen on one page, for the owner to look at and pick one. Each variant is built in a throwaway copy of the app from its own components, stylesheet and data, and shot as the app renders it, never drawn as a sketch. The page is a prototype page in the style of the spec and the PR proof (the goal, the facts and what was removed, the screen as it is now, the variants one under another, one question to pick), published as an artifact; the pick then goes into the spec or the build.
 when_to_use: The owner asks to see versions of a screen, "prototype-ui", "pokaż kilka wersji", "zaproponuj wygląd", "jak to mogłoby wyglądać", or says a screen looks wrong or unintuitive without saying how it should look.
 argument-hint: "[which screen, and what is wrong with it]"
 ---
@@ -26,11 +26,11 @@ Publishing mode: **${user_config.publish_mode}** (`artifact` or `local`; see aut
 
 Which screen: $ARGUMENTS (if empty, the screen the conversation is about).
 
-## 1. The goal and what is fixed
+## 1. The goal and the facts
 
 Say in one sentence what the reader of the screen must see or do there; every variant is judged by it. Fixed: the
-data the screen gets (its contract), the app's components and look, and every idea the owner named, which becomes a
-variant as the owner said it. Everything else is open: the layout, the order, what stands out. Ask of each part of the
+data the screen gets (its contract) and the app's components and look. An idea the owner named is not fixed: it
+becomes a variant as the owner said it, and the goal behind it is asked about when it is not clear. Everything else is open: the layout, the order, what stands out. Ask of each part of the
 screen as it is now whether it serves the goal; what does not is removed from every variant, and said so.
 
 ## 2. Three to five really different ideas
@@ -63,7 +63,7 @@ Create it with `vdoc.py new prototype <slug>` (the slug of the spec of this work
 skeleton's placeholders:
 
 1. **Header**: the question as the title ("Oś czasu wątku: która wersja?"), the state marks.
-2. `goal`, titled "Cel i stałe": the goal, what is fixed and what was removed (`goal-first.md`), then the screen
+2. `goal`, titled "Cel i fakty": the goal, the facts and what was removed (`goal-first.md`), then the screen
    now and one line saying which data is shown.
 3. `variants`: three to five figures of `blocks/variant.md`, the recommended one first.
 4. `pick`: one question with one radio per variant, the recommended one marked.

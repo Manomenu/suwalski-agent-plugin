@@ -21,7 +21,7 @@ def sec(role, inner="<p>x</p>"):
 
 
 SITUATION, ACTION, REMAINING = sec("situation"), sec("action"), sec("remaining", "<p>Nic.</p>")
-TASK = sec("task", '<p><b>Cel:</b> x.</p><ul class="leads"><li><b>Stałe.</b><span class="note">Spec</span></li></ul>')
+TASK = sec("task", '<p><b>Cel:</b> x.</p><ul class="leads"><li><b>Stałe.</b><span class="note">Fakt: spec</span></li></ul>')
 HEADER = '<header class="doc-head"><span class="doc-kind">PR proof</span><h1>T</h1><ul class="marks"><li class="mark holds">gate 1/1</li></ul></header>\n'
 
 
@@ -71,7 +71,7 @@ class ProofKind(ProofPage, unittest.TestCase):
     def test_check_warns_when_the_task_names_no_fixed_points(self):
         checked = self.check(HEADER + SITUATION + sec("task", "<p><b>Cel:</b> x.</p>") + ACTION + result() + REMAINING)
         self.assertEqual(0, checked.returncode, checked.stdout)
-        self.assertIn('WARN  <section data-role="task"> names no fixed points', checked.stdout)
+        self.assertIn('WARN  <section data-role="task"> names no facts', checked.stdout)
 
     def test_the_skeleton_judges_the_goal_in_its_marks_and_its_result(self):
         content = re.search(r"<!-- CONTENT START -->(.*?)<!-- CONTENT END -->", self.page.read_text(encoding="utf-8"), re.S)[1]
@@ -123,6 +123,10 @@ class ProofKind(ProofPage, unittest.TestCase):
         checked = self.check(HEADER + SITUATION + TASK + sec("action", "<ul><li>a</li><li>b</li><li>c</li><li>d</li></ul>") + result() + REMAINING)
         self.assertEqual(0, checked.returncode, checked.stdout)
         self.assertIn('WARN  <section data-role="action"> has 4 list items outside its evidence (max 3): keep the ones that matter', checked.stdout)
+
+    def test_the_fixed_points_of_the_task_are_not_cut_to_a_count(self):
+        checked = self.check(HEADER + SITUATION + sec("task", '<ul class="leads"><li>a</li><li>b</li><li>c</li><li>d</li></ul>') + ACTION + result() + REMAINING)
+        self.assertNotIn("list items", checked.stdout)
 
     def test_check_warns_on_a_section_of_more_than_sixty_words(self):
         checked = self.check(HEADER + sec("situation", "<p>" + "word " * 70 + "</p>") + TASK + ACTION + result() + REMAINING)

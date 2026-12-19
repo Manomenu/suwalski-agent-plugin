@@ -92,6 +92,15 @@ class GoalFirst(unittest.TestCase):
         self.assertIn("rules/goal-first.md", task)
         self.assertIn('<ul class="leads">', task)
 
+    def test_a_fact_whose_note_names_no_kind_warns(self):
+        root, page, _ = new_page("spec")
+        text = page.read_text(encoding="utf-8")
+        untagged = text.replace("Fact: its source · Your decision: its reason · Assumption: how to check it · Agent's proposal: its reason", "the docs", 1)
+        page.write_text(untagged, encoding="utf-8")
+        self.assertIn('the fact note "the docs" opens with no kind', vdoc("check", str(page), cwd=root).stdout)
+        page.write_text(untagged.replace(">the docs<", ">Założenie: limit dostawcy<"), encoding="utf-8")
+        self.assertNotIn("opens with no kind", vdoc("check", str(page), cwd=root).stdout)
+
     def test_a_goal_without_fixed_points_fails(self):
         root, page, _ = new_page("plan")
         text = page.read_text(encoding="utf-8")
@@ -99,7 +108,7 @@ class GoalFirst(unittest.TestCase):
         page.write_text(text, encoding="utf-8")
         checked = vdoc("check", str(page), cwd=root)
         self.assertEqual(1, checked.returncode, checked.stdout)
-        self.assertIn('<section data-role="goal"> names no fixed points', checked.stdout)
+        self.assertIn('<section data-role="goal"> names no facts', checked.stdout)
 
     def test_a_plan_with_its_parts_out_of_order_fails(self):
         root, page, _ = new_page("plan")

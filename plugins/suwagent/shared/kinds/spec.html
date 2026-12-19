@@ -1,5 +1,5 @@
 <!-- A spec: what the feature promises and why, one living page per feature. The parts, always in this order: goal
-     and what is fixed,
+     and the facts,
      what it looks like (optional), what we promise, what we do not promise (optional), to decide (temporary). Each
      comment below names the blocks that usually fit; any other block of shared/blocks/ may be used too. Replace every
      placeholder, write in the conversation's language, and delete these comments. -->
@@ -15,12 +15,13 @@
 </header>
 
 <section data-role="goal">
-  <h2>Goal and what is fixed</h2><!-- pl: Cel i stałe -->
-  <!-- blocks/goal.md: the goal as an outcome for the user in one sentence, at most 3 fixed points as leads whose note
-       says where each comes from, and one grey line of what was removed, only when something was. -->
+  <h2>Goal and the facts</h2><!-- pl: Cel i fakty -->
+  <!-- blocks/goal.md: the goal as an outcome for the user in one sentence, the facts this work changes as leads whose note
+       opens with its kind and says where it comes from, and one grey line of what was removed, only when something was. The four kinds are in
+       rules/goal-first.md; an inherited limit is an assumption until checked (hooks/context/first-principles.md). -->
   <p><b>Goal:</b> who can see or do what once this holds, with one real example.</p>
   <ul class="leads">
-    <li><b>What cannot change.</b> One sentence.<span class="note">Where it comes from: a measurement, the docs, a contract, your decision</span></li>
+    <li><b>What cannot change.</b> One sentence.<span class="note">Fact: its source · Your decision: its reason · Assumption: how to check it · Agent's proposal: its reason</span></li>
   </ul>
   <p class="muted">Removed: what was questioned and dropped, and why.</p>
 </section>
@@ -32,7 +33,8 @@
 <section data-role="acceptance">
   <h2>What we promise</h2><!-- pl: Co obiecujemy -->
   <!-- Criteria grouped by situation, an <h3> per group in the order of use: blocks/checks.md. Write them without
-       ids, then run `vdoc.py ids` on this page. Nothing inside this section carries a data-role. -->
+       ids, then run `vdoc.py ids` on this page. Nothing inside this section carries a data-role. A criterion the agent
+       added beyond what the owner asked for carries the tag "agent's proposal" after its lead (rules/goal-first.md). -->
   <h3>When the situation happens</h3>
   <ul class="checks">
     <li><b>The promise in plain words.</b> One sentence with the exact values a test needs.</li>
@@ -41,7 +43,7 @@
 
 <!-- Optional: a section with data-role "decisions" here, titled "What we do not promise, and why" (pl: Czego nie
      obiecujemy i dlaczego): leads (blocks/leads.md), and rejected approaches side by side (blocks/cols.md); the usual
-     way is one of them when the spec departs from it. -->
+     way is one of them when the spec departs from it, and at least one is an option nobody uses. -->
 
 <!-- Temporary: a section with data-role "questions" here, titled "To decide" (pl: Do rozstrzygnięcia), holding the
      one form of blocks/questions.md. It leaves the page once every question is answered. -->

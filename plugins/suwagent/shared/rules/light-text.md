@@ -2,6 +2,10 @@
 
 How the words of every suwagent page read. A page kind's own word budget stays in its skill.
 The rules are about text only: the evidence is not counted (`show-it.md`).
+The owner set these limits for a page that reads lightly, and copied the numbers on purpose from proven practice of
+readable product writing (short paragraphs, scannable bold leads, as in Linear or on Twitter) instead of deriving them:
+a known problem, so it is copied (`hooks/context/first-principles.md`). A limit changes when the owner sees a page
+that reads badly, not by an agent's derivation.
 
 - **The title is the outcome, in one line** ("SR-109: writer nie zmyśla"). The reader knows the
   result before reading on.
@@ -9,7 +13,7 @@ The rules are about text only: the evidence is not counted (`show-it.md`).
   reasoning, so a reader who stops there still has the point.
 - **A prose paragraph is at most 2 short sentences.** A longer one is skimmed, not read.
 - **A list outside the evidence has at most 3 items.** Keep the ones that matter; the reader asks
-  for the rest.
+  for the rest. The facts of a goal part are the exception: as many as the work changes.
 - **A list item or a criterion opens with a bold lead of at most 12 words, then one sentence.**
   The leads alone read as a summary.
 - **What the reader must do starts with a verb** ("Approve the limit"). An action is found at a

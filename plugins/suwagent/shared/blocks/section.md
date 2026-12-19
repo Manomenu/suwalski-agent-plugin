@@ -6,7 +6,7 @@ roles of a kind and their order are in its skeleton (`kinds/<kind>.html`).
 
 ```html
 <section data-role="goal">
-  <h2>Cel i stałe</h2>
+  <h2>Cel i fakty</h2>
   <p>…</p>
 </section>
 ```

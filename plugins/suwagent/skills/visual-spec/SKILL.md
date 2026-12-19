@@ -1,6 +1,6 @@
 ---
 name: visual-spec
-description: Write a visual specification of WHAT to build and WHY (the goal and what is fixed, pictures of it at work, acceptance criteria grouped by situation, what is left out and why, open questions) as an HTML page the user reviews and approves in the browser, before any code. Use before a larger change, a new feature, or any change of behaviour whose requirements are not yet pinned down, and when the user asks for a spec, specification, requirements, "spisz wymagania" or "zrób specyfikację".
+description: Write a visual specification of WHAT to build and WHY (the goal and the facts, pictures of it at work, acceptance criteria grouped by situation, what is left out and why, open questions) as an HTML page the user reviews and approves in the browser, before any code. Use before a larger change, a new feature, or any change of behaviour whose requirements are not yet pinned down, and when the user asks for a spec, specification, requirements, "spisz wymagania" or "zrób specyfikację".
 when_to_use: The user describes a feature or change in a few sentences and the details (edge cases, scope, UX, data) are still open; or the user says "visual spec", "spec", "specyfikacja", "wymagania", "co dokładnie ma robić".
 argument-hint: "[what to specify]"
 ---
@@ -12,8 +12,8 @@ is built. It talks about users, inputs, outputs, states and limits, and names an
 format only where someone outside sees it (a public API, a file format). A sentence that would have to
 change in a refactor that changes no behaviour does not belong in a spec: that is the test for every line.
 
-A spec is a chain: the **goal** a user reaches in the product, what is **fixed** on the way (facts,
-limits, the owner's decisions), the **criteria** that prove the goal is reached within them, and the
+A spec is a chain: the **goal** a user reaches in the product, what is **fixed** on the way (checked facts and
+the owner's decisions with their reasons, never an inherited limit taken on trust), the **criteria** that prove the goal is reached within them, and the
 end-to-end tests that prove the criteria. Each link follows from the one before it.
 
 One **living spec per feature**, not one per task. A feature is one goal of a user with one owner
@@ -36,6 +36,7 @@ spec, a delta in each existing spec, nothing for what went nowhere.
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/show-it.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/details-on-request.md`
 - `${CLAUDE_PLUGIN_ROOT}/shared/rules/goal-first.md`
+- `${CLAUDE_PLUGIN_ROOT}/hooks/context/first-principles.md`: how the goal, the facts and the authors of requirements are found
 - `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`: the page workflow (create, check, publish, register, hand off) and the review loop
 - `${CLAUDE_PLUGIN_ROOT}/shared/kinds/spec.html`: the skeleton `vdoc.py new spec <slug>` starts the page
   from; its comments name the block files of `${CLAUDE_PLUGIN_ROOT}/shared/blocks/` that fit each part
@@ -59,7 +60,7 @@ What to specify: $ARGUMENTS (if empty, use the change being discussed in the con
 - **Ask up front what shapes the spec.** Ask in chat, however many, what changes the whole shape of the spec; everything
   else goes in as a recommended default in the Open questions form.
 - **Criteria prove the goal** (method.md, section 3): the fewest observable behaviours (a user action
-  and what they see) that, all holding, show the goal reached within what is fixed. Too detailed and
+  and what they see) that, all holding, show the goal reached within the facts. Too detailed and
   too many is the usual mistake, not too few.
 - **Every criterion has an id**, `AC-<feature>-<n>` (`AC-export-csv-3`), shown at the start of its
   item. Tests and lint rules name the id, so each criterion can be traced to the guardrails that
@@ -75,8 +76,8 @@ The skeleton lays them out.
 
 1. **Header**: `doc-kind` "Spec", status `draft`, the goal as the title and the state marks
    (`blocks/marks.md`), such as the number of criteria and of questions that wait on the owner.
-2. `goal`, titled "Cel i stałe" / "Goal and what is fixed": who can see or do what once the spec
-   holds, with one real example (a real request, record or screen), then what is fixed and what was
+2. `goal`, titled "Cel i fakty" / "Goal and the facts": who can see or do what once the spec
+   holds, with one real example (a real request, record or screen), then the facts and what was
    removed (`goal-first.md`).
 3. `scenarios`, titled "Jak to wygląda" / "What it looks like", **optional**: pictures that show the
    criteria at work, in the order a person meets them. A `flow` of the steps is the usual one; a

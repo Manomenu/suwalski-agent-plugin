@@ -58,7 +58,8 @@ Ciebie", "Zostaje dla Ciebie".
 4. `links` (optional): only when things connect across repositories, such as a released package
    and who uses it now (`blocks/links.md`). Left out otherwise.
 5. `decided`: each decision made without the owner as a bold lead, one sentence and a grey note
-   on how hard it is to undo (`blocks/leads.md`), the hardest first. "Nic" / "Nothing" when none.
+   on how hard it is to undo (`blocks/leads.md`), the hardest first. Each is the agent's proposal: it limits no later
+   work until the owner approves it with a reason (`goal-first.md`). "Nic" / "Nothing" when none.
 6. `remaining`: what waits on the owner, numbered, verb first (`blocks/actions.md`). "Nic" /
    "Nothing" when nothing.
 7. The last line: what can be asked for ("Szczegóły na pytanie: …").
