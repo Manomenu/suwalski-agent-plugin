@@ -74,7 +74,10 @@ The helper is `${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py` (Python 3, standard librar
    ```
 4. **Publish** (`artifact` mode). Do all three steps, every time the file changes:
    1. Run `vdoc.py links <file>`. It says whether this file already has an artifact.
-   2. Publish the local file with the Artifact tool, using `file_path` = the local `.html`:
+   2. Publish the local file with the Artifact tool, using `file_path` = the local `.html`, or the copy
+      `check` names on its `PUBLISH` line when it prints one: that copy marks what changed in the page against
+      the repository's base branch (`git config suwagent.diffBase`, else the remote's default branch), and the
+      reader turns the marks on with a button. Nothing else is written for it.
       - **Not published yet**: give an `icon` (`list` for a spec, `map` for a plan, `report`
         for a recap, `proof` for a PR proof, `layout` for a prototype) and a one-sentence `description`.
       - **Already published**: update **that** artifact by passing its URL as `url`, so the

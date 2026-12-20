@@ -6,7 +6,9 @@
                                                   a kind with shared/kinds/KIND.html starts from that skeleton)
     vdoc.py check PATH                            report problems that would break the page, its layout in a
                                                   headless browser included (with every <details> and popover open)
-                                                  (one shared browser, which quits after a minute unused)
+                                                  (one shared browser, which quits after a minute unused);
+                                                  a page that changed against the base branch also gets a copy
+                                                  to publish, with the changes marked (pagediff.py)
     vdoc.py open PATH                             open the local page in the default browser
     vdoc.py links PATH                            the page's published artifact URL and its sibling documents
     vdoc.py register PATH URL                     record the published artifact in KIND/claude-artifacts.md
@@ -46,6 +48,9 @@ import webbrowser
 import zlib
 from array import array
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pagediff  # noqa: E402
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "shared" / "template.html"
 SKELETONS = TEMPLATE.parent / "kinds"  # <kind>.html: the content a new page of that kind starts from
@@ -838,8 +843,51 @@ def cmd_check(a):
     if images:
         files = {src: str(path.parent / src) for src in images}
         print("IMAGES publish them with the page, as the Artifact tool's files:", json.dumps(files, ensure_ascii=False))
+    if not errors:
+        changed = write_marked_copy(path, text)
+        if changed:
+            print(f"PUBLISH this copy as the page instead of {path.name}: {changed}"
+                  " (it marks what changed against the base branch; the reader turns the marks on)")
     print("OK" if not errors else f"{len(errors)} error(s)")
     sys.exit(1 if errors else 0)
+
+
+def write_marked_copy(path, text):
+    """The path of a copy of the page with its changes against the base branch marked, written inside the
+    repository's git directory so it is never committed; None when nothing a reader sees changed."""
+    base = pagediff.base_version(path)
+    marked = base and pagediff.marked_page(base[0], text, base[1], pagediff.media_of(path, base[2]))
+    gitdir = marked and pagediff.git(path.resolve().parent, "rev-parse", "--absolute-git-dir")
+    if not gitdir:
+        return None
+    m = CONTENT_RE.search(marked)
+    body = draw_marked_diagrams(m[2])
+    out = Path(gitdir) / "vdoc" / path.name
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".tmp")
+    tmp.write_text(marked[:m.start(2)] + body + marked[m.end(2):], encoding="utf-8")
+    tmp.replace(out)
+    return out
+
+
+def draw_marked_diagrams(body):
+    """body with the marked diagram sources drawn; a diagram that cannot be drawn (no browser, no network, a source
+    Mermaid refuses) shows its old and new drawings side by side instead."""
+    jobs = {diagram_key(diagram_source(d)[0]): diagram_source(d)[0] for d in DIAGRAM_RE.finditer(body) if d["script"] is not None}
+    try:
+        drawn = draw_diagrams([{"key": k, "code": c} for k, c in jobs.items()], None, 90) if jobs else {}
+    except SystemExit:
+        drawn = {}
+
+    def settle(m):
+        was, pair = m[1], m[2]
+        script = DIAGRAM_RE.search(was)
+        if script and script["script"] is not None:
+            code, caption = diagram_source(script)
+            got = drawn.get(diagram_key(code), {"error": "not drawn"})
+            was = pair if "error" in got else drawn_figure(code, caption, got)
+        return f'<div class="vd-was">{was}</div>'
+    return re.sub(r'<div class="vd-was">(.*?)</div><template class="vd-pair-ready">(.*?)</template>', settle, body, flags=re.S)
 
 
 def cmd_open(a):

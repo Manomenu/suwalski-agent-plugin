@@ -293,6 +293,7 @@ Plugins installed on your machine are not loaded in cloud sessions (claude.ai/co
 | limit-guard says `UNKNOWN` | run `/suwagent:limit-guard setup` once; until then the agent works without the guard |
 | A page looks broken | `python3 plugins/suwagent/scripts/vdoc.py check <page.html>` lists what is wrong, text sticking out of its box included (rendered in a headless browser) |
 | `check` says `layout not checked` | install Chrome, Chromium, Edge or Firefox; without one the layout is not checked and the page still passes |
+| A published page has no "Changes against" button | `check` prints a `PUBLISH` copy only when the page differs in what a reader sees from the base branch; when your changes merge into another branch than the remote's default, run `git config suwagent.diffBase <branch>` once |
 
 </details>
 
