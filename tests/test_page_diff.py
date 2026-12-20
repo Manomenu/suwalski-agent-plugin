@@ -12,6 +12,10 @@ from pathlib import Path
 
 from test_kinds import VDOC, new_page, vdoc
 
+vdoc_spec = importlib.util.spec_from_file_location("vdoc", VDOC)
+vdoc_module = importlib.util.module_from_spec(vdoc_spec)
+vdoc_spec.loader.exec_module(vdoc_module)
+
 spec = importlib.util.spec_from_file_location("pagediff", VDOC.parent / "pagediff.py")
 pagediff = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pagediff)
@@ -52,6 +56,25 @@ def published(root, page):
     return Path(line[1]).read_text(encoding="utf-8") if line else None
 
 
+FOLDED = ('<details><summary>Notes</summary><p>Rows are kept for 90 days.</p></details>'
+          '<details><summary>Untouched</summary><p>Nothing here changes.</p></details>')
+
+CLICK_TWICE = """<script>
+const folds = () => [...document.querySelectorAll("main details")].map(d => d.open);
+const toggle = document.querySelector(".vd-toggle .on");
+toggle.click(); const on = folds();
+toggle.click(); const off = folds();
+fetch("/done", { method: "POST", body: JSON.stringify({ on, off }) });
+</script>"""
+
+
+def folds_after_toggling(page_text):
+    """Which <details> are open with the toggle on, and again after it is turned off, in a headless browser."""
+    page = page_text.replace("</body>", CLICK_TWICE + "</body>", 1).encode("utf-8")
+    answer, _ = vdoc_module.browser_answer(lambda path: ("text/html", page) if path == "/" else None, "the toggle test")
+    return answer
+
+
 class ChangedText(unittest.TestCase):
     def test_a_changed_word_is_marked_where_it_stands_against_main(self):
         root, page = repo_on("main", LIST)
@@ -76,6 +99,14 @@ class ChangedText(unittest.TestCase):
         git(root, "checkout", "-q", "-b", "feature")
         with_body(page, LIST + "<p>Kept.</p>")
         self.assertIn('<del class="vd vd-block">Removed for good.</del>', published(root, page))
+
+
+    @unittest.skipUnless(vdoc_module.installed_browser(), "no headless browser installed: the toggle is not tested")
+    def test_the_toggle_opens_each_folded_section_with_a_change_and_folds_it_again_when_off(self):
+        root, page = repo_on("main", LIST + FOLDED)
+        git(root, "checkout", "-q", "-b", "feature")
+        with_body(page, LIST + FOLDED.replace("90 days", "30 days"))
+        self.assertEqual({"on": [True, False], "off": [False, False]}, folds_after_toggling(published(root, page)))
 
 
 class NothingToMark(unittest.TestCase):
