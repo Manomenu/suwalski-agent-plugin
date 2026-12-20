@@ -533,7 +533,14 @@ bar.className = "vd-toggle";
 bar.innerHTML = '<button type="button" class="on">LABEL <span class="n">COUNT</span></button><button type="button" class="next" title="NEXT">↓</button>';
 document.body.append(bar);
 let at = -1;
-bar.querySelector(".on").onclick = () => root.classList.toggle("vd-on");
+const opened = [];
+const reveal = mark => {
+  for (let d = mark.closest("details"); d; d = d.parentElement.closest("details")) if (!d.open) { d.open = true; opened.push(d); }
+};
+bar.querySelector(".on").onclick = () => {
+  if (root.classList.toggle("vd-on")) marks.forEach(reveal);
+  else opened.splice(0).forEach(d => { d.open = false; });
+};
 bar.querySelector(".next").onclick = () => {
   at = (at + 1) % marks.length;
   marks[at].scrollIntoView({ block: "center", behavior: "smooth" });
