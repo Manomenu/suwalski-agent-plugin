@@ -127,6 +127,68 @@ class WhichBase(unittest.TestCase):
         self.assertIn("Changes against the previous version", copy)
 
 
+class MovedAndPictures(unittest.TestCase):
+    def test_a_moved_paragraph_is_marked_moved_where_it_now_stands_and_only_a_pointer_stays_behind(self):
+        body = pagediff.mark_text(
+            "<p>Reports reach the team.</p><p>The export covers every report of the team in one file.</p><p>Middle.</p>",
+            "<p>Reports reach the team.</p><p>Middle.</p><p>The export covers every report of the team in one CSV file.</p>")
+        self.assertIn('<ins class="vd vd-moved">The export covers every report of the team in one', body)
+        self.assertIn('<ins class="vd">CSV ', body)
+        self.assertIn('<span class="vd-moved-from">moved down ↓</span>', body)
+        self.assertNotIn("<del", body.split("vd-moved-from")[0])
+
+    def test_a_new_picture_is_framed_and_a_lost_one_comes_back_from_the_old_version(self):
+        files = {("old", "img/old.png"): b"old picture", ("new", "img/new.png"): b"new picture"}
+        body = pagediff.mark_text('<p>Screens.</p><figure><img src="img/old.png" alt="Old"></figure>',
+                                  '<p>Screens.</p><figure><img src="img/new.png" alt="New"></figure>',
+                                  lambda side, src: files.get((side, src)))
+        self.assertIn('<img data-vd-media="added" src="img/new.png"', body)
+        self.assertIn('<span class="vd-lost-media"><img src="data:image/png;base64,b2xkIHBpY3R1cmU="', body)
+
+    def test_a_picture_replaced_under_the_same_name_is_a_change(self):
+        files = {("old", "img/a.png"): b"before", ("new", "img/a.png"): b"after"}
+        body = pagediff.mark_text('<p>Screen.</p><img src="img/a.png" alt="A">', '<p>Screen.</p><img src="img/a.png" alt="A">',
+                                  lambda side, src: files.get((side, src)))
+        self.assertIn('data-vd-media="added"', body)
+        self.assertIn("vd-lost-media", body)
+
+    def test_the_same_picture_marks_nothing(self):
+        same = '<p>Screen.</p><img src="img/a.png" alt="A">'
+        self.assertEqual(same, pagediff.mark_text(same, same, lambda side, src: b"same"))
+
+
+class Sequences(unittest.TestCase):
+    OLD = ("sequenceDiagram\n  participant U as User\n  participant A as App\n  participant M as Mail\n"
+           "  U->>A: Export CSV\n  A-->>U: file\n  A->>M: email")
+    NEW = ("sequenceDiagram\n  participant U as User\n  participant A as App\n  participant Q as Queue\n"
+           "  U->>A: Export report\n  A->>Q: queue export\n  A-->>U: file")
+
+    def test_new_and_lost_participants_and_messages_and_a_relabelled_message_are_banded(self):
+        marked = pagediff.mark_sequence(self.OLD, self.NEW, pagediff.LABELS["en"]).splitlines()
+        green, red, orange = pagediff.ADDED_BG, pagediff.LOST_BG, pagediff.CHANGED_BG
+        self.assertEqual(marked[marked.index("  participant Q as Queue") - 1], f"  box {green} new")
+        self.assertEqual(marked[marked.index("  participant M as Mail") - 1], f"  box {red} removed")
+        self.assertEqual(marked[marked.index("  U->>A: Export report (was: Export CSV)") - 1], f"  rect {orange}")
+        self.assertEqual(marked[marked.index("  A->>Q: queue export") - 1], f"  rect {green}")
+        self.assertEqual(marked[marked.index("  A->>M: ✕ email") - 1], f"  rect {red}")
+        self.assertNotEqual(marked[marked.index("  A-->>U: file") - 1].split()[0], "rect")
+
+    def test_the_same_sequence_marks_nothing(self):
+        self.assertIsNone(pagediff.mark_sequence(self.NEW, self.NEW, pagediff.LABELS["en"]))
+
+
+class OtherDiagrams(unittest.TestCase):
+    def test_a_changed_diagram_of_another_kind_shows_its_old_and_new_drawing_side_by_side(self):
+        def figure(code):
+            return (f'<figure class="diagram" data-mermaid="k"><svg>{code}</svg>'
+                    f'<script type="text/x-mermaid" data-caption="States">\n{code}\n</script></figure>')
+        old, new = figure("stateDiagram-v2\n  [*] --> Waits"), figure("stateDiagram-v2\n  [*] --> Runs")
+        body = pagediff.mark_diagrams(old, new)
+        was = re.search(r'<div class="vd-was">(.*?)</div><template', body, re.S)[1]
+        self.assertIn('<div class="vd-before" data-vd="before">' + old, was)
+        self.assertIn('<div class="vd-after" data-vd="after">' + new, was)
+
+
 class Flowcharts(unittest.TestCase):
     OLD = "flowchart TB\n  A[Order] -->|has| B[Line]\n  A -->|paid by| C[Payment]"
     NEW = "flowchart TB\n  A[Order] -->|has| B[Line item]\n  A -->|ships as| D[Parcel]"

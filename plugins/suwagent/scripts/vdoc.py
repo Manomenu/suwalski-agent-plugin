@@ -856,7 +856,7 @@ def write_marked_copy(path, text):
     """The path of a copy of the page with its changes against the base branch marked, written inside the
     repository's git directory so it is never committed; None when nothing a reader sees changed."""
     base = pagediff.base_version(path)
-    marked = base and pagediff.marked_page(base[0], text, base[1])
+    marked = base and pagediff.marked_page(base[0], text, base[1], pagediff.media_of(path, base[2]))
     gitdir = marked and pagediff.git(path.resolve().parent, "rev-parse", "--absolute-git-dir")
     if not gitdir:
         return None
@@ -871,25 +871,23 @@ def write_marked_copy(path, text):
 
 
 def draw_marked_diagrams(body):
-    """body with the marked diagram sources drawn; when they cannot be drawn (no browser, no network), the changed
-    diagram keeps its current drawing and only its frame says it changed."""
-    sources = [d for d in DIAGRAM_RE.finditer(body) if d["script"] is not None]
-    if not sources:
-        return body
-    jobs = {diagram_key(diagram_source(d)[0]): diagram_source(d)[0] for d in sources}
+    """body with the marked diagram sources drawn; a diagram that cannot be drawn (no browser, no network, a source
+    Mermaid refuses) shows its old and new drawings side by side instead."""
+    jobs = {diagram_key(diagram_source(d)[0]): diagram_source(d)[0] for d in DIAGRAM_RE.finditer(body) if d["script"] is not None}
     try:
-        drawn = draw_diagrams([{"key": k, "code": c} for k, c in jobs.items()], None, 90)
+        drawn = draw_diagrams([{"key": k, "code": c} for k, c in jobs.items()], None, 90) if jobs else {}
     except SystemExit:
         drawn = {}
-    if any("error" in drawn.get(k, {"error": 1}) for k in jobs):
-        return re.sub(r'<div class="vd-was">.*?</script></div>', "", body, flags=re.S)
 
-    def swap(d):
-        if d["script"] is None:
-            return d[0]
-        code, caption = diagram_source(d)
-        return drawn_figure(code, caption, drawn[diagram_key(code)])
-    return DIAGRAM_RE.sub(swap, body)
+    def settle(m):
+        was, pair = m[1], m[2]
+        script = DIAGRAM_RE.search(was)
+        if script and script["script"] is not None:
+            code, caption = diagram_source(script)
+            got = drawn.get(diagram_key(code), {"error": "not drawn"})
+            was = pair if "error" in got else drawn_figure(code, caption, got)
+        return f'<div class="vd-was">{was}</div>'
+    return re.sub(r'<div class="vd-was">(.*?)</div><template class="vd-pair-ready">(.*?)</template>', settle, body, flags=re.S)
 
 
 def cmd_open(a):
