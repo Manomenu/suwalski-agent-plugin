@@ -19,6 +19,8 @@
          [--only ID] [--theme T] [--scale N] [--crop]   one section of a suwagent page, themed, sharp, trimmed
     vdoc.py render PATH [OUTDIR] [--picture]      every <section id> of a page as <id>-light.png and <id>-dark.png
     vdoc.py diagrams PATH                         draw the page's Mermaid sources into it as SVG, light and dark
+    vdoc.py annotate PAGE.html NOTES.json [--lang pl]   put notes with arrows, which the reader turns on and off, on a
+                                                  clickable prototype; run again, it replaces them
 
 Standard library only, so it runs wherever python3 does.
 """
@@ -53,6 +55,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pagediff  # noqa: E402
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "shared" / "template.html"
+ANNOTATE = TEMPLATE.parent / "annotate.js"
 SKELETONS = TEMPLATE.parent / "kinds"  # <kind>.html: the content a new page of that kind starts from
 KINDS = ("spec", "plan", "recap", "proof", "prototype", "roadmap")
 LABELS = {"proof": "PR proof"}  # nav link text where capitalize() would read wrong
@@ -1250,6 +1253,32 @@ def cmd_diagrams(a):
     print(f"{path}: drew {len(jobs)} diagram(s) with Mermaid {MERMAID['version']}, light and dark")
 
 
+NOTES_RE = re.compile(r'<script type="application/json" id="suw-notes">.*?</script>\n<script>.*?</script>\n', re.S)
+
+
+def cmd_annotate(a):
+    """The notes point at elements by CSS selector, so they follow the app through clicks, scrolling and a phone's width."""
+    path = Path(a.path)
+    try:
+        notes = json.loads(Path(a.notes).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        sys.exit(f"{a.notes} is not a readable JSON file: {e}")
+    if not isinstance(notes, list) or not notes:
+        sys.exit(f'{a.notes}: wanted a list of notes, [{{"at": "[data-note=budget]", "text": "New: the daily budget"}}]')
+    for n in notes:
+        if not isinstance(n, dict) or set(n) != {"at", "text"} or not all(isinstance(v, str) and v.strip() for v in n.values()):
+            sys.exit(f'{a.notes}: a note is {{"at": a CSS selector, "text": one sentence}}, not {json.dumps(n, ensure_ascii=False)}')
+    text = NOTES_RE.sub("", path.read_text(encoding="utf-8"))
+    end = text.rfind("</body>")
+    if end < 0:
+        sys.exit(f"{path} has no </body>: annotate the built page, with its scripts and styles inlined")
+    data = json.dumps({"lang": a.lang, "notes": notes}, ensure_ascii=False).replace("<", "\\u003c")
+    layer = (f'<script type="application/json" id="suw-notes">{data}</script>\n'
+             f'<script>\n{ANNOTATE.read_text(encoding="utf-8")}</script>\n')
+    path.write_text(text[:end] + layer + text[end:], encoding="utf-8")
+    print(f"{path}: {len(notes)} note(s); click through every screen and look at each one, at 1280 and at 390 px")
+
+
 def cmd_links(a):
     path = Path(a.path)
     kind = kind_of(path)
@@ -1337,6 +1366,11 @@ def main():
     dg.add_argument("--browser", choices=("chrome", "firefox"), help="default: the first one found, Chrome-family first")
     dg.add_argument("--timeout", type=int, default=90, help="seconds to wait for the browser to draw")
     dg.set_defaults(fn=cmd_diagrams)
+    an = sub.add_parser("annotate")
+    an.add_argument("path", help="the built page of the prototype, one HTML file")
+    an.add_argument("notes", help='a JSON list of {"at": CSS selector, "text": one sentence}, numbered in this order')
+    an.add_argument("--lang", choices=("en", "pl"), default="en", help="language of the button that turns the notes on and off")
+    an.set_defaults(fn=cmd_annotate)
     sub.add_parser("layout-browser").set_defaults(fn=cmd_layout_browser)
     a = p.parse_args()
     a.fn(a)

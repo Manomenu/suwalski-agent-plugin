@@ -456,7 +456,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     </div>
     <div class="stats">
       <div><b>6</b><span>kinds of page: spec, plan, recap, proof, prototype, roadmap</span></div>
-      <div><b>14</b><span>skills, started by you or the agent</span></div>
+      <div><b>15</b><span>skills, started by you or the agent</span></div>
       <div><b>3</b><span>hooks: the same rules in every project, some enforced by code</span></div>
       <div><b>0</b><span>accounts or API keys to set up</span></div>
     </div>
@@ -527,13 +527,14 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 
 <section id="skills">
   <div class="group">📄 Visual documents</div>
-  <div class="cards" style="--cols:3">
+  <div class="cards" style="--cols:4">
     <div><span class="ico">🎯</span><h4><code>visual-spec</code></h4><p class="when">before a larger change</p><p>goal and what is fixed, scenarios, acceptance criteria, rejected approaches; only what is settled</p><div class="foot"><span class="tag accent">what and why</span></div></div>
     <div><span class="ico">🔍</span><h4><code>visual-recap</code></h4><p class="when">after work that is not one pull request</p><p>is the goal closer, what is done, what was decided without you, what is left for you</p><div class="foot"><span class="tag accent">for when you were away</span></div></div>
     <div><span class="ico">🧾</span><h4><code>pr-proof</code></h4><p class="when">after CI is green</p><p>a one-minute story in STAR order, with the before/after evidence shown; none for a refactor</p><div class="foot"><span class="tag accent">you read this, not the tests</span></div></div>
     <div><span class="ico">🔎</span><h4><code>agent-review</code></h4><p class="when">a change is ready for review</p><p>a separate reviewer reads the diff and its tests: bugs, edge cases, tests that could not fail, scope beyond the spec</p><div class="foot"><span class="tag accent">findings in chat, not the diff</span></div></div>
     <div><span class="ico">🎨</span><h4><code>prototype-ui</code></h4><p class="when">a screen looks wrong, and how it should look is open</p><p>three to five real looks of the screen, built in a copy of the app and shot as it renders them</p><div class="foot"><span class="tag accent">you pick one by looking</span></div></div>
-    <div><span class="ico">🗺️</span><h4><code>visual-roadmap</code></h4><p class="when">you want to see where the project is heading</p><p>the goals only, as outcomes for you, in a fixed order: reached, now, next</p><div class="foot"><span class="tag accent">updated when a goal is reached</span></div></div>
+    <div><span class="ico">👆</span><h4><code>interactive-annotated-prototype</code></h4><p class="when">you want to click through an idea before it is built</p><p>one page from the app's own components, with notes and arrows on it</p><div class="foot"><span class="tag accent">you turn the notes on and off</span></div></div>
+    <div><span class="ico">🗺️</span><h4><code>visual-roadmap</code></h4><p class="when">you want to see where the project is heading</p><p>the goals only, as outcomes for you, in a fixed order: reached, now, next</p><div class="foot"><span class="tag accent">moves with each goal</span></div></div>
   </div>
   <div class="group">⚙️ Ways of working</div>
   <div class="cards" style="--cols:4">
@@ -559,6 +560,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <div class="if">Work across several pull requests, finished</div><div class="then">visual-recap <small>for when you were away</small></div>
     <div class="if">Only want what differs from the spec</div><div class="then">visual-recap deviations <small>+ why</small></div>
     <div class="if">A screen looks wrong, but how it should look is open</div><div class="then">prototype-ui <small>real looks to pick from</small></div>
+    <div class="if">You want to click through an idea before it is built</div><div class="then">interactive-annotated-prototype <small>with notes</small></div>
     <div class="if">A change is ready for review</div><div class="then">agent-review <small>a separate reviewer reads the diff</small></div>
     <div class="if">A feature too big for one merge request</div><div class="then note">mr-chain <small>you start</small></div>
     <div class="if">The README is a wall of text</div><div class="then note">visual-readme <small>you start</small></div>

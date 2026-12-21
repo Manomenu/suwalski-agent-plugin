@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/hero-dark.png">
-  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → build → PR proof, a 🟢🟡🔴 status line, hooks that ask before a merge, docs before code. 6 kinds of page, 14 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
+  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → build → PR proof, a 🟢🟡🔴 status line, hooks that ask before a merge, docs before code. 6 kinds of page, 15 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
 </picture>
 
 **New here, or lost? Read the one-page guide first:** [docs/guide.md](docs/guide.md): how a person works in five steps, and what the agent actually sees, what stops it and what is only a request. The same page in the browser: <https://claude.ai/artifact/DYhKHcTSKcTCosorShCWNs> (the owner's private artifact); its source is [docs/visual/board/guide.html](docs/visual/board/guide.html).
@@ -69,6 +69,10 @@ A finished change goes to a pull request through the project's ship flow when it
 `/suwagent:prototype-ui` shows three to five real looks of one screen on one page, for you to pick one by looking:
 each is built in a throwaway copy of the app, from its own components, stylesheet and data, and shot as the app renders
 it, never drawn as a sketch. The pick goes into the spec or the build.
+
+`/suwagent:interactive-annotated-prototype` makes one you can click through before anything is built: the app's own components
+with sample data, on one page, with short notes and arrows that you turn on and off. The notes follow the clicks, keep off
+the controls where there is room, and on a phone come one at a time.
 
 `/suwagent:visual-roadmap` keeps the project's goals on one living page: the goals only, each an outcome for you and
 never a task, in the order you set (reached, the one we are at, the next, later ideas unordered). It is committed and
@@ -159,12 +163,12 @@ ignore them yet.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/skills-dark.png">
-  <img alt="Visual documents: visual-spec (what and why), visual-recap (after work that is not one pull request: is the goal closer, what is done, what was decided without you, what is left for you), pr-proof (what changes for a user, before and after), prototype-ui (three to five real looks of a screen to pick from), visual-roadmap (the goals in order: reached, now, next), agent-review (a separate reviewer reads the diff and its tests; findings in chat, not the diff). Ways of working: mr-chain (you start it; stacked merge requests), autopilot (you start it), orchestrate (you start it; the main model decides, cheaper subagents do the volume), limit-guard (pauses near the plan's limits), mandatory-docs (automatic; official docs of the installed version), visual-readme (you start it), update (you start it)." src="docs/visual/board/img/readme/skills-light.png" width="100%">
+  <img alt="Visual documents: visual-spec (what and why), visual-recap (after work that is not one pull request: is the goal closer, what is done, what was decided without you, what is left for you), pr-proof (what changes for a user, before and after), prototype-ui (three to five real looks of a screen to pick from), interactive-annotated-prototype (a prototype to click through, with notes you turn on and off), visual-roadmap (the goals in order: reached, now, next), agent-review (a separate reviewer reads the diff and its tests; findings in chat, not the diff). Ways of working: mr-chain (you start it; stacked merge requests), autopilot (you start it), orchestrate (you start it; the main model decides, cheaper subagents do the volume), limit-guard (pauses near the plan's limits), mandatory-docs (automatic; official docs of the installed version), visual-readme (you start it), update (you start it)." src="docs/visual/board/img/readme/skills-light.png" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/choose-dark.png">
-  <img alt="Which one, when: a typo or question → just done; details still open → visual-spec; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work across several pull requests, finished → visual-recap; only what differs from the spec → visual-recap deviations; a screen looks wrong but how it should look is open → prototype-ui; a change is ready for review → agent-review; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
+  <img alt="Which one, when: a typo or question → just done; details still open → visual-spec; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work across several pull requests, finished → visual-recap; only what differs from the spec → visual-recap deviations; a screen looks wrong but how it should look is open → prototype-ui; you want to click through an idea before it is built → interactive-annotated-prototype; a change is ready for review → agent-review; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
 </picture>
 
 All skills are invoked as `/suwagent:<name>`. The agent starts `autopilot`, `orchestrate`, `mr-chain`, `visual-readme` and `update` only when you ask
@@ -322,6 +326,7 @@ plugins/suwagent/
   skills/mandatory-docs/            docs-before-code procedure
   skills/agent-review/ pr-proof/    the method around the pages
   skills/prototype-ui/              real looks of a screen to pick from
+  skills/interactive-annotated-prototype/   a clickable prototype with notes to turn on and off
   agents/reviewer.md                the subagent of agent-review (it cannot edit)
   skills/autopilot/ orchestrate/ limit-guard/   ways of working
   skills/mr-chain/                  a feature delivered as stacked MRs
@@ -330,7 +335,8 @@ plugins/suwagent/
   shared/authoring.md               how a page is made, checked, published and handed over
   shared/rules/                     how every page reads: the words, the layout, the pictures
   shared/kinds/ shared/blocks/      a skeleton per page kind, and one small file per block
-  scripts/vdoc.py                   new / check / open / links / register / refresh / shot / render / diagrams
+  shared/annotate.js                the notes and arrows vdoc.py annotate puts on a clickable prototype
+  scripts/vdoc.py                   new / check / open / links / register / refresh / shot / render / diagrams / annotate
   scripts/limits.py                 status line tap and usage check for limit-guard
   scripts/session-context.sh        prints the working agreement, part by part
   scripts/guard-merge.py            PreToolUse: ask before a force-push or a merge that skips your yes
