@@ -1,6 +1,6 @@
 ---
 name: visual-spec
-description: Write a visual specification of WHAT to build and WHY (the goal and the facts, pictures of it at work, acceptance criteria grouped by situation, what is left out and why, open questions) as an HTML page the user reviews and approves in the browser, before any code. Use before a larger change, a new feature, or any change of behaviour whose requirements are not yet pinned down, and when the user asks for a spec, specification, requirements, "spisz wymagania" or "zrób specyfikację".
+description: Write a visual specification of WHAT to build and WHY (the goal and the facts, the order of events, acceptance criteria grouped by situation, what is left out and why, open questions) as an HTML page the user reviews and approves in the browser, before any code. Use before a larger change, a new feature, or any change of behaviour whose requirements are not yet pinned down, and when the user asks for a spec, specification, requirements, "spisz wymagania" or "zrób specyfikację".
 when_to_use: The user describes a feature or change in a few sentences and the details (edge cases, scope, UX, data) are still open; or the user says "visual spec", "spec", "specyfikacja", "wymagania", "co dokładnie ma robić".
 argument-hint: "[what to specify]"
 ---
@@ -79,10 +79,10 @@ The skeleton lays them out.
 2. `goal`, titled "Cel i fakty" / "Goal and the facts": who can see or do what once the spec
    holds, with one real example (a real request, record or screen), then the facts and what was
    removed (`goal-first.md`).
-3. `scenarios`, titled "Jak to wygląda" / "What it looks like", **optional**: pictures that show the
-   criteria at work, in the order a person meets them. A `flow` of the steps is the usual one; a
-   wireframe when something visible changes, a diagram when there are branches or states, a table of
-   fields when what someone sends or gets changes. Each picture names the ids it shows.
+3. `scenarios`, titled "Jak to przebiega" / "How it goes", **optional**: the criteria at work, in the order a
+   person meets them. A `flow` of the steps is the usual one; a diagram when there are branches or states, a
+   table of fields when what someone sends or gets changes. Each names the ids it shows. No screens
+   (`show-it.md`): when the look is open or was picked, link the prototype page instead.
 4. `acceptance`, titled "Co obiecujemy" / "What we promise": the proof of the goal. Group the criteria by
    situation ("Gdy szukasz adresu", "Gdy coś się nie uda") with an `<h3>` per group when it helps reading,
    in the order of use. Each criterion opens with its id, then its bold lead
@@ -111,7 +111,7 @@ Each criterion the task added or edited proves part of the goal or of a fixed de
 guardrail sits at the public boundary (method.md, section 3); a slow guardrail says what makes it slow and how to make
 it cheaper without losing the proof, and with no guardrails yet, the kind you forecast. A criterion whose words you
 changed gets a changed test, or a line in the hand-off saying why its unchanged test proves the new words. No prose restates a criterion,
-promises what none holds, or describes how; prose stays only for *why* or what a criterion cannot say (a sketch, a
+promises what none holds, or describes how; prose stays only for *why* or what a criterion cannot say (a
 scenario's context).
 
 ## Hand-off

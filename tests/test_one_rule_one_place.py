@@ -25,6 +25,7 @@ RULES = {
     "a list item opens with a short bold lead": ("a bold lead of at most 12 words", PAGE_RULES + "light-text.md"),
     "the state marks answer one question": ("does anything wait on me", PAGE_RULES + "linear-page.md"),
     "every change gets a before/after picture": ("gets a before/after picture of what it is about", PAGE_RULES + "show-it.md"),
+    "a spec shows no screens": ("A spec shows no screens", PAGE_RULES + "show-it.md"),
     "a picture is never shrunk": ("keeps the page's text size: a wide one stacks", PAGE_RULES + "show-it.md"),
     "a pull request is kept until merged": ("keeps the pull request until merged", CONTEXT + "workflow-map.md"),
     "fixes without a proof are opted in per repository": ("Fixes merge without a PR proof", CONTEXT + "workflow-map.md"),

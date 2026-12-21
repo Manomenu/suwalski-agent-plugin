@@ -15,7 +15,7 @@ SKILL = VDOC.parent.parent / "skills" / "visual-spec" / "SKILL.md"
 NEW_LAYOUT = """<header class="doc-head"><span class="doc-kind">Spec</span><h1>Export</h1></header>
 <section data-role="goal"><h2>Cel i fakty</h2><p><b>Cel:</b> analityk ma dane w Excelu.</p>
 <ul class="leads"><li><b>Excel czyta średniki.</b> Polskie ustawienia.<span class="note">Fakt: pomiar</span></li></ul></section>
-<section data-role="scenarios"><h2>Jak to wygląda</h2>
+<section data-role="scenarios"><h2>Jak to przebiega</h2>
 <div class="flow"><div><h4>Eksport</h4><ul><li>klik w przycisk</li></ul></div></div></section>
 <section data-role="acceptance"><h2>Co obiecujemy</h2>
 <h3>Gdy eksportujesz</h3>
