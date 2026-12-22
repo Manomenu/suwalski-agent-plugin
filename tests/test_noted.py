@@ -23,10 +23,10 @@ GOOD = ("10 10 200 40", "<b>New:</b> you press it, the code saves the list.")
 
 
 class NotedCheck(unittest.TestCase):
-    def check(self, figure, kind="plan"):
+    def check(self, figure, kind="plan", size=(800, 500)):
         root, page, _ = new_page(kind)
         (page.parent / "img").mkdir()
-        (page.parent / "img" / "a.png").write_bytes(png(800, 500))
+        (page.parent / "img" / "a.png").write_bytes(png(*size))
         text = page.read_text(encoding="utf-8")
         page.write_text(re.sub(r"(<!-- CONTENT START -->).*?(<!-- CONTENT END -->)",
                                lambda m: f"{m[1]}<section><h2>Look</h2>{figure}</section>{m[2]}", text, flags=re.S), encoding="utf-8")
@@ -52,11 +52,24 @@ class NotedCheck(unittest.TestCase):
             "has 13 words (max 12": [("0 0 9 9", "<b>New:</b> " + "word " * 13)],
             'needs data-at="x y width height"': [("10 10", "Short.")],
             "cover each other": [("10 10 200 40", "One."), ("10 40 200 40", "Two.")],
+            "px high on a phone (at least 14)": [("10 10 200 25", "Too small.")],
             "leaves the picture, which is 800x500": [("700 10 200 40", "Short.")],
         }
         for message, notes in cases.items():
             with self.subTest(message=message):
                 self.assertIn(message, self.check(noted(notes)))
+
+    def test_a_picture_with_too_few_pixels_is_refused(self):
+        self.assertIn("is 400 px wide, too few to be sharp", self.check(noted([("10 10 200 40", "Short.")]), size=(400, 300)))
+
+    def test_crop_keeps_the_named_part(self):
+        root, page, _ = new_page("plan")
+        whole = page.parent / "whole.png"
+        vdoc_module.png_write(whole, 6, [b"".join(bytes([x, y, 0, 255]) for x in range(6)) for y in range(4)])
+        self.assertEqual(0, vdoc("crop", str(whole), str(whole), "2 1 3 2", cwd=root).returncode)
+        w, h, rows = vdoc_module.png_read(whole)
+        self.assertEqual((3, 2, bytes([2, 1, 0])), (w, h, bytes(rows[0][:3])))
+        self.assertNotEqual(0, vdoc("crop", str(whole), str(whole), "2 1 3 2", cwd=root).returncode)
 
 
 SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect width='800' height='500' fill='gray'/%3E%3C/svg%3E"

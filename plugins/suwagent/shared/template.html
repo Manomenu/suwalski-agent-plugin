@@ -267,7 +267,7 @@ section > .noted, section > .media-pair:has(.noted) { --wide: max(100%, min(1100
 .noted li::before { content: counter(pin); color: var(--pin); font-weight: 700; margin-right: .5em; }
 .noted figcaption { grid-column: 1 / -1; width: 0; min-width: 100%; }
 .noted > svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.noted > svg .frame, .noted > svg path { fill: none; stroke: var(--pin); stroke-width: 2.5; }
+.noted > svg .frame, .noted > svg path { fill: none; stroke: var(--pin); stroke-width: 2; }
 .noted > svg circle, .noted > svg polygon { fill: var(--pin); }
 .noted > svg text { fill: #1b1b1f; font: 700 13px var(--sans); text-anchor: middle; }
 .noted:not(.drawn) > svg path, .noted:not(.drawn) > svg polygon { display: none; }
@@ -556,6 +556,8 @@ const drawNotes = fig => {
   const items = [...list.children], wide = fig.clientWidth >= 640 && !fig.closest(".zoom.near");
   fig.querySelector(":scope > svg")?.remove();
   fig.classList.toggle("drawn", wide);
+  /* a tall picture in double density would fill the window: beside its notes it stays whole on the screen */
+  if (!fig.closest(".zoom")) img.style.width = wide ? Math.min(1, 620 / img.naturalHeight) * img.naturalWidth + "px" : "";
   const scale = img.clientWidth / img.naturalWidth;
   list.style.minHeight = "";
   if (!wide) items.forEach(li => { li.style.top = ""; });
@@ -571,12 +573,12 @@ const drawNotes = fig => {
   const apart = (a, b) => Math.max(a.x - b.x - b.w, b.x - a.x - a.w, a.y - b.y - b.h, b.y - a.y - a.h);
   const holds = (a, b) => a.x <= b.x && a.y <= b.y && a.x + a.w >= b.x + b.w && a.y + a.h >= b.y + b.h;
   const frames = at.map(a => {
-    const pad = Math.min(4, ...at.filter(b => b !== a && !holds(a, b) && !holds(b, a)).map(b => Math.max(-2, apart(a, b) / 2 - 1.5)));
+    const pad = Math.min(Math.max(2, Math.min(4, 6 * scale)), ...at.filter(b => b !== a && !holds(a, b) && !holds(b, a)).map(b => Math.max(-2, apart(a, b) / 2 - 1.5)));
     return { x: a.x - pad, y: a.y - pad, w: Math.max(4, a.w + 2 * pad), h: Math.max(4, a.h + 2 * pad) };
   });
   const pins = [];
   frames.forEach((f, i) => {
-    const corners = [[f.x, f.y], [f.x, f.y + f.h], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h]];
+    const out = 6, [l, t, r, b] = [f.x - out, f.y - out, f.x + f.w + out, f.y + f.h + out], corners = [[l, t], [l, b], [r, t], [r, b]];
     const crowd = ([x, y]) => pins.filter(p => Math.hypot(p[0] - x, p[1] - y) < 21).length * 10
       + frames.filter((o, j) => j !== i && !holds(o, f) && apart(o, { x, y, w: 0, h: 0 }) < 10).length;
     pins.push(corners.reduce((best, corner) => crowd(corner) < crowd(best) ? corner : best));
