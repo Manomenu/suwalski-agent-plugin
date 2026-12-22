@@ -11,13 +11,15 @@ from test_kinds import ROLE_RE, new_page, vdoc
 PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
                     "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082")
 
+NOTE = '<ol><li data-at="0 0 1 1"><b>New:</b> what differs.</li></ol>'
+
 
 def variant(letter, picture=True, sketch=False):
     if sketch:
         body = '<div class="wire"><div class="wf-body"><span class="wf-line"></span></div></div>'
     else:
-        body = f'<img src="img/{letter}.png" alt="Variant {letter}">' if picture else "<p>Described in words.</p>"
-    return f'<figure class="variant"><figcaption><b>{letter.upper()} · Name.</b> Idea.<span class="note">Cost.</span></figcaption>{body}</figure>'
+        body = f'<img src="img/{letter}.png" alt="Variant {letter}">{NOTE}' if picture else "<p>Described in words.</p>"
+    return f'<figure class="variant{" noted" if picture and not sketch else ""}"><figcaption><b>{letter.upper()} · Name.</b> Idea.<span class="note">Cost.</span></figcaption>{body}</figure>'
 
 
 def pick(letters):
@@ -33,7 +35,7 @@ def page_with(variants, options):
     body = ('<header class="doc-head"><span class="doc-kind">Prototype</span><h1>Which timeline?</h1></header>'
             '<section data-role="goal"><h2>Goal</h2><p>See what happened when.</p>'
             '<ul class="leads"><li><b>The data of the thread.</b> Fixed.</li></ul>'
-            '<figure><img src="img/now.png" alt="Now"><figcaption>Now</figcaption></figure></section>'
+            f'<figure class="noted"><img src="img/now.png" alt="Now">{NOTE}<figcaption>Now</figcaption></figure></section>'
             f'<section data-role="variants"><h2>Variants</h2>{"".join(variants)}</section>'
             f'<section data-role="pick"><h2>Pick</h2>{pick(options)}</section>')
     text = page.read_text(encoding="utf-8")
@@ -47,7 +49,7 @@ class PrototypeKind(unittest.TestCase):
         _, _, content = new_page("prototype")
         self.assertEqual(["goal", "variants", "pick"], ROLE_RE.findall(content))
         self.assertIn('<ul class="leads">', re.search(r'data-role="goal".*?</section>', content, re.S)[0])
-        self.assertIn('<figure class="variant">', content)
+        self.assertIn('<figure class="variant noted">', content)
         self.assertIn('type="radio"', content)
 
     def test_three_real_variants_and_a_pick_of_each_pass(self):

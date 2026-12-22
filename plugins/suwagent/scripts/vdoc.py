@@ -105,6 +105,11 @@ FIXED_RE = re.compile(r'<ul\b[^>]*\bclass="[^"]*\b(?:leads|checks)\b')
 # no longer looked at.
 VARIANTS = (3, 5)
 VARIANT_RE = re.compile(r'<figure\b[^>]*\bclass="[^"]*\bvariant\b[^"]*"[^>]*>(.*?)</figure>', re.S)
+# What a screenshot shows is explained on it (rules/show-it.md): a picture without notes says why it has none.
+NOTED_KINDS = ("proof", "prototype", "recap", "plan")
+FIGURE_RE = re.compile(r"<figure\b([^>]*)>(.*?)</figure>", re.S)
+PICTURE_RE = re.compile(r"<img\b[^>]*>")
+NOTES, NOTE_WORDS = (1, 6), 12
 PROOF_LIMITS = {"items": 3, "words": 60, "sentences": 2, "page_words": 250}
 # Evidence is looked at, not read, so the light rule does not count it: tables, steps lists, figures (media pairs, shots).
 EVIDENCE_RE = re.compile(r'<table\b.*?</table>|<ol\b[^>]*\bclass="[^"]*\bsteps\b[^"]*"[^>]*>.*?</ol>|<figure\b.*?</figure>', re.S)
@@ -433,7 +438,7 @@ def proof_problems(body):
 def file_name_problems(body):
     """Errors for file names on a proof page: its reader judges behaviour, not where it lives in the repository.
     Commands and code stay allowed: the owner asks for changes to them too."""
-    text = EVIDENCE_RE.sub(" ", body) + " " + " ".join(re.findall(r"<figcaption\b[^>]*>(.*?)</figcaption>", body, re.S))
+    text = EVIDENCE_RE.sub(" ", body) + " " + " ".join(part for found in re.findall(r"<figcaption\b[^>]*>(.*?)</figcaption>|<li\b[^>]*\bdata-at=[^>]*>(.*?)</li>", body, re.S) for part in found)
     plain_text = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style|svg)\b.*?</\1>", " ", text, flags=re.S)))
     names = list(dict.fromkeys(m[0] for m in FILE_NAME_RE.finditer(plain_text)))
     if not names:
@@ -506,6 +511,47 @@ def roadmap_problems(body):
         errors.append(f'the road has {states.count("now")} goals marked "now" (wanted 1): mark the one goal we are working towards')
     if states != sorted(states, key=ROAD_STATES.index):
         errors.append(f"the road's goals come in this order: done, now, next, later (found: {', '.join(states)})")
+    return errors
+
+
+def png_size(path):
+    """The width and height of a PNG file, or None for anything else."""
+    head = path.read_bytes()[:24] if path.is_file() else b""
+    return struct.unpack(">II", head[16:24]) if head[:8] == b"\x89PNG\r\n\x1a\n" and len(head) == 24 else None
+
+
+def note_problems(body, page_dir):
+    """Errors for screenshots that do not explain themselves: each is a blocks/noted.md figure, or says in data-plain
+    why it has no notes; each note is short and its frame lies inside the picture."""
+    errors, noted = [], []
+    for m in FIGURE_RE.finditer(body):
+        if "noted" in attrs(m[1]).get("class", "").split():
+            noted.append(m[2])
+    for tag in PICTURE_RE.findall(FIGURE_RE.sub(lambda m: " " if m[2] in noted else m[0], body)):
+        a = attrs(tag)
+        if not a.get("data-plain", "").strip():
+            errors.append(f'screenshot {a.get("src", "")[:80]} has no notes on it: make its figure class="noted" with the notes, as'
+                          ' blocks/noted.md shows, or say why it needs none: <img data-plain="the reason">')
+    for inner in noted:
+        images, items = PICTURE_RE.findall(inner), re.findall(r"<li\b([^>]*)>(.*?)</li>", inner, re.S)
+        src = attrs(images[0]).get("src", "") if images else ""
+        if len(images) != 1:
+            errors.append(f'a <figure class="noted"> has {len(images)} pictures (wanted 1): one figure per screenshot')
+            continue
+        if not NOTES[0] <= len(items) <= NOTES[1]:
+            errors.append(f"screenshot {src} has {len(items)} notes (wanted {NOTES[0]}-{NOTES[1]}): keep what matters, or show a smaller part of the screen")
+        size = png_size(page_dir / src)
+        for raw, text in items:
+            said, at = plain(text), attrs(raw).get("data-at", "").split()
+            count = words(re.sub(r"^\s*<b>.*?</b>", "", text, flags=re.S))
+            if count > NOTE_WORDS:
+                errors.append(f'screenshot {src}: the note "{said}" has {count} words (max {NOTE_WORDS}, the bold lead not counted): shorten it')
+            if len(at) != 4 or not all(re.fullmatch(r"\d+(?:\.\d+)?", n) for n in at):
+                errors.append(f'screenshot {src}: the note "{said}" needs data-at="x y width height", in the picture\'s own pixels')
+                continue
+            x, y, w, h = map(float, at)
+            if size and (x + w > size[0] or y + h > size[1]):
+                errors.append(f'screenshot {src}: the frame of the note "{said}" leaves the picture, which is {size[0]}x{size[1]}')
     return errors
 
 
@@ -800,6 +846,8 @@ def cmd_check(a):
     warns += fact_kind_problems(body, kind)
     if kind == "prototype":
         errors += prototype_problems(body)
+    if kind in NOTED_KINDS:
+        errors += note_problems(body, path.parent)
     if kind == "roadmap":
         errors += roadmap_problems(body)
     if kind == "proof":
