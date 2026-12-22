@@ -5,6 +5,8 @@ in its skill.
 
 - **What is said to have changed visibly is shown, before and after**, as screenshots or
   recordings. The reader should see how it looks, not read about it.
+- **A spec shows no screens: no screenshot, recording or sketch of one.** It says what, and a picture of a
+  screen answers how. The look is settled on a prototype page, which the spec may link to.
 - **What is new is shown after only.** It has no before.
 - **Sources: the project's own recorder, else the author's own screenshots of the running
   product**, said in one line to be the author's own. Never the recordings of CI's tests: nothing

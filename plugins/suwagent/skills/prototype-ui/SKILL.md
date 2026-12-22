@@ -75,4 +75,4 @@ section 8).
 ## 6. After the pick
 
 Follow the hand-off step in authoring.md, naming the recommended variant in one sentence. The owner's pick (or a mix
-of two) goes into the work: the spec's pictures when there is a spec, then the build on the feature branch.
+of two) goes into the work: when there is a spec, what it settles becomes a criterion and the spec links to this page; then the build on the feature branch.
