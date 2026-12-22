@@ -16,7 +16,7 @@ tree when the branch has no commits of its own).
 ## Rules
 
 - **A separate reviewer.** Start the agent `suwagent:reviewer` (the Agent tool, `subagent_type`
-  `suwagent:reviewer`; a different model from the author when one is available) with the
+  `suwagent:reviewer`, no `model`: the agent file sets it) with the
   branch, merge request or range to read, the spec's slug and the path of the engineering rules,
   `${CLAUDE_PLUGIN_ROOT}/hooks/context/engineering.md`. Its rules (diff level only, evidence,
   severities, the tests of the touched criteria) are in `agents/reviewer.md`; do not restate them
