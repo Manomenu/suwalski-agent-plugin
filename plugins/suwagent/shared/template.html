@@ -257,20 +257,22 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); back
 .group::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 /* a screenshot with its notes on it: the script frames each li's data-at (x y width height, in the picture's own pixels) and draws the arrow */
 .noted { --pin: #f28c28; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 44px; align-items: start; align-content: start; }
-.noted.drawn { grid-template-columns: minmax(0, 1fr) 250px; }
+.noted.drawn { grid-template-columns: minmax(0, max-content) 250px; justify-content: center; }
+/* wider than the text where the window has room, so a wide screenshot stays readable beside its notes */
+section > .noted, section > .media-pair:has(.noted) { --wide: max(100%, min(1100px, 100vw - 48px)); width: var(--wide); margin-inline: calc((100% - var(--wide)) / 2); }
 .noted img { display: block; width: auto; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
 .noted ol { list-style: none; counter-reset: pin; margin: 0; padding: 0; position: relative; }
 .noted li { counter-increment: pin; border: 2px solid var(--pin); border-radius: 8px; background: var(--warn-soft); padding: 7px 11px; margin: 0 0 10px; font-size: .95rem; line-height: 1.35; }
 .noted.drawn li { position: absolute; left: 0; right: 0; margin: 0; }
 .noted li::before { content: counter(pin); color: var(--pin); font-weight: 700; margin-right: .5em; }
-.noted figcaption { grid-column: 1 / -1; }
+.noted figcaption { grid-column: 1 / -1; width: 0; min-width: 100%; }
 .noted > svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.noted > svg .frame, .noted > svg path { fill: none; stroke: var(--pin); stroke-width: 2.5; }
+.noted > svg .frame, .noted > svg path { fill: none; stroke: var(--pin); stroke-width: 2; }
 .noted > svg circle, .noted > svg polygon { fill: var(--pin); }
 .noted > svg text { fill: #1b1b1f; font: 700 13px var(--sans); text-anchor: middle; }
 .noted:not(.drawn) > svg path, .noted:not(.drawn) > svg polygon { display: none; }
 .media-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
-.media-pair:has(> .media:only-of-type) { grid-template-columns: minmax(0, 1fr); }
+.media-pair:has(> .media:only-of-type), .media-pair:has(.noted) { grid-template-columns: minmax(0, 1fr); }
 .media-pair .media { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 10px; min-width: 0; }
 .media-pair .media.before { border-top: 3px solid var(--bad); } .media-pair .media.after { border-top: 3px solid var(--ok); }
 .media-pair video, .media-pair img { display: block; width: 100%; height: auto; border-radius: 6px; }
@@ -554,6 +556,8 @@ const drawNotes = fig => {
   const items = [...list.children], wide = fig.clientWidth >= 640 && !fig.closest(".zoom.near");
   fig.querySelector(":scope > svg")?.remove();
   fig.classList.toggle("drawn", wide);
+  /* a tall picture in double density would fill the window: beside its notes it stays whole on the screen */
+  if (!fig.closest(".zoom")) img.style.width = wide ? Math.min(1, 620 / img.naturalHeight) * img.naturalWidth + "px" : "";
   const scale = img.clientWidth / img.naturalWidth;
   list.style.minHeight = "";
   if (!wide) items.forEach(li => { li.style.top = ""; });
@@ -565,14 +569,28 @@ const drawNotes = fig => {
     list.style.minHeight = limit + "px";
     for (let i = items.length - 1; i >= 0; i--) { tops[i] = Math.min(tops[i], limit - items[i].offsetHeight); limit = tops[i] - 10; items[i].style.top = tops[i] + "px"; }
   }
+  /* small pictures bring the frames together: each keeps to its half of the gap, and its number takes a free corner */
+  const apart = (a, b) => Math.max(a.x - b.x - b.w, b.x - a.x - a.w, a.y - b.y - b.h, b.y - a.y - a.h);
+  const holds = (a, b) => a.x <= b.x && a.y <= b.y && a.x + a.w >= b.x + b.w && a.y + a.h >= b.y + b.h;
+  const frames = at.map(a => {
+    const pad = Math.min(Math.max(2, Math.min(4, 6 * scale)), ...at.filter(b => b !== a && !holds(a, b) && !holds(b, a)).map(b => Math.max(-2, apart(a, b) / 2 - 1.5)));
+    return { x: a.x - pad, y: a.y - pad, w: Math.max(4, a.w + 2 * pad), h: Math.max(4, a.h + 2 * pad) };
+  });
+  const pins = [];
+  frames.forEach((f, i) => {
+    const out = 6, [l, t, r, b] = [f.x - out, f.y - out, f.x + f.w + out, f.y + f.h + out], corners = [[l, t], [l, b], [r, t], [r, b]];
+    const crowd = ([x, y]) => pins.filter(p => Math.hypot(p[0] - x, p[1] - y) < 21).length * 10
+      + frames.filter((o, j) => j !== i && !holds(o, f) && apart(o, { x, y, w: 0, h: 0 }) < 10).length;
+    pins.push(corners.reduce((best, corner) => crowd(corner) < crowd(best) ? corner : best));
+  });
   const edge = img.offsetLeft + img.clientWidth, svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("width", fig.clientWidth); svg.setAttribute("height", fig.clientHeight); svg.setAttribute("aria-hidden", "true");
   svg.innerHTML = at.map(({ x, y, w, h }, i) => {
     const tip = x + w + 6, mid = y + h / 2, from = list.offsetLeft, to = list.offsetTop + tops[i] + items[i].offsetHeight / 2;
-    return `<rect class="frame" x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${h + 8}" rx="7"/>
+    return `<rect class="frame" x="${frames[i].x}" y="${frames[i].y}" width="${frames[i].w}" height="${frames[i].h}" rx="${Math.min(7, frames[i].h / 3)}"/>
       <path d="M${tip + 8} ${mid} H${Math.max(edge, tip + 8)} C${edge + 24} ${mid} ${from - 24} ${to} ${from} ${to}"/>
       <polygon points="${tip},${mid} ${tip + 10},${mid - 5} ${tip + 10},${mid + 5}"/>
-      <circle cx="${x - 4}" cy="${y - 4}" r="10"/><text x="${x - 4}" y="${y + 0.5}">${i + 1}</text>`; }).join("");
+      <circle cx="${pins[i][0]}" cy="${pins[i][1]}" r="10"/><text x="${pins[i][0]}" y="${pins[i][1] + 4.5}">${i + 1}</text>`; }).join("");
   fig.append(svg);
 };
 document.querySelectorAll("figure.noted").forEach(fig => {
@@ -771,7 +789,7 @@ const openPicture = (picture, clickX, clickY) => {
   };
   const size = (near, atX = 0.5, atY = 0.5) => {
     box.classList.toggle("near", near);
-    const scale = whole() * (near ? 2.5 : 1);
+    const fit = whole(), scale = near ? Math.min(fit * 2.5, Math.max(fit * 1.5, 1.5)) : fit;
     img.style.width = width * scale + "px";
     if (list) drawNotes(fig);
     if (near) box.scrollTo(img.offsetLeft + atX * width * scale - box.clientWidth / 2, img.offsetTop + atY * height * scale - box.clientHeight / (list ? 3 : 2));

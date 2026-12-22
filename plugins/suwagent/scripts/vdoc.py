@@ -15,6 +15,7 @@
     vdoc.py refresh PATH                          give an older page the current template's CSS and JS, content kept
     vdoc.py ids SPEC [--feature F]                give each acceptance criterion of a spec its id AC-F-<n>, never reused
     vdoc.py criteria --config criteria.json [ID]  trace each criterion of a project's specs to the guardrails naming its id
+    vdoc.py crop IN.png OUT.png "X Y W H"   keep one part of a picture, for notes that stay readable
     vdoc.py shot URL|PATH OUT.png [--size WxH]    screenshot a page with an installed headless browser
          [--only ID] [--theme T] [--scale N] [--crop]   one section of a suwagent page, themed, sharp, trimmed
     vdoc.py render PATH [OUTDIR] [--picture]      every <section id> of a page as <id>-light.png and <id>-dark.png
@@ -110,6 +111,8 @@ NOTED_KINDS = ("proof", "prototype", "recap", "plan")
 FIGURE_RE = re.compile(r"<figure\b([^>]*)>(.*?)</figure>", re.S)
 PICTURE_RE = re.compile(r"<img\b[^>]*>")
 NOTES, NOTE_WORDS = (1, 6), 12
+# A phone shows a picture 368 px wide; a line of text there is readable from about 14 px, and sharp from about 600 pixels across.
+PHONE_WIDTH, READABLE, SHARP = 368, 14, 600
 PROOF_LIMITS = {"items": 3, "words": 60, "sentences": 2, "page_words": 250}
 # Evidence is looked at, not read, so the light rule does not count it: tables, steps lists, figures (media pairs, shots).
 EVIDENCE_RE = re.compile(r'<table\b.*?</table>|<ol\b[^>]*\bclass="[^"]*\bsteps\b[^"]*"[^>]*>.*?</ol>|<figure\b.*?</figure>', re.S)
@@ -540,7 +543,10 @@ def note_problems(body, page_dir):
             continue
         if not NOTES[0] <= len(items) <= NOTES[1]:
             errors.append(f"screenshot {src} has {len(items)} notes (wanted {NOTES[0]}-{NOTES[1]}): keep what matters, or show a smaller part of the screen")
-        size = png_size(page_dir / src)
+        size, frames = png_size(page_dir / src), []
+        if size and size[0] < SHARP:
+            errors.append(f"screenshot {src} is {size[0]} px wide, too few to be sharp (at least {SHARP}): shoot it again in double density"
+                          " (vdoc.py shot does; elsewhere deviceScaleFactor: 2), never stretch it")
         for raw, text in items:
             said, at = plain(text), attrs(raw).get("data-at", "").split()
             count = words(re.sub(r"^\s*<b>.*?</b>", "", text, flags=re.S))
@@ -550,6 +556,14 @@ def note_problems(body, page_dir):
                 errors.append(f'screenshot {src}: the note "{said}" needs data-at="x y width height", in the picture\'s own pixels')
                 continue
             x, y, w, h = map(float, at)
+            if size and h * PHONE_WIDTH / max(size[0], PHONE_WIDTH) < READABLE:
+                errors.append(f'screenshot {src}: what the note "{said}" is about is only {h * PHONE_WIDTH / max(size[0], PHONE_WIDTH):.0f} px high on a phone (at least'
+                              f' {READABLE}): keep only the part of the screen the notes are about (vdoc.py crop), or frame the larger part it belongs to')
+            for name, a, b, c, d in frames:
+                nested = (x <= a and y <= b and x + w >= a + c and y + h >= b + d) or (a <= x and b <= y and a + c >= x + w and b + d >= y + h)
+                if not nested and x < a + c and a < x + w and y < b + d and b < y + h:
+                    errors.append(f'screenshot {src}: the frames of the notes "{name}" and "{said}" cover each other: measure them again, or join the two notes')
+            frames.append((said, x, y, w, h))
             if size and (x + w > size[0] or y + h > size[1]):
                 errors.append(f'screenshot {src}: the frame of the note "{said}" leaves the picture, which is {size[0]}x{size[1]}')
     return errors
@@ -604,7 +618,8 @@ LAYOUT_JS = """
     if (n.nodeType === 3) { const range = document.createRange(); range.selectNodeContents(n); r = range.getBoundingClientRect(); }
     else r = n.getBoundingClientRect();
     if (!r.width && !r.height) continue;
-    const box = boxOf(n);
+    const widened = n.nodeType === 1 && n.matches("section > .noted, section > .media-pair:has(.noted)");
+    const box = widened ? document.body : boxOf(n);
     if (!box) continue;
     const bs = getComputedStyle(box);
     const scrolls = ["auto", "scroll"].includes(bs.overflowX) && !box.matches("[popover], dialog");
@@ -637,8 +652,9 @@ LAYOUT_SHOWN = 5
 
 
 def layout_state():
-    """Where the shared layout browser says which port it listens on: one per user, in the system's temp folder."""
-    return Path(tempfile.gettempdir()) / f"vdoc-layout-{getpass.getuser()}.json"
+    """Where the shared layout browser says which port it listens on: one per user and version of
+    the check, in the system's temp folder, so a changed check never gets the answer of the old one."""
+    return Path(tempfile.gettempdir()) / f"vdoc-layout-{getpass.getuser()}-{zlib.crc32(LAYOUT_JS.encode())}.json"
 
 
 def cmd_layout_browser(a):
@@ -769,7 +785,8 @@ def layout_problems(path):
     Every element and every piece of text is measured against the box it sits in, with each <details> and popover
     open. A box that scrolls sideways is fine (the reader scrolls a wide table), but nobody scrolls a popover or a
     dialog sideways; an absolutely placed element (a popover, a badge) is measured only against its own content,
-    never against where it hangs. No browser is a warning, not an error: the machine lacks it, the page is not wrong,
+    never against where it hangs. A screenshot with notes is wider than the text on purpose, so it is measured
+    against the window. No browser is a warning, not an error: the machine lacks it, the page is not wrong,
     and a page check must not hold a turn open that nothing can fix."""
     if not installed_browser():
         return [], ["layout not checked: no headless browser (Chrome, Chromium, Edge or Firefox) is installed; install one"
@@ -1042,6 +1059,15 @@ def png_crop(path, pad):
     return used[-1] < h - 1
 
 
+def cmd_crop(a):
+    w, h, rows = png_read(Path(a.source))
+    x, y, width, height = (int(n) for n in a.part.split())
+    if width < 1 or height < 1 or x < 0 or y < 0 or x + width > w or y + height > h:
+        sys.exit(f"the part {a.part} leaves the picture, which is {w}x{h}")
+    png_write(Path(a.out), width, [bytes(row[4 * x:4 * (x + width)]) for row in rows[y:y + height]])
+    print(f"{a.out} ({width}x{height})")
+
+
 def page_url(target, only=None, theme=None, scale=1):
     """The target as a URL. suwagent pages read these hash parameters (see template.html)."""
     url = target if "://" in target else Path(target).resolve().as_uri()
@@ -1049,7 +1075,7 @@ def page_url(target, only=None, theme=None, scale=1):
     return url + ("#" + "&".join(params) if params else "")
 
 
-def shoot(url, out, w, h, browser=None, wait=3):
+def shoot(url, out, w, h, browser=None, wait=3, scale=1):
     out = Path(out).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     kind, exe = find_browser(browser)
@@ -1057,11 +1083,11 @@ def shoot(url, out, w, h, browser=None, wait=3):
         if kind == "chrome":
             # --screenshot writes screenshot.png into the working directory (Chrome Headless CLI reference).
             cmd = [exe, "--headless", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={tmp}/profile",
-                   f"--window-size={w},{h}", f"--virtual-time-budget={wait * 1000}", "--screenshot", url]
+                   f"--window-size={w},{h}", f"--force-device-scale-factor={scale}", f"--virtual-time-budget={wait * 1000}", "--screenshot", url]
             made = Path(tmp) / "screenshot.png"
         else:
             # A fresh profile, so it runs next to the user's open Firefox.
-            cmd = [exe, "--headless", "--profile", f"{tmp}/profile", f"--window-size={w},{h}", "--screenshot", str(out), url]
+            cmd = [exe, "--headless", "--profile", f"{tmp}/profile", f"--window-size={w * scale},{h * scale}", "--screenshot", str(out), url]
             (Path(tmp) / "profile").mkdir()
             made = out
         try:
@@ -1077,7 +1103,8 @@ def shoot(url, out, w, h, browser=None, wait=3):
 
 def shot_one(a, target, out, only=None, theme=None):
     w, h = (int(x) for x in a.size.lower().split("x"))
-    name = shoot(page_url(target, only, theme, a.scale), out, w * a.scale, h * a.scale, a.browser, a.wait)
+    zoomed = find_browser(a.browser)[0] != "chrome"
+    name = shoot(page_url(target, only, theme, a.scale if zoomed else 1), out, w, h, a.browser, a.wait, a.scale)
     fits = png_crop(out, 8 * a.scale) if a.crop else True
     print(f"{out} ({w}x{h} at {a.scale}x, {name})")
     if not fits:
@@ -1085,8 +1112,8 @@ def shot_one(a, target, out, only=None, theme=None):
 
 
 def cmd_shot(a):
-    if (a.only or a.theme or a.scale != 1) and "://" in a.target and not a.target.startswith("file:"):
-        print("note: --only, --theme and --scale work only on suwagent pages (vdoc.py new); other sites ignore them")
+    if (a.only or a.theme) and "://" in a.target and not a.target.startswith("file:"):
+        print("note: --only and --theme work only on suwagent pages (vdoc.py new); other sites ignore them")
     for theme in ("light", "dark") if a.theme == "both" else (a.theme,):
         out = a.out if a.theme != "both" else f"{a.out.removesuffix('.png')}-{theme}.png"
         shot_one(a, a.target, out, a.only, theme)
@@ -1405,10 +1432,15 @@ def main():
     rd.add_argument("--picture", action="store_true", help="print a light/dark <picture> snippet for each section, for a README")
     rd.set_defaults(fn=cmd_render, crop=True)
     for s in (sh, rd):
-        s.add_argument("--scale", type=int, default=1 if s is sh else 2, help="pixel density; 2 for sharp pictures")
+        s.add_argument("--scale", type=int, default=2, help="pixel density; 2 for sharp pictures")
         s.add_argument("--browser", choices=("chrome", "firefox"), help="default: the first one found, Chrome-family first")
         s.add_argument("--wait", type=int, default=3, help="seconds of page time for scripts to render (Chrome)")
     sh.set_defaults(fn=cmd_shot)
+    cr = sub.add_parser("crop")
+    cr.add_argument("source", help="a PNG")
+    cr.add_argument("out", help="the PNG to write; may be the same file")
+    cr.add_argument("part", help='"x y width height" of the part to keep, in the picture\'s own pixels')
+    cr.set_defaults(fn=cmd_crop)
     dg = sub.add_parser("diagrams")
     dg.add_argument("path")
     dg.add_argument("--browser", choices=("chrome", "firefox"), help="default: the first one found, Chrome-family first")

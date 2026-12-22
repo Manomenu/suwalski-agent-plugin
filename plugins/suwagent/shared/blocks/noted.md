@@ -17,8 +17,10 @@ notes stand under it in the page's text size.
 
 - `data-at` is `x y width height` of the thing, in the picture's own pixels, read from the picture or measured in the
   browser that shot it (times its scale). Look at the page after: every frame sits on what its note is about.
-- In a wide window the arrows come from the right edge of the picture. One that would cross out a button on its way means
-  the wrong crop: make the frame reach past that button, or shoot a smaller part of the screen.
+- An arrow comes from the right edge of the picture. When it would cross out a button, make the frame reach past that button.
+- Show the part of the screen the notes are about, not the whole window: `vdoc.py crop <in> <out> "x y w h"`. `check` refuses
+  a note about something under 14 px high on a phone, a picture under 600 px wide (blurred) and frames that cover each
+  other (one may lie inside another). A before/after pair with notes stands one under the other.
 - One to six notes, in the order they are met, each at most 12 words after its bold lead, in the reader's words: how it
   works, who does it (the user, the code or an AI model) and why, as far as the picture does not say it. An icon gets
   its meaning said.

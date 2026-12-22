@@ -7,11 +7,11 @@ import unittest
 from pathlib import Path
 
 from test_kinds import ROLE_RE, new_page, vdoc
+from test_noted import png
 
-PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
-                    "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082")
+PNG = png(800, 500)
 
-NOTE = '<ol><li data-at="0 0 1 1"><b>New:</b> what differs.</li></ol>'
+NOTE = '<ol><li data-at="0 0 100 40"><b>New:</b> what differs.</li></ol>'
 
 
 def variant(letter, picture=True, sketch=False):

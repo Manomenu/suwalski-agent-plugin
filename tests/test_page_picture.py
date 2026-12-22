@@ -24,16 +24,16 @@ WALK = """<script type="module">
 
 @BROWSER
 class PagePicture(unittest.TestCase):
-    def walk(self, size):
+    def walk(self, size, picture=SVG):
         head, tail = TEMPLATE.read_text(encoding="utf-8").replace(
-            "<!-- CONTENT START -->\n", f"<!-- CONTENT START -->\n<section><h2>Look</h2>{noted([GOOD], src=SVG)}</section>").rsplit("</body>", 1)
+            "<!-- CONTENT START -->\n", f"<!-- CONTENT START -->\n<section><h2>Look</h2>{noted([GOOD], src=picture)}</section>").rsplit("</body>", 1)
         answer, name = vdoc_module.browser_answer({"/": ("text/html; charset=utf-8", (head + WALK + "</body>" + tail).encode())}.get, "the picture", size=size, timeout=30)
         self.assertIsNotNone(answer, f"{name} answered nothing")
         self.assertEqual([None, None], answer[2:], "Escape and the button close it")
         return answer[:2]
 
-    def test_on_a_laptop_the_whole_picture_opens_larger_and_a_click_goes_near(self):
-        whole, near = self.walk((1280, 800))
+    def test_on_a_laptop_a_small_picture_opens_whole_and_larger_and_a_click_goes_near(self):
+        whole, near = self.walk((1280, 800), SVG.replace("800", "450").replace("500", "280"))
         self.assertEqual({"near": False, "larger": True, "frames": 1, "notes": True, "cut": False}, whole)
         self.assertEqual({"near": True, "larger": True, "frames": 1, "notes": True, "cut": True}, near)
 

@@ -23,10 +23,10 @@ GOOD = ("10 10 200 40", "<b>New:</b> you press it, the code saves the list.")
 
 
 class NotedCheck(unittest.TestCase):
-    def check(self, figure, kind="plan"):
+    def check(self, figure, kind="plan", size=(800, 500)):
         root, page, _ = new_page(kind)
         (page.parent / "img").mkdir()
-        (page.parent / "img" / "a.png").write_bytes(png(800, 500))
+        (page.parent / "img" / "a.png").write_bytes(png(*size))
         text = page.read_text(encoding="utf-8")
         page.write_text(re.sub(r"(<!-- CONTENT START -->).*?(<!-- CONTENT END -->)",
                                lambda m: f"{m[1]}<section><h2>Look</h2>{figure}</section>{m[2]}", text, flags=re.S), encoding="utf-8")
@@ -51,11 +51,25 @@ class NotedCheck(unittest.TestCase):
             "has 7 notes (wanted 1-6)": [GOOD] * 7,
             "has 13 words (max 12": [("0 0 9 9", "<b>New:</b> " + "word " * 13)],
             'needs data-at="x y width height"': [("10 10", "Short.")],
+            "cover each other": [("10 10 200 40", "One."), ("10 40 200 40", "Two.")],
+            "px high on a phone (at least 14)": [("10 10 200 25", "Too small.")],
             "leaves the picture, which is 800x500": [("700 10 200 40", "Short.")],
         }
         for message, notes in cases.items():
             with self.subTest(message=message):
                 self.assertIn(message, self.check(noted(notes)))
+
+    def test_a_picture_with_too_few_pixels_is_refused(self):
+        self.assertIn("is 400 px wide, too few to be sharp", self.check(noted([("10 10 200 40", "Short.")]), size=(400, 300)))
+
+    def test_crop_keeps_the_named_part(self):
+        root, page, _ = new_page("plan")
+        whole = page.parent / "whole.png"
+        vdoc_module.png_write(whole, 6, [b"".join(bytes([x, y, 0, 255]) for x in range(6)) for y in range(4)])
+        self.assertEqual(0, vdoc("crop", str(whole), str(whole), "2 1 3 2", cwd=root).returncode)
+        w, h, rows = vdoc_module.png_read(whole)
+        self.assertEqual((3, 2, bytes([2, 1, 0])), (w, h, bytes(rows[0][:3])))
+        self.assertNotEqual(0, vdoc("crop", str(whole), str(whole), "2 1 3 2", cwd=root).returncode)
 
 
 SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect width='800' height='500' fill='gray'/%3E%3C/svg%3E"
@@ -86,9 +100,30 @@ class NotedDrawing(unittest.TestCase):
         self.assertTrue(alone["drawn"] and alone["beside"], alone)
         self.assertTrue(late["drawn"] and late["beside"], late)
 
-    def test_a_phone_or_a_narrow_column_puts_them_under_it(self):
+    def test_a_phone_puts_them_under_it(self):
         self.assertTrue(all(f["under"] and not f["drawn"] for f in self.draw((500, 900))))
-        self.assertTrue(self.draw((1280, 900))[1]["under"])
+
+    def test_neighbours_on_a_wide_screenshot_stay_apart_and_readable_in_a_pair_and_on_a_phone(self):
+        notes = [("20 480 480 30", "One."), ("20 514 480 90", "Two."), ("30 620 160 40", "Three."), ("540 180 400 300", "Four.")]
+        wide = SVG.replace("800", "960").replace("500", "760")
+        pair = f'<div class="media-pair">{noted(notes, "media before noted", wide)}{noted(notes, "media after noted", wide)}</div>'
+        script = """<script type="module">
+          await new Promise(r => setTimeout(r, 500));
+          const fig = document.querySelector(".after"), box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+          fetch("/done", { method: "POST", body: JSON.stringify({ frames: [...fig.querySelectorAll("rect")].map(box), pins: [...fig.querySelectorAll("circle")].map(box),
+            scale: fig.querySelector("img").clientWidth / 960, sideways: document.documentElement.scrollWidth > innerWidth }) });
+        </script>"""
+        for size, least in (((1280, 900), .6), ((500, 900), 0)):
+            head, tail = TEMPLATE.read_text(encoding="utf-8").replace("<!-- CONTENT START -->\n", f"<!-- CONTENT START -->\n<section>{pair}</section>").rsplit("</body>", 1)
+            answer, _ = vdoc_module.browser_answer({"/": ("text/html; charset=utf-8", (head + script + "</body>" + tail).encode())}.get, "the notes", size=size, timeout=30)
+            for kind in ("frames", "pins"):
+                boxes = answer[kind]
+                self.assertEqual(4, len(boxes))
+                for i, a in enumerate(boxes):
+                    for b in boxes[:i]:
+                        self.assertFalse(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3], (size, kind, a, b))
+            self.assertGreaterEqual(answer["scale"], least)
+            self.assertFalse(answer["sideways"])
 
 
 if __name__ == "__main__":

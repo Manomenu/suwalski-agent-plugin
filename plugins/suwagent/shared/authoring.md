@@ -63,8 +63,8 @@ The helper is `${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py` (Python 3, standard librar
    It uses a headless Chrome, Chromium, Edge or Firefox that is installed (`--browser` picks
    one) and also takes a local `.html` path, which is how you look at your own
    page. A screen that needs a login, a click or a filled form first: take it with this
-   session's browser tool (Claude in Chrome, the built-in browser, Playwright) and save the
-   PNG to the same place. Never shoot screens with real customer data or secrets for a page
+   session's browser tool (Claude in Chrome, the built-in browser, Playwright), in double
+   density where it can (`deviceScaleFactor: 2`), and save the PNG to the same place. Never shoot screens with real customer data or secrets for a page
    that gets published; use test data, or keep the page `local`.
 3. **Check it**, and fix every ERROR. A spec numbers its acceptance criteria first with
    `vdoc.py ids <spec>`; a page with Mermaid diagrams draws them first with `vdoc.py diagrams <page>`
@@ -141,7 +141,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py" render docs/visual/board/readme.
 - Pictures are rendered with Firefox or Chrome.
 
 `vdoc.py shot` takes the same options for any suwagent page: `--only <id or data-role>`
-shoots one section of a page (`--only acceptance`, `--only done`), `--theme light|dark|both`, `--scale 2`, `--crop`.
+shoots one section of a page (`--only acceptance`, `--only done`), `--theme light|dark|both`, `--scale`, `--crop`.
 
 ## Older pages
 
