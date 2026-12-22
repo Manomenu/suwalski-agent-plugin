@@ -12,7 +12,7 @@ WALK = """<script type="module">
   const video = document.querySelector("video"), out = [];
   const state = () => out.push({ video: box(video), window: [0, 0, document.documentElement.clientWidth, innerHeight],
     top: document.elementFromPoint(innerWidth / 2, innerHeight - 5) === video, close: document.querySelectorAll(".video-close").length,
-    bar: getComputedStyle(document.querySelector(".feedback-bar")).position, open: document.querySelectorAll(".video-open").length });
+    bar: getComputedStyle(document.querySelector(".feedback-bar")).position, cut: [...document.querySelectorAll(".feedback-bar button")].filter(b => b.getBoundingClientRect().right > document.documentElement.clientWidth).length, open: document.querySelectorAll(".video-open").length });
   state();
   for (const step of [STEPS]) { step(); await new Promise(r => setTimeout(r, 100)); state(); }
   fetch("/done", { method: "POST", body: JSON.stringify(out) });
@@ -20,7 +20,7 @@ WALK = """<script type="module">
 OPEN = "() => document.querySelector('.video-open').click()"
 CLOSE = "() => document.querySelector('.video-close').click()"
 ESCAPE = "() => dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))"
-SIDEWAYS, DESK = (900, 400), (1280, 900)
+SIDEWAYS, NARROW, DESK = (900, 400), (500, 900), (1280, 900)
 
 
 @BROWSER
@@ -48,6 +48,9 @@ class PageVideo(unittest.TestCase):
     def test_the_feedback_bar_leaves_a_phone_on_its_side_its_height(self):
         self.assertEqual("static", self.walk(SIDEWAYS)[0]["bar"])
         self.assertEqual("fixed", self.walk(DESK)[0]["bar"])
+
+    def test_a_narrow_window_cuts_no_button_of_the_feedback_bar(self):
+        self.assertEqual(0, self.walk(NARROW)[0]["cut"])
 
 
 if __name__ == "__main__":

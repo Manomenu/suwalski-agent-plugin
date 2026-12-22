@@ -435,6 +435,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
 .copy-fallback { position: fixed; inset: 10% 10%; z-index: 30; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
 .copy-fallback textarea { flex: 1; font-family: var(--mono); }
 @media (max-width: 760px) { .feedback-bar .inner { padding: 8px 16px; grid-template-columns: auto 1fr auto auto; grid-template-areas: "verdict copy clear theme" "text text text text"; } .feedback-bar .copy { justify-self: end; } }
+@media (max-width: 660px) { .feedback-bar .inner { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "verdict verdict verdict" "copy clear theme" "text text text"; } .feedback-bar .copy { justify-self: stretch; } }
 /* a phone on its side: the bar would take half the height, so it waits at the end of the page */
 @media (max-height: 500px) and (min-width: 600px) { .feedback-bar { position: static; box-shadow: none; } .layout { padding-bottom: 32px; } }
 @media print { .feedback-bar, .video-open, .sec-comment-btn, .ac-explain { display: none !important; } main > section { break-inside: avoid-page; box-shadow: none; } }
