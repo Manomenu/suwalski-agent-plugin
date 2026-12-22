@@ -141,7 +141,7 @@ class ProofKind(ProofPage, unittest.TestCase):
     def test_check_does_not_limit_the_evidence_in_the_result(self):
         many = ("<p>Jeden.</p><table><tr><td>" + "cell " * 200 + "</td></tr></table><p>Dwa.</p><table><tr><td>b</td></tr></table>"
                 '<p>Trzy.</p><ol class="steps"><li><p>a</p></li><li><p>b</p></li><li><p>c</p></li><li><p>d</p></li></ol>'
-                '<p>Cztery.</p><div class="media-pair"><figure class="media after"><img src="x.png"><figcaption>' + "word " * 100 + "</figcaption></figure></div>")
+                '<p>Cztery.</p><div class="media-pair"><figure class="media after"><img data-plain="a page of text" src="x.png"><figcaption>' + "word " * 100 + "</figcaption></figure></div>")
         (self.page.parent / "x.png").write_bytes(b"x")
         checked = self.check(star(result(many.replace('src="x.png"', 'src="img/x.png"'))))
         self.assertNotIn("WARN", checked.stdout.replace("ERROR image img/x.png", ""))

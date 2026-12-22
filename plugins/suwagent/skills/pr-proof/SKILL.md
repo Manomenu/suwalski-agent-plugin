@@ -78,7 +78,8 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
 5. `result`: first the verdict on the goal and the facts (`goal-first.md`); a broken fact goes into
    `remaining` too. Then the evidence, by kind of change; each piece is opened by one short sentence saying what it shows:
    - UI: a before/after (`blocks/before-after.md`) per screen that changed (screenshot, and a
-     recording that walks it);
+     recording that walks it). The notes on the picture (`blocks/noted.md`) say it: "Nowe:" and "Zmiana:" on the
+     after, what was wrong or is gone on the before, so the list in `action` stays short;
    - behaviour: one real interaction as `steps` (`blocks/steps.md`), the same steps before and
      after, and the before/after of its video;
    - a model's behaviour (a prompt, an agent, a writer): a `table` (`blocks/table.md`) of the evaluation before and
@@ -105,6 +106,10 @@ rerunning the tests: the tests already ran once, in CI.
 
 - **Handed-over recordings win.** When the caller names folders with the after and the before
   recordings, use exactly those and record nothing yourself.
+- **The `suwagent:recorder` agent makes them**: you choose what to show and write the notes, and it gets all the scenes of
+  the page in one brief, before and after. Look at what it returns before you use it.
+- **Every recording of typical use carries its notes** (`show-it.md`): the recorder's note step before each click on
+  something new or changed.
 - **After**: the recorder run on the product of the branch. **Before**: the same blocks on the product
   of `master`'s head (a worktree of it). Something new has no before.
 - Run the product as AGENTS.md says first; the recorder's `--help` says what it needs. Say in one line

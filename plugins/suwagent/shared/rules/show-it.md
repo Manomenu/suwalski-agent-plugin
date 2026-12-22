@@ -11,6 +11,13 @@ in its skill.
 - **Sources: the project's own recorder, else the author's own screenshots of the running
   product**, said in one line to be the author's own. Never the recordings of CI's tests: nothing
   can be seen in them.
+- **What a screenshot shows is explained on it, not beside it.** Each one is a `blocks/noted.md`: frames, arrows and short
+  notes on the picture, and the text around it does not repeat them. The reader sees at once what is meant and
+  where. A picture that needs no notes says why (`vdoc.py check` refuses one with neither).
+- **A recording explains itself too: it stops before each click that matters and shows a note with an arrow**, long
+  enough to read, saying how the thing works, who does it and why. The notes are part of the video, so they are there
+  on every player and phone. The project's recorder draws them; one without that step gets it before its recordings
+  are shown.
 - **A recording only where something moves; a still state is a screenshot.** A video of one
   screen makes the reader wait for nothing (`vdoc.py check` refuses a recording in which nothing
   changes once it has loaded).

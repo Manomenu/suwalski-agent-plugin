@@ -11,14 +11,15 @@ shows one at a time, "after" first. With only the `after` side it takes the full
     <video controls preload="metadata" src="media/2026-10-25-export-csv/before.webm"></video>
     <figcaption>Przed: przycisk nic nie robi</figcaption>
   </figure>
-  <figure class="media after">
+  <figure class="media after noted">
     <img src="img/2026-10-25-export-csv-after.png" alt="Lista raportów z przyciskiem Eksportuj CSV">
+    <ol><li data-at="612 24 150 36"><b>Nowe:</b> pobierasz listę jako CSV.</li></ol>
     <figcaption>Po: plik CSV pobiera się od razu</figcaption>
   </figure>
 </div>
 ```
 
-- The frame is fixed, the content is not. A side holds one of: a screenshot (`<img>`), a recording
+- The frame is fixed, the content is not. A side holds one of: a screenshot with its notes (`noted.md`), a recording
   (`<video controls preload="metadata">`), a sequence (`seq.md`), a sketch (`wireframe.md`, said to
   be a sketch), a console (`terminal.md`, only for a command-line product)
   or a short text example (a `<p>` or a small `<table>`: an input and what came out).

@@ -255,6 +255,20 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); back
 @media (max-width: 700px) { .cards, .settings { --cols: auto-fit !important; } }
 .group { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; font-weight: 700; }
 .group::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+/* a screenshot with its notes on it: the script frames each li's data-at (x y width height, in the picture's own pixels) and draws the arrow */
+.noted { --pin: #f28c28; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 44px; align-items: start; }
+.noted.drawn { grid-template-columns: minmax(0, 1fr) 250px; }
+.noted img { display: block; width: auto; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+.noted ol { list-style: none; counter-reset: pin; margin: 0; padding: 0; position: relative; }
+.noted li { counter-increment: pin; border: 2px solid var(--pin); border-radius: 8px; background: var(--warn-soft); padding: 7px 11px; margin: 0 0 10px; font-size: .95rem; line-height: 1.35; }
+.noted.drawn li { position: absolute; left: 0; right: 0; margin: 0; }
+.noted li::before { content: counter(pin); color: var(--pin); font-weight: 700; margin-right: .5em; }
+.noted figcaption { grid-column: 1 / -1; }
+.noted > svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.noted > svg .frame, .noted > svg path { fill: none; stroke: var(--pin); stroke-width: 2.5; }
+.noted > svg circle, .noted > svg polygon { fill: var(--pin); }
+.noted > svg text { fill: #1b1b1f; font: 700 13px var(--sans); text-anchor: middle; }
+.noted:not(.drawn) > svg path, .noted:not(.drawn) > svg polygon { display: none; }
 .media-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
 .media-pair:has(> .media:only-of-type) { grid-template-columns: minmax(0, 1fr); }
 .media-pair .media { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 10px; min-width: 0; }
@@ -523,6 +537,38 @@ const parseNotes = node => { try { return JSON.parse(node.dataset.notes || "[]")
 const inRange = (n, spec) => String(spec).split(",").some(part => { const [a, b] = part.split("-").map(Number); return b ? n >= a && n <= b : n === a; });
 const extLang = { js: "javascript", mjs: "javascript", cjs: "javascript", jsx: "javascript", ts: "typescript", tsx: "typescript", py: "python", rb: "ruby", rs: "rust", go: "go", java: "java", kt: "kotlin", cs: "csharp", cpp: "cpp", cc: "cpp", c: "c", h: "c", hpp: "cpp", php: "php", swift: "swift", sh: "bash", bash: "bash", zsh: "bash", yml: "yaml", yaml: "yaml", json: "json", toml: "ini", ini: "ini", md: "markdown", html: "xml", xml: "xml", vue: "xml", svelte: "xml", css: "css", scss: "scss", sql: "sql", dockerfile: "dockerfile", tf: "hcl", lua: "lua", dart: "dart" };
 const langOf = (file, explicit) => explicit || extLang[(file || "").split(".").pop().toLowerCase()] || "";
+/* notes drawn on a screenshot (blocks/noted.md): beside it with arrows where the figure is wide enough, else under it by number */
+const drawNotes = fig => {
+  const img = fig.querySelector("img"), list = fig.querySelector("ol");
+  if (!img || !list || !img.naturalWidth || !fig.clientWidth) return;
+  const items = [...list.children], wide = fig.clientWidth >= 640;
+  fig.querySelector(":scope > svg")?.remove();
+  fig.classList.toggle("drawn", wide);
+  const scale = img.clientWidth / img.naturalWidth;
+  list.style.minHeight = "";
+  if (!wide) items.forEach(li => { li.style.top = ""; });
+  const at = items.map(li => { const [x, y, w, h] = li.dataset.at.split(" ").map(n => n * scale); return { x: img.offsetLeft + x, y: img.offsetTop + y, w, h }; });
+  let end = 0;
+  const tops = items.map((li, i) => { const top = Math.max(end, at[i].y + at[i].h / 2 - li.offsetHeight / 2); end = top + li.offsetHeight + 10; return top; });
+  if (wide) {
+    let limit = Math.max(img.clientHeight, items.reduce((sum, li) => sum + li.offsetHeight + 10, -10));
+    list.style.minHeight = limit + "px";
+    for (let i = items.length - 1; i >= 0; i--) { tops[i] = Math.min(tops[i], limit - items[i].offsetHeight); limit = tops[i] - 10; items[i].style.top = tops[i] + "px"; }
+  }
+  const edge = img.offsetLeft + img.clientWidth, svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", fig.clientWidth); svg.setAttribute("height", fig.clientHeight); svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = at.map(({ x, y, w, h }, i) => {
+    const tip = x + w + 6, mid = y + h / 2, from = list.offsetLeft, to = list.offsetTop + tops[i] + items[i].offsetHeight / 2;
+    return `<rect class="frame" x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${h + 8}" rx="7"/>
+      <path d="M${tip + 8} ${mid} H${Math.max(edge, tip + 8)} C${edge + 24} ${mid} ${from - 24} ${to} ${from} ${to}"/>
+      <polygon points="${tip},${mid} ${tip + 10},${mid - 5} ${tip + 10},${mid + 5}"/>
+      <circle cx="${x - 4}" cy="${y - 4}" r="10"/><text x="${x - 4}" y="${y + 0.5}">${i + 1}</text>`; }).join("");
+  fig.append(svg);
+};
+document.querySelectorAll("figure.noted").forEach(fig => {
+  new ResizeObserver(() => drawNotes(fig)).observe(fig);
+  fig.querySelector("img").addEventListener("load", () => drawNotes(fig));
+});
 const annoHTML = (n, i) => `<div class="anno"><span class="pin">${i + 1}</span><div>${n.label ? `<b>${esc(n.label)}</b> — ` : ""}${n.html || esc(n.note || "")}</div></div>`;
 const codeCell = (text, lng) => `<td class="cx" data-lang="${lng}">${esc(text) || " "}</td>`;
 

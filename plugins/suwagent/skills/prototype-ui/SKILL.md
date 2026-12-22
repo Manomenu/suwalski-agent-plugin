@@ -54,7 +54,8 @@ goal best as the recommended one.
 Every variant and the current screen are shot with the same data, width and theme, so they compare at a glance: the
 project's own screenshot tool when its frame fits the screen, otherwise
 `vdoc.py shot <url> <png> --size <width>x<height>` with the width the screen really has and a height that fits it
-(no `--crop` on an app's screen). A variant whose idea is a movement or a click gets a short recording from the
+(no `--crop` on an app's screen). The `suwagent:recorder` agent shoots them all in one brief, from the addresses and
+the notes you give it; look at what it returns. A variant whose idea is a movement or a click gets a short recording from the
 project's recorder.
 
 ## 5. The page
@@ -65,7 +66,8 @@ skeleton's placeholders:
 1. **Header**: the question as the title ("Oś czasu wątku: która wersja?"), the state marks.
 2. `goal`, titled "Cel i fakty": the goal, the facts and what was removed (`goal-first.md`), then the screen
    now and one line saying which data is shown.
-3. `variants`: three to five figures of `blocks/variant.md`, the recommended one first.
+3. `variants`: three to five figures of `blocks/variant.md`, the recommended one first. The notes on each picture
+   (`blocks/noted.md`) show where it differs from the screen of today; above it stay only the name and the idea in one sentence.
 4. `pick`: one question with one radio per variant, the recommended one marked.
 5. The last line: what can be asked for (another variant, a mix, the dark theme, the narrow width).
 

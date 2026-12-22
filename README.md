@@ -225,6 +225,7 @@ Some of the working agreement is code, not a request to the model. Two hooks, a 
 | `merge-watch.py`, started by the agent after `gh pr merge --auto` | Watches the pull request until GitHub merged it. A conflict, a red check, auto-merge turned off, or ten minutes with nothing running and no merge end it with one line saying what stops the merge and the fix, so the agent fixes it and watches again instead of leaving it to wait unseen. A branch only behind its base is updated and the watch goes on. |
 | `stop-visual-check.py`, Stop | A page in `docs/visual/<kind>/` that is new or changed and fails `vdoc.py check` does not end the turn: the problems and the fix go back to the agent, once per stop. Nothing happens outside a git repository or when no page changed. |
 | `reviewer` agent | The subagent of `agent-review` has an allowlist of tools without Edit, Write and NotebookEdit. It can only report. |
+| `recorder` agent | Makes all the screenshots and recordings of a page in one go on a cheaper model; the main model chooses what to show and writes the notes. |
 | Tests of this repository | A rule stated in two plugin files, and a README that names a skill that is gone, misses one or counts wrong, fail the build. |
 
 **Review to guard.** Every `agent-review` finding names the `guard` that would have caught it before
@@ -328,6 +329,7 @@ plugins/suwagent/
   skills/prototype-ui/              real looks of a screen to pick from
   skills/interactive-annotated-prototype/   a clickable prototype with notes to turn on and off
   agents/reviewer.md                the subagent of agent-review (it cannot edit)
+  agents/recorder.md                makes the screenshots and recordings of a page
   skills/autopilot/ orchestrate/ limit-guard/   ways of working
   skills/mr-chain/                  a feature delivered as stacked MRs
   skills/update/                    updates the installed plugin
