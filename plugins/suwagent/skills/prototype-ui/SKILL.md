@@ -54,7 +54,8 @@ goal best as the recommended one.
 Every variant and the current screen are shot with the same data, width and theme, so they compare at a glance: the
 project's own screenshot tool when its frame fits the screen, otherwise
 `vdoc.py shot <url> <png> --size <width>x<height>` with the width the screen really has and a height that fits it
-(no `--crop` on an app's screen). A variant whose idea is a movement or a click gets a short recording from the
+(no `--crop` on an app's screen). The `suwagent:recorder` agent shoots them all in one brief, from the addresses and
+the notes you give it; look at what it returns. A variant whose idea is a movement or a click gets a short recording from the
 project's recorder.
 
 ## 5. The page

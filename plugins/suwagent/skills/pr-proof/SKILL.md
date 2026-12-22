@@ -106,6 +106,8 @@ rerunning the tests: the tests already ran once, in CI.
 
 - **Handed-over recordings win.** When the caller names folders with the after and the before
   recordings, use exactly those and record nothing yourself.
+- **The `suwagent:recorder` agent makes them**: you choose what to show and write the notes, and it gets all the scenes of
+  the page in one brief, before and after. Look at what it returns before you use it.
 - **Every recording of typical use carries its notes** (`show-it.md`): the recorder's note step before each click on
   something new or changed.
 - **After**: the recorder run on the product of the branch. **Before**: the same blocks on the product
