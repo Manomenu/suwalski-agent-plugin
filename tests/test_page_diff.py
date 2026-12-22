@@ -67,10 +67,22 @@ toggle.click(); const off = folds();
 fetch("/done", { method: "POST", body: JSON.stringify({ on, off }) });
 </script>"""
 
+WALK = """<script>
+const bar = document.querySelector(".vd-toggle"), at = () => [document.querySelector(".vd-at")?.textContent ?? null, bar.querySelector(".n").textContent];
+const click = name => { bar.querySelector(name).click(); return at(); };
+bar.querySelector(".on").click();
+const steps = [click(".earlier"), click(".next"), click(".next")];
+document.querySelector("main details").open = false;
+steps.push(click(".next"), click(".earlier"));
+const open = document.querySelector("main details").open;
+bar.querySelector(".on").click();
+fetch("/done", { method: "POST", body: JSON.stringify({ steps, open, off: at() }) });
+</script>"""
 
-def folds_after_toggling(page_text):
+
+def folds_after_toggling(page_text, script=CLICK_TWICE):
     """Which <details> are open with the toggle on, and again after it is turned off, in a headless browser."""
-    page = page_text.replace("</body>", CLICK_TWICE + "</body>", 1).encode("utf-8")
+    page = page_text.replace("</body>", script + "</body>", 1).encode("utf-8")
     answer, _ = vdoc_module.browser_answer(lambda path: ("text/html", page) if path == "/" else None, "the toggle test")
     return answer
 
@@ -107,6 +119,17 @@ class ChangedText(unittest.TestCase):
         git(root, "checkout", "-q", "-b", "feature")
         with_body(page, LIST + FOLDED.replace("90 days", "30 days"))
         self.assertEqual({"on": [True, False], "off": [False, False]}, folds_after_toggling(published(root, page)))
+
+    @unittest.skipUnless(vdoc_module.installed_browser(), "no headless browser installed: the arrows are not tested")
+    def test_the_arrows_walk_the_changes_both_ways_round_past_hidden_ones_and_open_a_folded_one(self):
+        was = LIST + FOLDED + "<p hidden>Hidden one.</p><p>Last one.</p>"
+        root, page = repo_on("main", was)
+        git(root, "checkout", "-q", "-b", "feature")
+        with_body(page, was.replace("kept for 90", "kept for 30").replace("Hidden one", "Hidden two").replace("Last one", "Last two")
+                  .replace("Every Monday", "Every Friday"))
+        walked = folds_after_toggling(published(root, page), WALK)
+        self.assertEqual([["two.", "4 / 4"], ["Friday", "1 / 4"], ["30", "2 / 4"], ["two.", "4 / 4"], ["30", "2 / 4"]], walked["steps"])
+        self.assertEqual((True, [None, "4"]), (walked["open"], walked["off"]))
 
 
 class NothingToMark(unittest.TestCase):
