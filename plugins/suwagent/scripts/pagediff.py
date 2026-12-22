@@ -25,10 +25,10 @@ SMALL_GAP = 6
 BREAK = "\n"
 
 LABELS = {
-    "en": {"against": "Changes against {base}", "previous": "Changes against the previous version", "next": "Next change",
+    "en": {"against": "Changes against {base}", "previous": "Changes against the previous version", "earlier": "Previous change", "next": "Next change",
            "moved_down": "moved down ↓", "moved_up": "moved up ↑", "added": "new", "removed": "removed",
            "was": "was", "before": "before", "after": "after"},
-    "pl": {"against": "Zmiany względem {base}", "previous": "Zmiany względem poprzedniej wersji", "next": "Następna zmiana",
+    "pl": {"against": "Zmiany względem {base}", "previous": "Zmiany względem poprzedniej wersji", "earlier": "Poprzednia zmiana", "next": "Następna zmiana",
            "moved_down": "przeniesione niżej ↓", "moved_up": "przeniesione wyżej ↑", "added": "nowe",
            "removed": "usunięte", "was": "było", "before": "przed", "after": "po"},
 }
@@ -518,9 +518,11 @@ ins.vd { text-decoration: none; }
   border-radius: 99px; padding: .3em .4em .3em 1em; box-shadow: var(--shadow); }
 .vd-toggle button { font: inherit; border: 0; background: none; color: inherit; cursor: pointer; padding: .2em .3em; }
 .vd-toggle .n { background: var(--accent-soft); color: var(--accent); border-radius: 99px; padding: 0 .55em; font-size: .8rem; }
-.vd-toggle .next { display: none; border-left: 1px solid var(--line); padding-left: .6em; }
+.vd-toggle .walk { display: none; border-left: 1px solid var(--line); padding-left: .3em; }
+.vd-toggle .walk button { min-width: 2.4em; min-height: 2.2em; }
+:root.vd-on .vd-at { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 :root.vd-on .vd-toggle { border-color: var(--accent); color: var(--accent); }
-:root.vd-on .vd-toggle .next { display: inline; }
+:root.vd-on .vd-toggle .walk { display: inline-flex; }
 @media print { .vd-toggle { display: none; } }
 </style>"""
 
@@ -530,7 +532,7 @@ const root = document.documentElement;
 const marks = [...document.querySelectorAll("main ins.vd:not(.vd-moved), main del.vd:not(:has(+ ins.vd)), main .vd-diagram, main .vd-moved-from, main [data-vd-media]")];
 const bar = document.createElement("div");
 bar.className = "vd-toggle";
-bar.innerHTML = '<button type="button" class="on">LABEL <span class="n">COUNT</span></button><button type="button" class="next" title="NEXT">↓</button>';
+bar.innerHTML = '<button type="button" class="on">LABEL <span class="n">COUNT</span></button><span class="walk"><button type="button" class="earlier" title="EARLIER" aria-label="EARLIER">↑</button><button type="button" class="next" title="NEXT" aria-label="NEXT">↓</button></span>';
 document.body.append(bar);
 let at = -1;
 const opened = [];
@@ -539,12 +541,29 @@ const reveal = mark => {
 };
 bar.querySelector(".on").onclick = () => {
   if (root.classList.toggle("vd-on")) marks.forEach(reveal);
-  else opened.splice(0).forEach(d => { d.open = false; });
+  else {
+    opened.splice(0).forEach(d => { d.open = false; });
+    marks[at]?.classList.remove("vd-at");
+    at = -1;
+    bar.querySelector(".n").textContent = total;
+  }
 };
-bar.querySelector(".next").onclick = () => {
-  at = (at + 1) % marks.length;
+const seen = mark => mark.getClientRects().length > 0;
+const total = bar.querySelector(".n").textContent;
+const walk = step => {
+  const last = marks[at];
+  marks.forEach(reveal);
+  for (let tried = 0; tried < marks.length; tried++) {
+    at = at < 0 && step < 0 ? marks.length - 1 : (at + step + marks.length) % marks.length;
+    if (seen(marks[at])) break;
+  }
+  last?.classList.remove("vd-at");
+  marks[at].classList.add("vd-at");
+  bar.querySelector(".n").textContent = `${at + 1} / ${marks.length}`;
   marks[at].scrollIntoView({ block: "center", behavior: "smooth" });
 };
+bar.querySelector(".next").onclick = () => walk(1);
+bar.querySelector(".earlier").onclick = () => walk(-1);
 }
 </script>"""
 
@@ -568,6 +587,6 @@ def marked_page(old_page, new_page, label, media=lambda side, src: None):
     if not n:
         return None
     title = words_["against"].format(base=label) if label else words_["previous"]
-    ui = SCRIPT.replace("LABEL", html.escape(title)).replace("COUNT", str(n)).replace("NEXT", words_["next"])
+    ui = SCRIPT.replace("LABEL", html.escape(title)).replace("COUNT", str(n)).replace("EARLIER", words_["earlier"]).replace("NEXT", words_["next"])
     page = new_page[:new.start(2)] + body + new_page[new.end(2):]
     return page.replace("</head>", STYLE + "\n</head>", 1).replace("</body>", ui + "\n</body>", 1)

@@ -256,7 +256,7 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); back
 .group { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; font-weight: 700; }
 .group::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 /* a screenshot with its notes on it: the script frames each li's data-at (x y width height, in the picture's own pixels) and draws the arrow */
-.noted { --pin: #f28c28; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 44px; align-items: start; }
+.noted { --pin: #f28c28; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 44px; align-items: start; align-content: start; }
 .noted.drawn { grid-template-columns: minmax(0, 1fr) 250px; }
 .noted img { display: block; width: auto; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
 .noted ol { list-style: none; counter-reset: pin; margin: 0; padding: 0; position: relative; }
@@ -274,6 +274,16 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: var(--ink); back
 .media-pair .media { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 10px; min-width: 0; }
 .media-pair .media.before { border-top: 3px solid var(--bad); } .media-pair .media.after { border-top: 3px solid var(--ok); }
 .media-pair video, .media-pair img { display: block; width: 100%; height: auto; border-radius: 6px; }
+/* a picture opened over the page: whole first, then near, where it scrolls and its notes stay in sight */
+main figure img[role="button"] { cursor: zoom-in; }
+.zoom { position: fixed; inset: 0; z-index: 60; overflow: auto; overscroll-behavior: contain; background: var(--bg); display: grid; }
+.zoom figure { margin: auto; padding: 16px; box-sizing: border-box; }
+.zoom .noted.drawn { grid-template-columns: max-content 250px; }
+.zoom img { display: block; max-width: none; cursor: zoom-in; user-select: none; -webkit-user-select: none; }
+.zoom.near img { cursor: zoom-out; }
+.zoom.near ol { position: fixed; inset: auto 0 0; z-index: 1; max-height: 34vh; overflow: auto; box-sizing: border-box; padding: 10px 12px 0; background: var(--bg); border-top: 1px solid var(--line); }
+.zoom.near .noted { padding-bottom: calc(34vh + 16px); }
+:root:has(.zoom) { overflow: hidden; }
 /* a recording on a phone: the app's frame refuses full screen, so the page fills itself with it; turned on its side
    where a phone is held upright, because a wide recording is largest that way */
 .video-open, .video-close { font: inherit; font-size: .88rem; min-height: 44px; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 99px; padding: .35em 1.1em; cursor: pointer; }
@@ -481,7 +491,7 @@ const T = {
         confirmClear: "Click again to clear",
         dgHint: "Click, then wheel to zoom, drag to move · Ctrl+wheel zooms · double click or Esc: whole",
         dgIn: "Zoom in", dgOut: "Zoom out", dgFit: "Back to the whole diagram", dgBig: "Open large (Esc closes)",
-        videoBig: "⛶ Enlarge the recording",
+        videoBig: "⛶ Enlarge the recording", picture: "Enlarge the picture",
         acOne: "🔍 How is it tested?", acOneTip: "Copy a prompt for an LLM: explain how the tests of this criterion check it",
         acAll: "🔍 Copy a prompt: how are all criteria tested?", acCopied: "Prompt copied. Paste it into an LLM that sees the repository.",
         acAsk: ids => `Explain at the level of ideas, not code, how the guardrails (tests, lint rules, configs) assigned to ${ids} check that the project keeps ${ids.includes(",") ? "these acceptance criteria" : "this acceptance criterion"}. I want to judge whether these tests are sensible and solid, or check little.`,
@@ -506,7 +516,7 @@ const T = {
         confirmClear: "Kliknij ponownie, aby wyczyścić",
         dgHint: "Kliknij, potem kółko przybliża, przeciąganie przesuwa · Ctrl+kółko · dwuklik albo Esc: całość",
         dgIn: "Przybliż", dgOut: "Oddal", dgFit: "Wróć do całego diagramu", dgBig: "Otwórz duży (Esc zamyka)",
-        videoBig: "⛶ Powiększ nagranie",
+        videoBig: "⛶ Powiększ nagranie", picture: "Powiększ zdjęcie",
         acOne: "🔍 Jak to jest testowane?", acOneTip: "Kopiuj prompt dla LLM-a: wyjaśnij, jak testy tego kryterium je sprawdzają",
         acAll: "🔍 Kopiuj prompt: jak testowane są wszystkie kryteria?", acCopied: "Prompt skopiowany. Wklej go LLM-owi, który widzi repozytorium.",
         acAsk: ids => `Wyjaśnij koncepcyjnie, na poziomie idei, nie kodu, w jaki sposób guardraile (testy, reguły lintera, konfiguracja) przypisane do ${ids} sprawdzają, że projekt ${ids.includes(",") ? "przestrzega tych kryteriów akceptacji" : "przestrzega tego kryterium akceptacji"}. Chcę ocenić, czy te testy są sensowne i solidne, czy sprawdzają niewiele.`,
@@ -541,7 +551,7 @@ const langOf = (file, explicit) => explicit || extLang[(file || "").split(".").p
 const drawNotes = fig => {
   const img = fig.querySelector("img"), list = fig.querySelector("ol");
   if (!img || !list || !img.naturalWidth || !fig.clientWidth) return;
-  const items = [...list.children], wide = fig.clientWidth >= 640;
+  const items = [...list.children], wide = fig.clientWidth >= 640 && !fig.closest(".zoom.near");
   fig.querySelector(":scope > svg")?.remove();
   fig.classList.toggle("drawn", wide);
   const scale = img.clientWidth / img.naturalWidth;
@@ -744,6 +754,55 @@ if (!document.fullscreenEnabled || matchMedia("(pointer: coarse)").matches) docu
   shut.onclick = close;
   addEventListener("keydown", e => { if (e.key === "Escape" && shut.isConnected) close(); });
   video.after(open);
+});
+
+/* a picture opens over the page; a click on it there goes near that spot, or back to the whole picture */
+const openPicture = (picture, clickX, clickY) => {
+  const box = el("div", { class: "zoom", role: "dialog", "aria-modal": "true", "aria-label": picture.alt });
+  const shut = el("button", { class: "video-close", type: "button", "aria-label": S.close }, "✕");
+  const list = picture.closest("figure.noted")?.querySelector("ol");
+  const fig = el("figure", list ? { class: "noted" } : {}), img = el("img", { src: picture.currentSrc || picture.src, alt: picture.alt, draggable: "false" });
+  fig.append(img);
+  if (list) fig.append(list.cloneNode(true));
+  const [width, height] = [picture.naturalWidth, picture.naturalHeight];
+  const whole = () => {
+    const beside = list && box.clientWidth >= 900 ? 294 : 0;
+    return Math.min((box.clientWidth - 32 - beside) / width, (box.clientHeight - 32) / height, 2);
+  };
+  const size = (near, atX = 0.5, atY = 0.5) => {
+    box.classList.toggle("near", near);
+    const scale = whole() * (near ? 2.5 : 1);
+    img.style.width = width * scale + "px";
+    if (list) drawNotes(fig);
+    if (near) box.scrollTo(img.offsetLeft + atX * width * scale - box.clientWidth / 2, img.offsetTop + atY * height * scale - box.clientHeight / (list ? 3 : 2));
+  };
+  const spot = (of, x, y) => { const r = of.getBoundingClientRect(); return [(x - r.left) / r.width, (y - r.top) / r.height]; };
+  const close = () => { box.remove(); shut.remove(); removeEventListener("keydown", keys); removeEventListener("resize", again); picture.focus({ preventScroll: true }); };
+  const keys = e => { if (e.key === "Escape") close(); };
+  const again = () => size(box.classList.contains("near"));
+  let from = null, dragged = false;
+  img.onpointerdown = e => { dragged = false; if (e.pointerType === "mouse") { from = [e.clientX + box.scrollLeft, e.clientY + box.scrollTop]; img.setPointerCapture(e.pointerId); } };
+  img.onpointermove = e => {
+    if (!from) return;
+    const [x, y] = [from[0] - e.clientX, from[1] - e.clientY];
+    if (Math.hypot(x - box.scrollLeft, y - box.scrollTop) > 4) dragged = true;
+    if (dragged) box.scrollTo(x, y);
+  };
+  img.onpointerup = img.onpointercancel = () => { from = null; };
+  img.onclick = e => { if (!dragged) size(!box.classList.contains("near"), ...spot(img, e.clientX, e.clientY)); };
+  box.onclick = e => { if (e.target === box || e.target === fig) close(); };
+  shut.onclick = close;
+  const at = clickX === undefined ? [] : spot(picture, clickX, clickY);
+  box.append(fig); document.body.append(box, shut);
+  addEventListener("keydown", keys); addEventListener("resize", again);
+  size(whole() * width < picture.clientWidth * 1.25, ...at);
+  shut.focus({ preventScroll: true });
+};
+document.querySelectorAll("main figure img").forEach(img => {
+  if (img.closest("a, button")) return;
+  img.tabIndex = 0; img.setAttribute("role", "button"); img.title = S.picture;
+  img.addEventListener("click", e => openPicture(img, e.clientX, e.clientY));
+  img.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPicture(img); } });
 });
 
 /* tables scroll on phones */
