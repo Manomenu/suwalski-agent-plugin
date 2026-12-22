@@ -24,7 +24,8 @@ nothing; say so when handing over.
 ## 2. Build it from the app
 
 Build it as section 3 of `${CLAUDE_PLUGIN_ROOT}/skills/prototype-ui/SKILL.md` says (a throwaway copy, the app's own parts,
-sample data), with these differences:
+sample data). It looks like the app of today from the first version the owner sees: never a sketch to be dressed up later.
+With these differences:
 
 - **The state lives in the page**: no server, no network. Every state is reached by clicking, as in the app.
 - **More than one starting screen** gets a small switch at the bottom centre, outside the app's own look.
@@ -40,15 +41,19 @@ A JSON list in the order a person meets the things; the order gives the numbers,
 
 ```json
 [
-  {"at": "[data-note=budget]", "text": "Nowe: ile najwyżej wyda badacz."},
-  {"at": "[role=dialog] [aria-label=Save]", "text": "Zapisuje zmiany. Krzyżyk obok zamyka bez zapisu."}
+  {"at": "[data-note=budget]", "text": "Wybierasz, ile najwyżej wyda badacz. Kod zatrzymuje go na tej kwocie, żeby koszt Cię nie zaskoczył."},
+  {"at": "[data-note=goals]", "text": "Cele proponuje badacz AI, Ty odznaczasz zbędne. Dzięki temu runda szuka tylko tego, co Ci potrzebne."}
 ]
 ```
 
 - `at` is a CSS selector. The note shows whenever its element is on the screen; of several matches, at the first.
-- One or two short sentences in the reader's language: what it does, or what is new or changed. An icon without
-  a caption gets its meaning said.
-- About six on one screen. What anyone sees at a glance gets no note.
+- Every element that does something, or shows something someone made, gets a note. A heading or a plain label gets none.
+- The note answers three things, in two or three short sentences of the reader's language: **how it works** (what happens
+  on a click, where the content comes from), **who does it** (the user, the code or an AI model, by the name the app
+  gives it) and **which goal it serves**. The owner judges the idea from the notes, so nothing is left to guess: a note
+  that only names the element says nothing. What is new or changed is said to be so.
+- About six on one screen: elements that work as one get one note, on the group. A note whose element
+  is on several screens is true on each of them.
 
 ## 4. Put them on and look
 
