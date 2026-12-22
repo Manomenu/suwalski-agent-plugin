@@ -643,8 +643,9 @@ LAYOUT_SHOWN = 5
 
 
 def layout_state():
-    """Where the shared layout browser says which port it listens on: one per user, in the system's temp folder."""
-    return Path(tempfile.gettempdir()) / f"vdoc-layout-{getpass.getuser()}.json"
+    """Where the shared layout browser says which port it listens on: one per user and version of
+    the check, in the system's temp folder, so a changed check never gets the answer of the old one."""
+    return Path(tempfile.gettempdir()) / f"vdoc-layout-{getpass.getuser()}-{zlib.crc32(LAYOUT_JS.encode())}.json"
 
 
 def cmd_layout_browser(a):
