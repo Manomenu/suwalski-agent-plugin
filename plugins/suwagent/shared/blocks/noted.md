@@ -19,6 +19,9 @@ notes stand under it in the page's text size.
   browser that shot it (times its scale). Look at the page after: every frame sits on what its note is about.
 - In a wide window the arrows come from the right edge of the picture. One that would cross out a button on its way means
   the wrong crop: make the frame reach past that button, or shoot a smaller part of the screen.
+- Two frames do not cover each other (`vdoc.py check` refuses it); one may lie inside another. Shoot the part of the screen
+  the notes are about, not the whole window: on a phone the picture is as wide as the screen. A before/after pair with notes
+  stands one under the other.
 - One to six notes, in the order they are met, each at most 12 words after its bold lead, in the reader's words: how it
   works, who does it (the user, the code or an AI model) and why, as far as the picture does not say it. An icon gets
   its meaning said.

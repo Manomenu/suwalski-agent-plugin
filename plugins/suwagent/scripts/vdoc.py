@@ -540,7 +540,7 @@ def note_problems(body, page_dir):
             continue
         if not NOTES[0] <= len(items) <= NOTES[1]:
             errors.append(f"screenshot {src} has {len(items)} notes (wanted {NOTES[0]}-{NOTES[1]}): keep what matters, or show a smaller part of the screen")
-        size = png_size(page_dir / src)
+        size, frames = png_size(page_dir / src), []
         for raw, text in items:
             said, at = plain(text), attrs(raw).get("data-at", "").split()
             count = words(re.sub(r"^\s*<b>.*?</b>", "", text, flags=re.S))
@@ -550,6 +550,11 @@ def note_problems(body, page_dir):
                 errors.append(f'screenshot {src}: the note "{said}" needs data-at="x y width height", in the picture\'s own pixels')
                 continue
             x, y, w, h = map(float, at)
+            for name, a, b, c, d in frames:
+                nested = (x <= a and y <= b and x + w >= a + c and y + h >= b + d) or (a <= x and b <= y and a + c >= x + w and b + d >= y + h)
+                if not nested and x < a + c and a < x + w and y < b + d and b < y + h:
+                    errors.append(f'screenshot {src}: the frames of the notes "{name}" and "{said}" cover each other: measure them again, or join the two notes')
+            frames.append((said, x, y, w, h))
             if size and (x + w > size[0] or y + h > size[1]):
                 errors.append(f'screenshot {src}: the frame of the note "{said}" leaves the picture, which is {size[0]}x{size[1]}')
     return errors
@@ -604,7 +609,8 @@ LAYOUT_JS = """
     if (n.nodeType === 3) { const range = document.createRange(); range.selectNodeContents(n); r = range.getBoundingClientRect(); }
     else r = n.getBoundingClientRect();
     if (!r.width && !r.height) continue;
-    const box = boxOf(n);
+    const widened = n.nodeType === 1 && n.matches("section > .noted, section > .media-pair:has(.noted)");
+    const box = widened ? document.body : boxOf(n);
     if (!box) continue;
     const bs = getComputedStyle(box);
     const scrolls = ["auto", "scroll"].includes(bs.overflowX) && !box.matches("[popover], dialog");
@@ -769,7 +775,8 @@ def layout_problems(path):
     Every element and every piece of text is measured against the box it sits in, with each <details> and popover
     open. A box that scrolls sideways is fine (the reader scrolls a wide table), but nobody scrolls a popover or a
     dialog sideways; an absolutely placed element (a popover, a badge) is measured only against its own content,
-    never against where it hangs. No browser is a warning, not an error: the machine lacks it, the page is not wrong,
+    never against where it hangs. A screenshot with notes is wider than the text on purpose, so it is measured
+    against the window. No browser is a warning, not an error: the machine lacks it, the page is not wrong,
     and a page check must not hold a turn open that nothing can fix."""
     if not installed_browser():
         return [], ["layout not checked: no headless browser (Chrome, Chromium, Edge or Firefox) is installed; install one"

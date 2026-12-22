@@ -51,6 +51,7 @@ class NotedCheck(unittest.TestCase):
             "has 7 notes (wanted 1-6)": [GOOD] * 7,
             "has 13 words (max 12": [("0 0 9 9", "<b>New:</b> " + "word " * 13)],
             'needs data-at="x y width height"': [("10 10", "Short.")],
+            "cover each other": [("10 10 200 40", "One."), ("10 40 200 40", "Two.")],
             "leaves the picture, which is 800x500": [("700 10 200 40", "Short.")],
         }
         for message, notes in cases.items():
@@ -86,9 +87,30 @@ class NotedDrawing(unittest.TestCase):
         self.assertTrue(alone["drawn"] and alone["beside"], alone)
         self.assertTrue(late["drawn"] and late["beside"], late)
 
-    def test_a_phone_or_a_narrow_column_puts_them_under_it(self):
+    def test_a_phone_puts_them_under_it(self):
         self.assertTrue(all(f["under"] and not f["drawn"] for f in self.draw((500, 900))))
-        self.assertTrue(self.draw((1280, 900))[1]["under"])
+
+    def test_neighbours_on_a_wide_screenshot_stay_apart_and_readable_in_a_pair_and_on_a_phone(self):
+        notes = [("20 480 480 30", "One."), ("20 514 480 90", "Two."), ("30 620 160 40", "Three."), ("540 180 400 300", "Four.")]
+        wide = SVG.replace("800", "960").replace("500", "760")
+        pair = f'<div class="media-pair">{noted(notes, "media before noted", wide)}{noted(notes, "media after noted", wide)}</div>'
+        script = """<script type="module">
+          await new Promise(r => setTimeout(r, 500));
+          const fig = document.querySelector(".after"), box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+          fetch("/done", { method: "POST", body: JSON.stringify({ frames: [...fig.querySelectorAll("rect")].map(box), pins: [...fig.querySelectorAll("circle")].map(box),
+            scale: fig.querySelector("img").clientWidth / 960, sideways: document.documentElement.scrollWidth > innerWidth }) });
+        </script>"""
+        for size, least in (((1280, 900), .6), ((500, 900), 0)):
+            head, tail = TEMPLATE.read_text(encoding="utf-8").replace("<!-- CONTENT START -->\n", f"<!-- CONTENT START -->\n<section>{pair}</section>").rsplit("</body>", 1)
+            answer, _ = vdoc_module.browser_answer({"/": ("text/html; charset=utf-8", (head + script + "</body>" + tail).encode())}.get, "the notes", size=size, timeout=30)
+            for kind in ("frames", "pins"):
+                boxes = answer[kind]
+                self.assertEqual(4, len(boxes))
+                for i, a in enumerate(boxes):
+                    for b in boxes[:i]:
+                        self.assertFalse(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3], (size, kind, a, b))
+            self.assertGreaterEqual(answer["scale"], least)
+            self.assertFalse(answer["sideways"])
 
 
 if __name__ == "__main__":
