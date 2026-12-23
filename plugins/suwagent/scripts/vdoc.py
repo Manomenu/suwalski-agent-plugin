@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Helper for suwagent visual documents (visual-spec, visual-plan, visual-recap, pr-proof) and boards.
+"""Helper for suwagent visual documents (visual-spec, visual-plan, visual-recap, pr-proof, analysis) and boards.
 
     vdoc.py new KIND SLUG --title T [--lang pl]   create docs/visual/KIND/<date>-SLUG.html from the template
                                                   (KIND board: docs/visual/board/SLUG.html, a page of picture panels;
@@ -58,7 +58,7 @@ import pagediff  # noqa: E402
 TEMPLATE = Path(__file__).resolve().parent.parent / "shared" / "template.html"
 ANNOTATE = TEMPLATE.parent / "annotate.js"
 SKELETONS = TEMPLATE.parent / "kinds"  # <kind>.html: the content a new page of that kind starts from
-KINDS = ("spec", "plan", "recap", "proof", "prototype", "roadmap")
+KINDS = ("spec", "plan", "recap", "proof", "prototype", "roadmap", "analysis")
 LABELS = {"proof": "PR proof"}  # nav link text where capitalize() would read wrong
 BOARD = "board"
 REGISTRY = "claude-artifacts.md"
@@ -88,16 +88,21 @@ EXPECTED = {
     "proof": ["situation", "task", "action", "result", "remaining"],
     "prototype": ["goal", "variants", "pick"],
     "roadmap": ["goal", "road"],
+    "analysis": ["verdict", "goal"],
 }
 REQUIRED = {"proof": ("situation", "task", "action", "result", "remaining"),
             "recap": ("goal", "done", "decided", "remaining"), "plan": ("goal", "approach", "choices"),
-            "prototype": ("goal", "variants", "pick"), "roadmap": ("goal", "road")}
-# Every page but the proof opens with its goal and the facts (rules/goal-first.md). A proof page is one story in
+            "prototype": ("goal", "variants", "pick"), "roadmap": ("goal", "road"),
+            "analysis": ("verdict", "goal")}
+# Every page but the proof and the analysis (its verdict comes first) opens with its goal and the facts (rules/goal-first.md). A proof page is one story in
 # STAR order, light enough to read in a minute; a recap judges the goal, then answers what is done, what was decided
 # without the owner and what is left for them, with how things connect between the middle two when they do.
 ORDER = {"proof": REQUIRED["proof"], "recap": ("goal", "done", "links", "decided", "remaining"),
          "plan": ("goal", "approach", "choices", "open"),
-         "prototype": REQUIRED["prototype"], "roadmap": ("goal", "road", "open")}
+         "prototype": REQUIRED["prototype"], "roadmap": ("goal", "road", "open"),
+         "analysis": ("verdict", "goal", "assumptions", "algorithm", "compare", "analogy", "open")}
+# An analysis takes one path: the idea derived through The Algorithm, or a known solution judged against the goals.
+DERIVED, COPIED = ("assumptions", "algorithm", "compare"), ("analogy",)
 # A roadmap is the goals only, in a fixed order: the reached ones, the one we are at, the next, and the rest unordered.
 ROAD_STATES = ("done", "now", "next", "later")
 ROAD_ITEM_RE = re.compile(r'<li\b[^>]*\bclass="(done|now|next|later)"')
@@ -107,7 +112,7 @@ FIXED_RE = re.compile(r'<ul\b[^>]*\bclass="[^"]*\b(?:leads|checks)\b')
 VARIANTS = (3, 5)
 VARIANT_RE = re.compile(r'<figure\b[^>]*\bclass="[^"]*\bvariant\b[^"]*"[^>]*>(.*?)</figure>', re.S)
 # What a screenshot shows is explained on it (rules/show-it.md): a picture without notes says why it has none.
-NOTED_KINDS = ("proof", "prototype", "recap", "plan")
+NOTED_KINDS = ("proof", "prototype", "recap", "plan", "analysis")
 FIGURE_RE = re.compile(r"<figure\b([^>]*)>(.*?)</figure>", re.S)
 PICTURE_RE = re.compile(r"<img\b[^>]*>")
 NOTES, NOTE_WORDS = (1, 6), 12
@@ -488,6 +493,7 @@ def goal_problems(body, kind):
 
 FACT_KINDS = ("Fact:", "Your decision:", "Assumption:", "Agent's proposal:",
               "Fakt:", "Twoja decyzja:", "Założenie:", "Propozycja agenta:")
+ANALYSIS_KINDS = FACT_KINDS + ("Requirement:", "Constraint:", "Wymaganie:", "Ograniczenie:")
 LEADS_RE = re.compile(r'<ul\b[^>]*\bclass="[^"]*\bleads\b[^"]*"[^>]*>(.*?)</ul>', re.S)
 NOTE_RE = re.compile(r'<span class="note">(.*?)</span>', re.S)
 
@@ -498,8 +504,35 @@ def fact_kind_problems(body, kind):
     role = "task" if kind == "proof" else "goal"
     goal = next((m[2] for m in SECTION_RE.finditer(body) if attrs(m[1]).get("data-role") == role), "")
     notes = [html.unescape(re.sub(r"<[^>]+>", "", n)).strip() for ul in LEADS_RE.findall(goal) for n in NOTE_RE.findall(ul)]
+    kinds = ANALYSIS_KINDS if kind == "analysis" else FACT_KINDS
     return [f'<section data-role="{role}">: the fact note "{n[:40]}" opens with no kind: start it with one of'
-            f' {", ".join(FACT_KINDS[:4])} (pl: {", ".join(FACT_KINDS[4:])})' for n in notes if not n.startswith(FACT_KINDS)]
+            f' {", ".join(kinds)}' for n in notes if not n.startswith(kinds)]
+
+
+GOAL_RE = re.compile(r'<h3\b[^>]*\bclass="goal"[^>]*>(.*?)</h3>\s*(<p\b[^>]*\bclass="by"[^>]*>\s*<b>[^<]+</b>\s*[^<\s])?', re.S)
+
+
+def analysis_problems(body):
+    """Errors of an analysis: both paths or none, a goal nobody set, and an Algorithm whose five steps are not all there in order."""
+    shown = re.sub(r"<!--.*?-->", "", body, flags=re.S)  # the skeleton keeps the other path in a comment
+    parts = {attrs(m[1]).get("data-role"): m[2] for m in SECTION_RE.finditer(shown)}
+    derived, copied = [r for r in DERIVED if r in parts], [r for r in COPIED if r in parts]
+    errors = []
+    if derived and copied:
+        errors.append(f"an analysis takes one path: it has both {', '.join(derived)} and {', '.join(copied)}; keep the one its verdict names")
+    elif not copied:
+        errors += [f'an analysis from first principles needs <section data-role="{r}">; one that copies a known solution has'
+                   ' <section data-role="analogy"> instead' for r in ("algorithm", "compare") if r not in parts]
+    goals = GOAL_RE.findall(parts.get("goal", ""))
+    if not goals:
+        errors.append('<section data-role="goal"> names no goal: one <h3 class="goal"> each, as blocks/goals.md shows')
+    errors += [f'the goal "{plain(goal)}" has no author: follow it with <p class="by"><b>Set by:</b> who and why</p>, as'
+               ' blocks/goals.md shows' for goal, by in goals if not by]
+    steps = re.findall(r"<h3\b[^>]*>\s*(\d)\.", parts.get("algorithm", ""))
+    if "algorithm" in parts and steps != list("12345"):
+        errors.append("The Algorithm has five steps, in order, each an <h3> that opens with its number: 1. question, 2. delete, 3. simplify,"
+                      f" 4. speed up, 5. automate (found: {', '.join(steps) or 'none'}); a step with nothing to do says so")
+    return errors
 
 
 def roadmap_problems(body):
@@ -867,6 +900,8 @@ def cmd_check(a):
         errors += note_problems(body, path.parent)
     if kind == "roadmap":
         errors += roadmap_problems(body)
+    if kind == "analysis":
+        errors += analysis_problems(body)
     if kind == "proof":
         proof_errors, proof_warns = proof_problems(body)
         errors += proof_errors

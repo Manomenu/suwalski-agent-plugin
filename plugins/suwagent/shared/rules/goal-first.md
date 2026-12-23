@@ -1,6 +1,7 @@
 # Goal first
 
 How every suwagent page opens: with what the work is for and what it cannot change, before how it is done.
+An analysis alone puts its verdict before the goal, and adds two kinds of fact (`blocks/goals.md`).
 The reasoning behind it is `hooks/context/first-principles.md`; where the part sits on each kind is in its skeleton.
 
 - **The first part names the goal as an outcome for the user**, in one sentence, never the means ("w kilka
