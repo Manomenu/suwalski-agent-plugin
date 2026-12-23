@@ -350,7 +350,7 @@ main figure img[role="button"] { cursor: zoom-in; }
 [data-kind="board"] main > section { padding-bottom: 22px; }
 /* every page kind is calm: one narrow column read top to bottom, state marks in the header; no cards, no side navigation;
    neutral greys, colour only on the state marks (.mark.holds / .waits / .broken), links and the before/after captions of media */
-:is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"], [data-kind="prototype"], [data-kind="roadmap"]) {
+:is([data-kind="proof"], [data-kind="recap"], [data-kind="spec"], [data-kind="plan"], [data-kind="prototype"], [data-kind="roadmap"], [data-kind="analysis"]) {
   & .layout { max-width: 808px; }
   & .doc-head { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin-bottom: 28px; }
   & .doc-kind { background: none; color: var(--muted); padding: 0; border-radius: 0; font-weight: 600; letter-spacing: .08em; }
@@ -368,16 +368,18 @@ main figure img[role="button"] { cursor: zoom-in; }
   & .media-pair img, & .media-pair video { border: 1px solid var(--line); }
   & figcaption { font-size: .85rem; color: var(--muted); margin-top: .4em; text-align: left; }
   & .media.before figcaption { color: var(--bad); } & .media.after figcaption { color: var(--ok); }
-  & .muted { color: var(--muted); font-size: .9rem; }
+  & :is(.muted, .by) { color: var(--muted); font-size: .9rem; }
   & .feedback-bar { box-shadow: none; background: var(--bg); }
   & .feedback-bar .inner { max-width: 808px; }
   & .feedback-bar button.primary { background: var(--card); color: var(--ink); border-color: var(--line); font-weight: 400; }
 }
 /* the comment button of a spec or a plan sits quietly at the right of its heading */
-:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) main > section > h2:first-child { padding-right: 120px; }
-:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) .sec-comment-btn { top: -2px; right: 0; background: none; border-color: transparent; }
-:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"]) .sec-comment-btn:hover { border-color: var(--line); color: var(--ink); }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"], [data-kind="analysis"]) main > section > h2:first-child { padding-right: 120px; }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"], [data-kind="analysis"]) .sec-comment-btn { top: -2px; right: 0; background: none; border-color: transparent; }
+:is([data-kind="spec"], [data-kind="plan"], [data-kind="roadmap"], [data-kind="analysis"]) .sec-comment-btn:hover { border-color: var(--line); color: var(--ink); }
 [data-kind="proof"] main > section[data-role="result"] { border-top: 1px solid var(--line); padding-top: 26px; }
+/* an analysis (shared/blocks/goals.md): a goal, then the line saying who set it, close under it */
+.goal + .by { margin-top: -.2em; }
 /* a prototype's variant (shared/blocks/variant.md): its idea above, read first, then the real screen at the column's width */
 .variant { margin: 0 0 32px; }
 [data-kind] .variant figcaption { color: var(--ink); font-size: 1rem; margin: 0 0 .6em; }
@@ -828,7 +830,7 @@ document.querySelectorAll("main table:not(.code)").forEach(tb => { if (!tb.paren
 
 const board = root.dataset.kind === "board";
 /* the owner comments section by section on what he approves: a spec and a plan */
-const commentable = ["spec", "plan", "roadmap"].includes(root.dataset.kind);
+const commentable = ["spec", "plan", "roadmap", "analysis"].includes(root.dataset.kind);
 
 /* every section gets an id: the key of its comment */
 const secs = [...document.querySelectorAll("main > section")];

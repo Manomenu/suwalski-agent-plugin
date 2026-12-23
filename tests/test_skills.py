@@ -115,7 +115,7 @@ class Skills(unittest.TestCase):
         reviewer = (PLUGIN / "agents" / "reviewer.md").read_text(encoding="utf-8")
         for phrase in ("engineering rules file whose path your brief", "`proof`: how far you got", "no findings is a valid result"):
             self.assertIn(phrase, reviewer)
-        for skill in ("autopilot", "visual-plan"):
+        for skill in ("autopilot", "visual-plan", "analysis"):
             self.assertIn("hooks/context/first-principles.md", (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8"))
 
 

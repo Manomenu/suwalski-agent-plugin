@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/hero-dark.png">
-  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → build → PR proof, a 🟢🟡🔴 status line, hooks that ask before a merge, docs before code. 6 kinds of page, 15 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
+  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → build → PR proof, a 🟢🟡🔴 status line, hooks that ask before a merge, docs before code. 7 kinds of page, 16 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
 </picture>
 
 **New here, or lost? Read the one-page guide first:** [docs/guide.md](docs/guide.md): how a person works in five steps, and what the agent actually sees, what stops it and what is only a request. The same page in the browser: <https://claude.ai/artifact/DYhKHcTSKcTCosorShCWNs> (the owner's private artifact); its source is [docs/visual/board/guide.html](docs/visual/board/guide.html).
@@ -36,7 +36,7 @@ The same marketplace also holds two mods for Claude Desktop and the Claude Code 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/flow-dark.png">
-  <img alt="One larger task: Spec (one living spec per feature: what and why, each criterion routed to a new spec, an existing spec or nowhere, criteria with ids, decisions; approve) → Build (only after approval, docs first, optionally autopilot or orchestrate, limit-guard) → Review and ship (agent-review reads the diff and its tests and names a guard per finding, pr-proof shows before and after, the project's ship flow is the only way to a pull request, you approve and merging asks you) → Recap for work that is not one pull request (goal closer?, done, decided without you, left for you), or recap deviations (only what differs from the spec). On a spec: comment on sections, answer questions, Approve or Request changes, Copy feedback for the agent. In git: plan, recap, proof and prototype pages in .gitignore, only the final spec and the roadmap committed. Every answer ends with a status line: 🟢 done, 🟡 pending, 🔴 waiting for you." src="docs/visual/board/img/readme/flow-light.png" width="100%">
+  <img alt="One larger task: Spec (one living spec per feature: what and why, each criterion routed to a new spec, an existing spec or nowhere, criteria with ids, decisions; approve) → Build (only after approval, docs first, optionally autopilot or orchestrate, limit-guard) → Review and ship (agent-review reads the diff and its tests and names a guard per finding, pr-proof shows before and after, the project's ship flow is the only way to a pull request, you approve and merging asks you) → Recap for work that is not one pull request (goal closer?, done, decided without you, left for you), or recap deviations (only what differs from the spec). On a spec: comment on sections, answer questions, Approve or Request changes, Copy feedback for the agent. In git: plan, analysis, recap, proof and prototype pages in .gitignore, only the final spec and the roadmap committed. Every answer ends with a status line: 🟢 done, 🟡 pending, 🔴 waiting for you." src="docs/visual/board/img/readme/flow-light.png" width="100%">
 </picture>
 
 You don't have to remember any command: the agent offers each page in one line when a task is big
@@ -73,6 +73,10 @@ it, never drawn as a sketch. The pick goes into the spec or the build.
 `/suwagent:interactive-annotated-prototype` makes one you can click through before anything is built: the app's own components
 with sample data, on one page, with short notes and arrows that you turn on and off. The notes follow the clicks, keep off
 the controls where there is room, and on a phone come one at a time.
+
+`/suwagent:analysis` asks whether a topic deserves the thinking at all. A verdict on top says first principles or analogy, then come the goals, each with
+who set it and why, and what is fixed under it. First principles takes the idea through The Algorithm and compares the result with the usual way; analogy
+skips that and judges whether the copied solution reaches each goal.
 
 `/suwagent:visual-roadmap` keeps the project's goals on one living page: the goals only, each an outcome for you and
 never a task, in the order you set (reached, the one we are at, the next, later ideas unordered). It is committed and
@@ -143,7 +147,7 @@ runner has no plugin, so a pinned file is what gives the same answer on a laptop
 What it cannot see: whether a guardrail would really fail when the behaviour breaks. That is what
 the reviewer of `/suwagent:agent-review` judges for each criterion a change touches.
 
-**What goes into git.** Recommended: only the final spec and the roadmap are committed; plans, recaps,
+**What goes into git.** Recommended: only the final spec and the roadmap are committed; plans, analyses, recaps,
 PR proof and prototype pages are working pages of one task and go in `.gitignore`. When the task is finished, the spec
 is rewritten as if it had assumed the accepted deviations from the start, so the committed spec
 describes what was built, with no history of how it got there.
@@ -151,6 +155,7 @@ describes what was built, with no history of how it got there.
 ```gitignore
 # suwagent: working pages of one task
 docs/visual/plan/
+docs/visual/analysis/
 docs/visual/recap/
 docs/visual/proof/
 docs/visual/prototype/
@@ -163,12 +168,12 @@ ignore them yet.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/skills-dark.png">
-  <img alt="Visual documents: visual-spec (what and why), visual-recap (after work that is not one pull request: is the goal closer, what is done, what was decided without you, what is left for you), pr-proof (what changes for a user, before and after), prototype-ui (three to five real looks of a screen to pick from), interactive-annotated-prototype (a prototype to click through, with notes you turn on and off), visual-roadmap (the goals in order: reached, now, next), agent-review (a separate reviewer reads the diff and its tests; findings in chat, not the diff). Ways of working: mr-chain (you start it; stacked merge requests), autopilot (you start it), orchestrate (you start it; the main model decides, cheaper subagents do the volume), limit-guard (pauses near the plan's limits), mandatory-docs (automatic; official docs of the installed version), visual-readme (you start it), update (you start it)." src="docs/visual/board/img/readme/skills-light.png" width="100%">
+  <img alt="Visual documents: visual-spec (what and why), visual-recap (after work that is not one pull request: is the goal closer, what is done, what was decided without you, what is left for you), pr-proof (what changes for a user, before and after), prototype-ui (three to five real looks of a screen to pick from), interactive-annotated-prototype (a prototype to click through, with notes you turn on and off), visual-roadmap (the goals in order: reached, now, next), analysis (first principles or a known solution, judged against the goals), agent-review (a separate reviewer reads the diff and its tests; findings in chat, not the diff). Ways of working: mr-chain (you start it; stacked merge requests), autopilot (you start it), orchestrate (you start it; the main model decides, cheaper subagents do the volume), limit-guard (pauses near the plan's limits), mandatory-docs (automatic; official docs of the installed version), visual-readme (you start it), update (you start it)." src="docs/visual/board/img/readme/skills-light.png" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/choose-dark.png">
-  <img alt="Which one, when: a typo or question → just done; details still open → visual-spec; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work across several pull requests, finished → visual-recap; only what differs from the spec → visual-recap deviations; a screen looks wrong but how it should look is open → prototype-ui; you want to click through an idea before it is built → interactive-annotated-prototype; a change is ready for review → agent-review; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
+  <img alt="Which one, when: a typo or question → just done; details still open → visual-spec; 'do it without me' → autopilot; mostly reading, tests, mechanical edits → orchestrate; a long run on Pro/Max → limit-guard; work across several pull requests, finished → visual-recap; only what differs from the spec → visual-recap deviations; an idea nobody has questioned yet → analysis; a screen looks wrong but how it should look is open → prototype-ui; you want to click through an idea before it is built → interactive-annotated-prototype; a change is ready for review → agent-review; a feature too big for one merge request → mr-chain; the README is a wall of text → visual-readme." src="docs/visual/board/img/readme/choose-light.png" width="100%">
 </picture>
 
 All skills are invoked as `/suwagent:<name>`. The agent starts `autopilot`, `orchestrate`, `mr-chain`, `visual-readme` and `update` only when you ask
@@ -326,6 +331,7 @@ plugins/suwagent/
   skills/visual-readme/             the README told in pictures, from a board page
   skills/mandatory-docs/            docs-before-code procedure
   skills/agent-review/ pr-proof/    the method around the pages
+  skills/analysis/                  first principles or a known solution, judged against the goals
   skills/prototype-ui/              real looks of a screen to pick from
   skills/interactive-annotated-prototype/   a clickable prototype with notes to turn on and off
   agents/reviewer.md                the subagent of agent-review (it cannot edit)

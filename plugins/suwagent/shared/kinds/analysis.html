@@ -1,0 +1,93 @@
+<!-- An analysis: whether something should exist and what it is for. The parts, always in this order: verdict, goals and what is fixed,
+     then ONE path: assumptions (optional), algorithm and compare when the verdict is first principles, or analogy alone when a
+     known solution is copied; to decide (optional). This skeleton holds the first-principles path; for an analogy, replace its three sections
+     with the one in the comment after them. Each comment below names the blocks that usually fit; any other block of
+     shared/blocks/ may be used too. Replace every placeholder, write in the conversation's language, and delete these comments. -->
+<header class="doc-head">
+  <span class="doc-kind">Analysis</span><!-- pl: Analiza -->
+  <h1>The conclusion, in one line</h1>
+  <div class="doc-meta"><span><b>Question:</b> what was asked, in one sentence</span><span>YYYY-MM-DD</span></div>
+  <!-- State marks: blocks/marks.md, such as the verdict, how many goals wait for approval and how many questions are open -->
+  <ul class="marks">
+    <li class="mark">first principles</li>
+    <li class="mark waits">N goals wait for your approval</li>
+  </ul>
+</header>
+
+<section data-role="verdict">
+  <h2>Verdict</h2><!-- pl: Werdykt -->
+  <!-- "When to use it, and when to copy" of hooks/context/first-principles.md decides. pl: Od first principles / Przez analogię -->
+  <p><b>From first principles</b>, because the usual answer is expensive, unchecked, or does not reach the goal.</p>
+  <p class="muted">What would turn the verdict: the one thing that would make copying (or deriving) right.</p>
+</section>
+
+<section data-role="goal">
+  <h2>Goals and what is fixed</h2><!-- pl: Cele i stałe -->
+  <!-- blocks/goals.md: one to three goals, each with who set it and why, and the facts, decisions, requirements and
+       constraints under it. pl: Ustalił: / Zaproponował: -->
+  <h3 class="goal">What the user can see or do once this works.</h3>
+  <p class="by"><b>Set by:</b> who, when, because of what.</p>
+  <ul class="leads">
+    <li><b>What cannot change.</b> One sentence.<span class="note">Fact: its source</span></li>
+  </ul>
+</section>
+
+<section data-role="assumptions">
+  <h2>Assumptions that did not hold</h2><!-- pl: Założenia, które nie przeszły -->
+  <!-- Optional: blocks/table.md -->
+  <table>
+    <tr><th>Assumption</th><th>What refutes it</th></tr>
+    <tr><td>what was taken for a fact</td><td>what the check showed</td></tr>
+  </table>
+</section>
+
+<section data-role="algorithm">
+  <h2>The Algorithm</h2>
+  <!-- The idea through all five steps, in this order; the headings keep their numbers. A step with nothing to do says so and
+       why. When there is no idea yet, the thing questioned is what is done today.
+       pl: Kwestionuj, Usuń, Uprość, Przyspiesz, Automatyzuj -->
+  <h3>1. Question: who wanted it and why</h3>
+  <table>
+    <tr><th>Requirement</th><th>Author</th><th>Result</th></tr>
+    <tr><td>what the idea demands</td><td>you / agent</td><td><b>stays</b> or <b>goes</b>, because…</td></tr>
+  </table>
+  <h3>2. Delete: what we lose by it</h3>
+  <p>What goes, and what it costs. What had to come back.</p>
+  <h3>3. Simplify what is left</h3>
+  <p>The smallest thing that still reaches the goals.</p>
+  <h3>4. Speed up</h3>
+  <p>Where the cycle gets shorter.</p>
+  <h3>5. Automate, last</h3>
+  <p>What may run by itself, and only after what was done by hand.</p>
+</section>
+
+<section data-role="compare">
+  <h2>Compared with other ways</h2><!-- pl: Porównanie sposobów -->
+  <!-- blocks/table.md: the result above, the usual way, and one nobody uses. Then what is not known and the smallest trial
+       that would show it. -->
+  <table>
+    <tr><th>Way</th><th>What it gives</th><th>What it lacks</th></tr>
+    <tr><td><b>The result above</b></td><td>…</td><td>…</td></tr>
+    <tr><td>The usual way</td><td>…</td><td>…</td></tr>
+    <tr><td>One nobody uses</td><td>…</td><td>…</td></tr>
+  </table>
+  <p><b>Smallest trial:</b> what to try first, and what result would end it.</p>
+</section>
+
+<!-- The analogy path, instead of the three sections above. pl: Czy kopia realizuje cele; tak / częściowo / nie
+
+<section data-role="analogy">
+  <h2>Does the copy reach the goals</h2>
+  <p><b>We copy:</b> the known solution, and where it is taken from.</p>
+  <table>
+    <tr><th>Goal</th><th>Reached</th><th>What shows it</th></tr>
+    <tr><td>the goal, shortened</td><td><b>yes</b> / partly / no</td><td>a check, a source, a trial</td></tr>
+  </table>
+  <p><b>Different here:</b> what the copy carries that does not fit us, and the small change that closes it.</p>
+</section>
+-->
+
+<!-- Optional: a section with data-role "open" here, titled "To decide" (pl: Do rozstrzygnięcia), holding the one
+     form of blocks/questions.md. -->
+
+<p class="muted">Details on request: what can be asked for.</p><!-- pl: Szczegóły na pytanie: … -->

@@ -28,5 +28,6 @@ Thumbs.db
 
 # Working pages of one task, never committed
 docs/visual/plan/
+docs/visual/analysis/
 docs/visual/proof/
 docs/visual/prototype/

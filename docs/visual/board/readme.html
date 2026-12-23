@@ -455,8 +455,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       </div>
     </div>
     <div class="stats">
-      <div><b>6</b><span>kinds of page: spec, plan, recap, proof, prototype, roadmap</span></div>
-      <div><b>15</b><span>skills, started by you or the agent</span></div>
+      <div><b>7</b><span>kinds of page: spec, plan, analysis, recap, proof, prototype, roadmap</span></div>
+      <div><b>16</b><span>skills, started by you or the agent</span></div>
       <div><b>3</b><span>hooks: the same rules in every project, some enforced by code</span></div>
       <div><b>0</b><span>accounts or API keys to set up</span></div>
     </div>
@@ -516,7 +516,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   </div>
   <div class="strip">
     <span class="lbl">In git, recommended</span>
-    <span class="tag warn">.gitignore</span> plan, recap, proof, prototype <code>docs/visual/{plan,recap,proof,prototype}/</code> ·
+    <span class="tag warn">.gitignore</span> plan, analysis, recap, proof, prototype <code>docs/visual/{plan,analysis,recap,proof,prototype}/</code> ·
     <span class="tag ok">commit</span> final spec, with the accepted deviations written in, and the roadmap
   </div>
   <div class="strip">
@@ -535,6 +535,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <div><span class="ico">🎨</span><h4><code>prototype-ui</code></h4><p class="when">a screen looks wrong, and how it should look is open</p><p>three to five real looks of the screen, built in a copy of the app and shot as it renders them</p><div class="foot"><span class="tag accent">you pick one by looking</span></div></div>
     <div><span class="ico">👆</span><h4><code>interactive-annotated-prototype</code></h4><p class="when">you want to click through an idea before it is built</p><p>one page from the app's own components, with notes and arrows on it</p><div class="foot"><span class="tag accent">you turn the notes on and off</span></div></div>
     <div><span class="ico">🗺️</span><h4><code>visual-roadmap</code></h4><p class="when">you want to see where the project is heading</p><p>the goals only, as outcomes for you, in a fixed order: reached, now, next</p><div class="foot"><span class="tag accent">moves with each goal</span></div></div>
+    <div><span class="ico">⚖️</span><h4><code>analysis</code></h4><p class="when">an idea nobody has questioned yet</p><p>the goals and who set them, then The Algorithm, or a check that a known solution is good enough</p><div class="foot"><span class="tag accent">the verdict comes first</span></div></div>
   </div>
   <div class="group">⚙️ Ways of working</div>
   <div class="cards" style="--cols:4">
@@ -559,6 +560,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <div class="if">A long or parallel run on a Pro/Max plan</div><div class="then ok">limit-guard <small>by itself</small></div>
     <div class="if">Work across several pull requests, finished</div><div class="then">visual-recap <small>for when you were away</small></div>
     <div class="if">Only want what differs from the spec</div><div class="then">visual-recap deviations <small>+ why</small></div>
+    <div class="if">An idea nobody has questioned yet</div><div class="then">analysis <small>derive or copy</small></div>
     <div class="if">A screen looks wrong, but how it should look is open</div><div class="then">prototype-ui <small>real looks to pick from</small></div>
     <div class="if">You want to click through an idea before it is built</div><div class="then">interactive-annotated-prototype <small>with notes</small></div>
     <div class="if">A change is ready for review</div><div class="then">agent-review <small>a separate reviewer reads the diff</small></div>
