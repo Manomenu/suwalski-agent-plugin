@@ -27,6 +27,10 @@ tree when the branch has no commits of its own).
   reviewer word for word, and keep each finding's `kind` in what comes back. Without a list, findings have no kind.
 - **Guard candidates.** A finding whose `guard` (defined in `agents/reviewer.md`) is not `none` is a
   guard candidate; the owner decides which become rules (method.md, section 5).
+- **A mistake that got past the review is kept.** When a bug is traced to a pull request this review had passed, add one
+  row to the repository's `docs/review-cases.md` (created with the first one): the pull request, the commit the reviewer
+  read, what it should have reported. That is the reviewer's test set. Run it only when the reviewer's model
+  or instructions change: each case once with the old and once with the new, compared by how many it finds.
 - **No page.** A review is valid for one merge request only, so it stays in the conversation.
 
 ## What comes back

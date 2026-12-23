@@ -530,7 +530,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="cards" style="--cols:4">
     <div><span class="ico">🎯</span><h4><code>visual-spec</code></h4><p class="when">before a larger change</p><p>goal and what is fixed, scenarios, acceptance criteria, rejected approaches; only what is settled</p><div class="foot"><span class="tag accent">what and why</span></div></div>
     <div><span class="ico">🔍</span><h4><code>visual-recap</code></h4><p class="when">after work that is not one pull request</p><p>is the goal closer, what is done, what was decided without you, what is left for you</p><div class="foot"><span class="tag accent">for when you were away</span></div></div>
-    <div><span class="ico">🧾</span><h4><code>pr-proof</code></h4><p class="when">after CI is green</p><p>a one-minute story in STAR order, with the before/after evidence shown; none for a refactor</p><div class="foot"><span class="tag accent">you read this, not the tests</span></div></div>
+    <div><span class="ico">🧾</span><h4><code>pr-proof</code></h4><p class="when">recorded before the push, written after CI</p><p>a one-minute story in STAR order, with the before/after evidence shown; none for a refactor</p><div class="foot"><span class="tag accent">you read this, not the tests</span></div></div>
     <div><span class="ico">🔎</span><h4><code>agent-review</code></h4><p class="when">a change is ready for review</p><p>a separate reviewer reads the diff and its tests: bugs, edge cases, tests that could not fail, scope beyond the spec</p><div class="foot"><span class="tag accent">findings in chat, not the diff</span></div></div>
     <div><span class="ico">🎨</span><h4><code>prototype-ui</code></h4><p class="when">a screen looks wrong, and how it should look is open</p><p>three to five real looks of the screen, built in a copy of the app and shot as it renders them</p><div class="foot"><span class="tag accent">you pick one by looking</span></div></div>
     <div><span class="ico">👆</span><h4><code>interactive-annotated-prototype</code></h4><p class="when">you want to click through an idea before it is built</p><p>one page from the app's own components, with notes and arrows on it</p><div class="foot"><span class="tag accent">you turn the notes on and off</span></div></div>
@@ -575,6 +575,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <div class="settings" style="--cols:2">
     <div class="setting fixed"><h4>How to work with me</h4><p>short replies, pictures over prose, no raw code, honest status; edit it in <code>working-with-user.md</code></p><span class="tag">always on</span></div>
     <div class="setting"><h4>Suggest a spec and a recap</h4><p>offers a spec before larger changes, codes after it is approved</p><span class="toggle"></span></div>
+    <div class="setting"><h4>Offer the bigger version</h4><p>asked for a piece, names the whole goal in one line</p><span class="toggle"></span></div>
     <div class="setting"><h4>Status line at the end of answers</h4><p>🟢 done · 🟡 pending · 🔴 waiting for you</p><span class="toggle"></span></div>
     <div class="setting"><h4>Read the docs before coding</h4><p>official docs of the installed version, not memory</p><span class="toggle"></span></div>
   </div>

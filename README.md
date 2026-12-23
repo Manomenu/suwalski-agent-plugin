@@ -244,7 +244,7 @@ which become rules. A new rule goes as low as it can.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/settings-dark.png">
-  <img alt="Settings in /plugin → Installed → suwagent → Configure options: 'How to work with me' is always on; switches for Suggest a spec and a recap, Status line, Read the docs before coding (all on by default); Where visual documents go: artifact (default: local HTML plus a private claude.ai artifact) or local (nothing leaves the machine, for client repositories)." src="docs/visual/board/img/readme/settings-light.png" width="100%">
+  <img alt="Settings in /plugin → Installed → suwagent → Configure options: 'How to work with me' is always on; switches for Suggest a spec and a recap, Offer the bigger version, Status line, Read the docs before coding (all on by default); Where visual documents go: artifact (default: local HTML plus a private claude.ai artifact) or local (nothing leaves the machine, for client repositories)." src="docs/visual/board/img/readme/settings-light.png" width="100%">
 </picture>
 
 - An artifact is private until you share it; its link is recorded in `docs/visual/<kind>/claude-artifacts.md`.
@@ -265,6 +265,7 @@ The working agreement is plain Markdown that a `SessionStart` hook adds to every
 | [`workflow-map.md`](plugins/suwagent/hooks/context/workflow-map.md) | how a task runs, in five numbered steps; opens the session context |
 | [`visual-workflow.md`](plugins/suwagent/hooks/context/visual-workflow.md) | when to offer each page, which way of working to recommend, and a pointer to the method |
 | [`method.md`](plugins/suwagent/hooks/context/method.md) | the method, read by the agent when a task needs it (not printed at session start, which Claude Code caps at 10,000 characters): sizing, one living spec per feature, criteria as guardrails, contracts on boundaries, the gate, two review paths, brownfield order, where each thing lives in a repository |
+| [`think-bigger.md`](plugins/suwagent/hooks/context/think-bigger.md) | asked for a piece of a larger goal, the agent offers the whole goal in one line |
 | [`quick-recap.md`](plugins/suwagent/hooks/context/quick-recap.md) | the 🟢 🟡 🔴 status line |
 | [`mandatory-docs.md`](plugins/suwagent/hooks/context/mandatory-docs.md) | docs before code |
 

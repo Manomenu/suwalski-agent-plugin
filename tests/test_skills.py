@@ -96,11 +96,16 @@ class Skills(unittest.TestCase):
     def test_first_principles_are_always_on_and_the_hook_names_their_file(self):
         import subprocess
         env = {"PATH": "/usr/bin:/bin", "CLAUDE_PLUGIN_OPTION_SUGGEST_VISUAL_DOCS": "false",
-               "CLAUDE_PLUGIN_OPTION_QUICK_RECAP": "false", "CLAUDE_PLUGIN_OPTION_MANDATORY_DOCS": "false"}
+               "CLAUDE_PLUGIN_OPTION_QUICK_RECAP": "false", "CLAUDE_PLUGIN_OPTION_MANDATORY_DOCS": "false",
+               "CLAUDE_PLUGIN_OPTION_THINK_BIGGER": "false"}
         out = subprocess.run(["sh", str(PLUGIN / "scripts" / "session-context.sh")], capture_output=True, text=True,
                              encoding="utf-8", env=env, check=True).stdout
         self.assertIn('First principles, never "as always"', out)
         self.assertIn(as_shell_path(PLUGIN / "hooks" / "context" / "first-principles.md"), out)
+        self.assertNotIn("A bigger goal", out)
+        on = subprocess.run(["sh", str(PLUGIN / "scripts" / "session-context.sh")], capture_output=True, text=True,
+                            encoding="utf-8", env={"PATH": "/usr/bin:/bin"}, check=True).stdout
+        self.assertIn("A bigger goal, never a bigger pull request", on)
         procedure = (PLUGIN / "hooks" / "context" / "first-principles.md").read_text(encoding="utf-8")
         for phrase in ("Name the goal as an outcome, never as a tool", "Separate facts from assumptions",
                        "Delete before improving", "Compare with the usual way", "The Algorithm", "Who set each requirement",
