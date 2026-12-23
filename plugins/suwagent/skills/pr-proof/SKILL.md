@@ -49,8 +49,9 @@ with the reason ("no spec and no snapshot changed: behaviour unchanged"), and st
 
 With `record` in the arguments, do only this and write no page. There is no pull request yet: read the diff of the
 current branch. Refuse by kind as above, choose the scenes and the notes, and have them made as "Where the recordings
-come from" says, asking the recorder for a fault walk. With no recorder, or no screen at all, do the walk yourself on
-the running product, by the same point of `agents/recorder.md`.
+come from" says, asking the recorder for a fault walk. With no recorder, or nothing to see on a screen,
+make no recording and do the walk yourself on the running product, by the same point of `agents/recorder.md`; the real
+answers it got go into `shots.md`.
 
 The files go into `docs/visual/proof/media/<spec slug or branch name>/after/` and `before/`, and the recorder's lines
 about them (what each shows, each note with its `data-at`) into `shots.md` beside the two. The folder is gitignored
@@ -131,9 +132,9 @@ rerunning the tests: the tests already ran once, in CI.
 - No recorder: take screenshots of the real running product yourself, one per state of the scenario
   (`vdoc.py shot`, or this session's browser tool; see "Screenshots" in authoring.md), and say in one
   line of `result` that they are your own.
-- No screen at all (an API, a CLI, a library): show the behaviour from the spec's scenarios as
-  `steps`, with the real answers of a run that happened, and say in one line that there is
-  nothing to record.
+- Nothing to see: no screen at all (an API, a CLI, a library), or a screen on which the change does not show. Record
+  nothing: show the behaviour from the spec's scenarios as `steps`, with the real answers of a run that happened,
+  and say in one line that there is nothing to record.
 - Copy the files you show into `media/` next to the page, named after the page, and pass each
   in `files` when publishing.
 
