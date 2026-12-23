@@ -41,8 +41,8 @@ RULES = {
     "a reworded criterion with an unchanged test": ("while its tests did not", "agents/reviewer.md"),
     "the bigger version is offered in one line": ("A bigger goal, never a bigger pull request", CONTEXT + "think-bigger.md"),
     "an optimisation has a number and an end": ("choose one number, say why it matters and at what value you stop", CONTEXT + "workflow-map.md"),
-    "the threat page comes with the first login or deployment": ("also writes docs/SECURITY.md", CONTEXT + "method.md"),
-    "when an explanatory film is offered": ("An explanatory film is offered only when all three hold", PAGE_RULES + "show-it.md"),
+    "the threat page comes with the first login or deployment": ("The first task on login, accounts or a deployment also writes", CONTEXT + "engineering.md"),
+    "when an explanatory film is offered": ("An explanatory film is offered only when all three hold", PAGE_RULES + "details-on-request.md"),
     "a mistake that got past the review is kept": ("A mistake that got past the review is kept", "skills/agent-review/SKILL.md"),
     "a number stands next to its comparison": ("Every number stands next to what it is compared with", PAGE_RULES + "show-it.md"),
 }

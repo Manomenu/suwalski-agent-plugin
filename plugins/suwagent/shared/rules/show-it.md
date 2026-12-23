@@ -21,10 +21,10 @@ in its skill.
 - **A recording only where something moves; a still state is a screenshot.** A video of one
   screen makes the reader wait for nothing (`vdoc.py check` refuses a recording in which nothing
   changes once it has loaded).
-- **An explanatory film is offered only when all three hold: the user decides about something that
-  happens over time, has not seen it work, and one picture cannot show it.** Proof is no such film.
 - **A recording that reaches a page longer than the screen scrolls to what it is meant to show, at
-  a reading pace.** A recorder without that step gets it before its recordings are shown.
+  a reading pace.** The reader sees the point, not only the top of the page. A project recorder
+  scrolls to a text it is given and fails a recording that ends before it; a recorder without that
+  step gets it before its recordings are shown.
 - **Never an invented picture.** A sketch only when the product cannot be run, labelled as a
   sketch: a picture that looks real is believed.
 - **Each thing a page says was changed gets a before/after picture of what it is about**, or one

@@ -10,13 +10,19 @@ class Recorder(unittest.TestCase):
         self.assertEqual("sonnet", fields["model"])
         self.assertFalse({t.strip() for t in fields["tools"].split(",")} & {"Edit", "Write", "NotebookEdit"})
 
-    def test_it_looks_for_faults_of_the_product_before_the_push_and_reports_them_first(self):
+    def test_a_fault_walk_happens_only_when_asked_and_reports_its_faults_first_with_what_was_not_walked(self):
         agent = (PLUGIN / "agents" / "recorder.md").read_text(encoding="utf-8")
-        self.assertIn("look for faults of the change itself", agent)
-        self.assertLess(agent.index("Return first the faults"), agent.index("Then one line per file"))
-        proof = (PLUGIN / "skills" / "pr-proof" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("## `record`: the recordings alone, before the push", proof)
-        self.assertIn("[record:", frontmatter(PLUGIN / "skills" / "pr-proof" / "SKILL.md")["argument-hint"])
+        for phrase in ("Only when the brief asks for a fault walk", "look for faults of the product", "Fix none",
+                       "open with the faults", "what the recorder could not walk"):
+            self.assertIn(phrase, " ".join(agent.split()))
+
+    def test_record_makes_no_page_asks_for_the_walk_and_hands_over_one_folder_with_the_notes(self):
+        path = PLUGIN / "skills" / "pr-proof" / "SKILL.md"
+        section = " ".join(path.read_text(encoding="utf-8").split("## `record`")[1].split("## How it reads")[0].split())
+        for phrase in ("before the push", "write no page", "asking the recorder for a fault walk", "do the walk yourself",
+                       "`before/`", "`shots.md`", "Return the faults first"):
+            self.assertIn(phrase, section)
+        self.assertIn("[record:", frontmatter(path)["argument-hint"])
 
     def test_the_skills_that_show_screens_hand_the_shooting_to_it_and_name_no_model(self):
         for skill in ("pr-proof", "prototype-ui"):
