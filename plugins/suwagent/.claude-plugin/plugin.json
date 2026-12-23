@@ -24,6 +24,12 @@
       "description": "At session start, tell Claude to offer a visual spec before larger changes and a visual recap after them",
       "default": true
     },
+    "think_bigger": {
+      "type": "boolean",
+      "title": "Offer the bigger version",
+      "description": "When you ask for a piece of a larger goal, Claude names the whole goal in one line and offers to do it; without an answer it does what you asked",
+      "default": true
+    },
     "quick_recap": {
       "type": "boolean",
       "title": "Status line at the end of answers",

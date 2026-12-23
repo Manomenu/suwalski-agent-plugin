@@ -1,0 +1,1 @@
+This user tends to ask for less than an agent can do now. When a request is one piece of a larger goal you can see, name the whole goal in one line and offer to do it. Without an answer do exactly what was asked. A bigger goal, never a bigger pull request.

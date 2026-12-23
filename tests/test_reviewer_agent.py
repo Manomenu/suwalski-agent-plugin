@@ -46,6 +46,11 @@ class Reviewer(unittest.TestCase):
         self.assertIn("whether they would go red if the behaviour broke", agent)
         self.assertIn("rule 16 of the engineering rules", agent)
 
+    def test_the_reviewer_reads_the_threat_page_and_judges_untrusted_input_by_it(self):
+        agent = " ".join((PLUGIN / "agents" / "reviewer.md").read_text(encoding="utf-8").split())
+        self.assertIn("`docs/threats.md`, when the repository has one", agent)
+        self.assertIn("takes an input it calls untrusted without a check", agent)
+
     def test_a_finding_gets_a_kind_only_from_a_list_the_caller_gives(self):
         skill = (PLUGIN / "skills" / "agent-review" / "SKILL.md").read_text(encoding="utf-8")
         agent = (PLUGIN / "agents" / "reviewer.md").read_text(encoding="utf-8")

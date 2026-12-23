@@ -29,7 +29,9 @@ where it says otherwise.
 
 5. **Validate where data enters, trust it inside.** Arguments, config, files, network and database
    rows are parsed into domain types at the edge, once. *Test: is this data crossing a boundary right
-   here? If not, the check is redundant.*
+   here? If not, the check is redundant.* The first task on login, accounts or a deployment also writes
+   `docs/threats.md`, one short page: what an attacker would want here, which inputs are not trusted, what
+   must never leak. Later tasks keep it true; written before such a task it would be guesswork.
 6. **Logic in pure functions, a thin shell around them.** *Test: can this be called with plain
    values, with no framework and no I/O?*
 
@@ -54,7 +56,8 @@ where it says otherwise.
 
 ## Fixing
 
-13. **Reproduce first, on the real surface.** The failing test lands before the fix.
+13. **Reproduce first, on the real surface.** The failing test lands before the fix. A bug that came in with
+    a pull request its review had passed also goes to the reviewer's test set (`/suwagent:agent-review` says how).
 14. **Fix where it first went wrong.** A guard, a retry, a clamped value or a swallowed error is a fix
     only when the state it handles is legitimate; otherwise it hides the bug. Nothing ships because
     it "might help". *Test: is the triggering state one the system should ever be in?*

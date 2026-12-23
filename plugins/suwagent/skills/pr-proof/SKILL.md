@@ -1,8 +1,8 @@
 ---
 name: pr-proof
 description: Write the PR proof of a pull request, the one page the user reads instead of the diff. It tells the change as a short linear story (situation, task, action, result, what remains) that is read top to bottom in a minute, and leaves the details for the reader to ask about. The result is shown by kind of change: screenshots and video before and after for a UI change, one scenario before and after for a behaviour change, an evaluation table before and after for a model's behaviour, the bug before and the fix after for a bug fix, the behaviour after for a new feature. Recordings and screenshots come only from the project's own recorder, run on the branch and on `master`, never from CI's test recordings. With no recorder, the agent's own screenshots of the running product, said to be its own. It refuses a refactor, optimisation, performance or stability change, which has nothing to show.
-when_to_use: Called by the project's ship flow after CI is green and the review is clean; or a developer working by hand asks for the page of a pull request or of the current branch, "pr-proof", "dowód PR", "pokaż przed i po".
-argument-hint: "[pull request number | empty for the current branch's] [recordings: folders of the after and before recordings]"
+when_to_use: Called by the project's ship flow twice, with `record` before the push and for the page after CI is green; or a developer working by hand asks for the page of a pull request or of the current branch, "pr-proof", "dowód PR", "pokaż przed i po".
+argument-hint: "[record: only the recordings, before the push] [pull request number | empty for the current branch's] [recordings: the folder `record` made]"
 ---
 
 # PR proof
@@ -44,6 +44,21 @@ contradiction: say so and stop. A bug fix changes a spec only when the bug revea
 matters and no criterion holds it.
 A refactor, optimisation, performance or stability change gets no page: say so in one line,
 with the reason ("no spec and no snapshot changed: behaviour unchanged"), and stop.
+
+## `record`: the recordings alone, before the push
+
+With `record` in the arguments, do only this and write no page. There is no pull request yet: read the diff of the
+current branch. Refuse by kind as above, choose the scenes and the notes, and have them made as "Where the recordings
+come from" says, asking the recorder for a fault walk. With no recorder, or nothing to see on a screen,
+make no recording and do the walk yourself on the running product, by the same point of `agents/recorder.md`; the real
+answers it got go into `shots.md`.
+
+The files go into `docs/visual/proof/media/<spec slug or branch name>/after/` and `before/`, and the recorder's lines
+about them (what each shows, each note with its `data-at`) into `shots.md` beside the two. The folder is gitignored
+(`hooks/context/method.md`, section 8): check it first, because the project's gate may refuse untracked files.
+
+Return the faults first, each said to belong to the change or to be older than it (does `master` do the same?), then the
+folder. A fault found here is fixed before the first CI run, instead of costing a second one.
 
 ## How it reads
 
@@ -92,7 +107,7 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
    Numbers only from runs that happened; name the runs on request, never invent one. Where the
    recordings come from is below.
 6. `remaining`: what is left, at most 3 leads (`blocks/leads.md`): partial misses with their counts, what
-   fails for another reason (and whose task it is), and the findings of `/suwagent:agent-review`
+   fails for another reason (and whose task it is), the faults older than the change, and the findings of `/suwagent:agent-review`
    the change did not fix.
 7. The last line: "Szczegóły na pytanie:" followed by what can be asked for (the runs, traces,
    the prompt or the diff before and after, the review findings, the exceptions this pull
@@ -104,8 +119,8 @@ Only from the project's own recorder: the command its AGENTS.md names for record
 the running product. Never from CI's test recordings (nobody can see anything in them) and never by
 rerunning the tests: the tests already ran once, in CI.
 
-- **Handed-over recordings win.** When the caller names folders with the after and the before
-  recordings, use exactly those and record nothing yourself.
+- **Handed-over recordings win.** When the caller names the folder `record` made, use its files and its
+  `shots.md`. Record a scene again only when a later commit changed what it shows.
 - **The `suwagent:recorder` agent makes them**: you choose what to show and write the notes, and it gets all the scenes of
   the page in one brief, before and after. Look at what it returns before you use it.
 - **Every recording of typical use carries its notes** (`show-it.md`): the recorder's note step before each click on
@@ -117,9 +132,9 @@ rerunning the tests: the tests already ran once, in CI.
 - No recorder: take screenshots of the real running product yourself, one per state of the scenario
   (`vdoc.py shot`, or this session's browser tool; see "Screenshots" in authoring.md), and say in one
   line of `result` that they are your own.
-- No screen at all (an API, a CLI, a library): show the behaviour from the spec's scenarios as
-  `steps`, with the real answers of a run that happened, and say in one line that there is
-  nothing to record.
+- Nothing to see: no screen at all (an API, a CLI, a library), or a screen on which the change does not show. Record
+  nothing: show the behaviour from the spec's scenarios as `steps`, with the real answers of a run that happened,
+  and say in one line that there is nothing to record.
 - Copy the files you show into `media/` next to the page, named after the page, and pass each
   in `files` when publishing.
 

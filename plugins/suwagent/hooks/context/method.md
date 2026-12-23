@@ -36,6 +36,7 @@ Only the final spec and the roadmap are committed: the roadmap (docs/visual/road
 | docs/visual/spec/<feature>.html | the living spec: what, why, criteria with ids | when the task touches that feature |
 | docs/adr/ | decisions that span features; never edited, superseded by a new file | on demand |
 | the gate (check script, tests, lint, hooks) | the rules that are enforced | after a turn that leaves uncommitted code and before a commit (quick), in the project's ship flow (quick + changed e2e), in CI (full) |
+| docs/threats.md | what an attacker would want, what is not trusted, what must never leak (engineering.md, rule 5) | when a task touches login, accounts or a deployment, and in its review |
 | CONTEXT.md in a legacy module | purpose, traps, where to start | when the task enters the module |
 | the plugin's hooks and agent | enforced by the plugin, not asked: a force-push and a merge into the main branch outside `gh pr merge --auto` ask the owner (PreToolUse); auto-merge after the owner's yes to the PR proof is not asked twice; a changed visual page that fails `vdoc.py check` holds the turn open (Stop); the reviewer agent has no edit tool | always |
 | docs/visual/roadmap/roadmap.html | the goals in order: reached, now, next; every task serves the one now | when a task starts or reaches a goal |

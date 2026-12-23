@@ -23,7 +23,8 @@ the id and judge, by rule 16 of the engineering rules, whether they would go red
 A touched criterion that no test names, or whose tests would stay green, is a finding. So is a criterion whose wording changed while its tests did not, since they may still guard the old promise, unless the change says in so many words that they prove the new one. And the product's
 principles, when the project's `AGENTS.md` names where it keeps them: read them, and a diff that does what a
 principle refuses is a finding that quotes the principle by its bold lead, a `should fix` at least; a
-principle the diff does not touch is not mentioned. Not whether the spec is right, whether the feature should exist, or whether the
+principle the diff does not touch is not mentioned. And `docs/threats.md`, when the repository has one: a diff that
+takes an input it calls untrusted without a check, or lets out what it says must never leak, is a finding. Not whether the spec is right, whether the feature should exist, or whether the
 architecture is the best one: that is the human's job on the spec.
 
 ## Report

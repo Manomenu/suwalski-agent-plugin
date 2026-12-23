@@ -14,5 +14,6 @@ if [ "${CLAUDE_PLUGIN_OPTION_SUGGEST_VISUAL_DOCS:-true}" != "false" ]; then
     echo "The method is described in $dir/method.md (read it before writing a spec or reviewing a change; it says which pages are committed)."
     part true visual-workflow.md
 fi
+part "${CLAUDE_PLUGIN_OPTION_THINK_BIGGER:-true}" think-bigger.md
 part "${CLAUDE_PLUGIN_OPTION_QUICK_RECAP:-true}" quick-recap.md
 part "${CLAUDE_PLUGIN_OPTION_MANDATORY_DOCS:-true}" mandatory-docs.md
