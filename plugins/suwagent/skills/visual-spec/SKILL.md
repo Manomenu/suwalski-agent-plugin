@@ -120,7 +120,7 @@ Follow the hand-off step in authoring.md. The build starts once the spec is appr
 
 ## When the task is finished
 
-The spec is committed as the **final spec** (`hooks/context/method.md`, section 8; the accepted deviations come
+The spec is committed as the **final spec** (`hooks/context/method.md`, sections 2 and 8; the accepted deviations come
 from `/suwagent:visual-recap deviations`). Its acceptance criteria then describe what was built and verified.
 
 Send a reviewer the spec files' diff in the merge request, not a link to this page: a living spec moves as

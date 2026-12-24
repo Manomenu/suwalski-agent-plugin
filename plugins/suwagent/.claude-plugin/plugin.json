@@ -20,8 +20,8 @@
   "userConfig": {
     "suggest_visual_docs": {
       "type": "boolean",
-      "title": "Suggest a spec and a recap",
-      "description": "At session start, tell Claude to offer a visual spec before larger changes and a visual recap after them",
+      "title": "Work through specs and pages",
+      "description": "At session start, tell Claude to write a visual spec before larger changes and that you review on pages",
       "default": true
     },
     "think_bigger": {
