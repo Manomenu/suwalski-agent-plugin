@@ -1,6 +1,6 @@
 ---
 name: visual-readme
-description: Rewrite the repository's README so it is told in pictures, the way a visual recap is, instead of walls of text. The pictures are panels on a board page (hero, before/after, how it works, features, which one when, settings) built from the suwagent visual blocks, rendered to light and dark PNGs that GitHub switches with the reader's theme, and redrawn from the same source whenever the project changes. Text stays only where people copy it or search for it (install, commands, configuration, troubleshooting). Start it only when the user explicitly asks for it (by name or by plain words), never on your own initiative.
+description: Rewrite the repository's README so it is told in light and dark pictures. Start it only when the user explicitly asks for it.
 argument-hint: "[what to stress, or the audience]"
 ---
 
@@ -14,7 +14,7 @@ to PNGs; the README shows them and keeps the text that must stay text.
 
 Read first:
 
-- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`, especially "Boards: pages that become pictures"
+- `${CLAUDE_PLUGIN_ROOT}/shared/authoring.md`
 - the board blocks in `${CLAUDE_PLUGIN_ROOT}/shared/blocks/`: `hero.md`, `flow.md`, `cards.md`,
   `versus.md`, `pick.md`, `settings.md`, `strip.md`, and `terminal.md` for a command-line product
 
@@ -52,13 +52,13 @@ panels. A suwagent spec or recap of the project can also give a picture:
 
 ## 3. Build the board
 
-Make it with `vdoc.py new board readme --title "<project> README"` (authoring.md, "Boards"). If `docs/visual/board/readme.html` already exists, edit it instead, and run `vdoc.py
+Make it with `vdoc.py new board readme --title "<project> README"`. If `docs/visual/board/readme.html` already exists, edit it instead, and run `vdoc.py
 refresh` on it first so it has the current blocks. Write the panels between `<!-- CONTENT
 START -->` and `<!-- CONTENT END -->`, in the README's language (the project's, not
 necessarily the user's), with real names, real commands and real numbers. Keep each panel's
-text short: a picture with paragraphs in it is a wall of text with extra steps. Then check and render it with `--picture`, as authoring.md "Boards" says.
+text short: a picture with paragraphs in it is a wall of text with extra steps. Then check and render it with `--picture` ("Boards" below).
 
-Look at every picture as authoring.md says; `render --only <id>` redraws one panel.
+Look at every picture; `render --only <id>` redraws one panel.
 
 ## 4. Write the README
 
@@ -83,3 +83,26 @@ Look at every picture as authoring.md says; `render --only <id>` redraws one pan
 - The board, the PNGs and the README go in together, when the user commits.
 - Hand over as authoring.md says: which panels, what text was kept or dropped, what wasn't
   verified (GitHub's rendering can only be seen after a push).
+
+## Boards: pages that become pictures
+
+A **board** is a page of picture panels, made to be turned into PNGs for a place that can't
+show HTML: a README, a pull request, slides, a chat. Each `<section id="…">` on it is one
+picture. It uses the same styles as the documents, so the pictures look like the pages.
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py" new board readme --title "reportgen README"   # docs/visual/board/readme.html
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py" check docs/visual/board/readme.html
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/vdoc.py" render docs/visual/board/readme.html --picture
+```
+
+- A board has no feedback bar and no date in its name: it is the
+  source of the pictures, edited and rendered again whenever they need to change.
+- Write one `<section id="hero">` per picture, built from the board blocks of `blocks/`
+  (`hero.md`, `flow.md`, `cards.md`, `versus.md`, `pick.md`, `settings.md`, `strip.md`) and any other block. A section is about one screen at most.
+- `render` writes `img/<board>/<id>-light.png` and `<id>-dark.png` next to the board, at 2x,
+  trimmed to the card with a transparent margin. `--only ID…` renders some of them,
+  `--picture` prints a `<picture>` snippet for each that switches with the reader's theme.
+- **Look at every picture** after rendering (open the PNG): a cut-off bottom (`render`
+  warns), a card alone in a row (`--cols`), text that wraps badly.
+- Pictures are rendered with Firefox or Chrome.

@@ -1,7 +1,7 @@
 ---
 name: analysis
-description: Write an analysis of a topic, an idea or a problem as one visual page. A verdict on top says whether it is worth reasoning from first principles or whether a known solution is good enough to copy; then come the goals (who set each and why) with the facts, decisions, requirements and constraints under each. A first-principles verdict takes the idea through The Algorithm and compares the result with the usual way; an analogy verdict skips that and only judges whether the copied solution reaches each goal. Start it only when the user asks for it, by name or in plain words, never as a step of the usual work.
-when_to_use: The user says "analysis", "analiza", "zrób analizę", "przeanalizuj od first principles", "ustal cele i stałe", "the algorithm", "czy to w ogóle ma sens", or asks whether an idea should exist, what its goals are, or whether to copy a known solution.
+description: Write an analysis page of an idea or a problem: a verdict (first principles or copy a known solution), the goals and what is fixed. Start it only when the user asks for it.
+when_to_use: "analiza", "przeanalizuj od first principles", "ustal cele i stałe", "the algorithm", "czy to w ogóle ma sens".
 argument-hint: "[the topic, idea or problem]"
 ---
 

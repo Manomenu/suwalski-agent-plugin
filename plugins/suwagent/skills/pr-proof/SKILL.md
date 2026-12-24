@@ -1,7 +1,7 @@
 ---
 name: pr-proof
-description: Write the PR proof of a pull request, the one page the user reads instead of the diff. It tells the change as a short linear story (situation, task, action, result, what remains) that is read top to bottom in a minute, and leaves the details for the reader to ask about. The result is shown by kind of change: screenshots and video before and after for a UI change, one scenario before and after for a behaviour change, an evaluation table before and after for a model's behaviour, the bug before and the fix after for a bug fix, the behaviour after for a new feature. Recordings and screenshots come only from the project's own recorder, run on the branch and on `master`, never from CI's test recordings. With no recorder, the agent's own screenshots of the running product, said to be its own. It refuses a refactor, optimisation, performance or stability change, which has nothing to show.
-when_to_use: Called by the project's ship flow twice, with `record` before the push and for the page after CI is green; or a developer working by hand asks for the page of a pull request or of the current branch, "pr-proof", "dowód PR", "pokaż przed i po".
+description: Write the PR proof, the one page the user reads instead of the diff: the goal, what changed and the result shown before and after. With `record` it makes only the recordings. Not for a refactor, optimisation, performance or stability change.
+when_to_use: Called by the project's ship flow; or "pr-proof", "dowód PR", "pokaż przed i po".
 argument-hint: "[record: only the recordings, before the push] [pull request number | empty for the current branch's] [recordings: the folder `record` made]"
 ---
 
@@ -42,8 +42,7 @@ Read the kind of change from the diff against the merge-base with `master`:
 Code that visibly changes behaviour while no spec changed and no test was red before it is a
 contradiction: say so and stop. A bug fix changes a spec only when the bug revealed a promise that
 matters and no criterion holds it.
-A refactor, optimisation, performance or stability change gets no page: say so in one line,
-with the reason ("no spec and no snapshot changed: behaviour unchanged"), and stop.
+A kind without a page: say so in one line with the reason, and stop.
 
 ## `record`: the recordings alone, before the push
 
@@ -62,23 +61,17 @@ folder. A fault found here is fixed before the first CI run, instead of costing 
 
 ## How it reads
 
-One story in STAR order (situation, task, action, result, what remains), read top to bottom in
-about a minute, in the language of the conversation. The proof's
-own budget: at most 250 words of prose on the whole page and at most 60 in each section other
-than `result`. No lists of tests, no numbers that are not the evidence, no restating the spec.
-`vdoc.py check` enforces the order and warns when the text runs long or `result` has no evidence.
+One story in STAR order, in the language of the conversation: at most 250 words of prose on the whole page and at most
+60 in each section other than `result`. No lists of tests, no restating the spec. `vdoc.py check` holds the order and the length.
 
 ## Sections, in order
 
 Create the page with `vdoc.py new proof <spec-slug>` (the slug of the living spec the change
-belongs to; a change without a spec takes the branch name) and replace the skeleton's placeholders. All five sections are required
-and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …", "Cel: …",
-"Co się zmieniło", "Rezultat", "Co zostaje"; in English "Situation: …", "Goal: …",
-"What changed", "Result", "What remains").
+belongs to; a change without a spec takes the branch name) and replace the skeleton's placeholders. All five sections are required, each with an
+`<h2>` that starts with its STAR word, as the skeleton names them.
 
 1. **Header**: `doc-kind` "PR proof", the outcome as the title, and right under it the state marks
-   (`blocks/marks.md`): the goal (`goal reached` as `holds`, `goal partly reached` as `waits`, `goal not reached` as
-   `broken`), the gate (`gate 11/11` as `holds`, `broken`, or `unchecked` with the reason
+   (`blocks/marks.md`): the goal (reached, partly, not), the gate (`gate 11/11`, `broken`, or `unchecked` with the reason
    when CI has not proven it), the review path (`ordinary`, or `careful: <what it touches, in words>`, such as
    `careful: login`, when the change touches the always-careful list of `hooks/context/method.md`, which makes it a pull request of its own)
    and how many things remain (`nothing remains` / `2 remain`).
@@ -116,15 +109,12 @@ and visible, each with an `<h2>` that starts with its STAR word ("Sytuacja: …"
 ## Where the recordings come from
 
 Only from the project's own recorder: the command its AGENTS.md names for recordings and screenshots of
-the running product. Never from CI's test recordings (nobody can see anything in them) and never by
-rerunning the tests: the tests already ran once, in CI.
+the running product. Never from CI's test recordings and never by rerunning the tests.
 
 - **Handed-over recordings win.** When the caller names the folder `record` made, use its files and its
   `shots.md`. Record a scene again only when a later commit changed what it shows.
 - **The `suwagent:recorder` agent makes them**: you choose what to show and write the notes, and it gets all the scenes of
   the page in one brief, before and after. Look at what it returns before you use it.
-- **Every recording of typical use carries its notes** (`show-it.md`): the recorder's note step before each click on
-  something new or changed.
 - **After**: the recorder run on the product of the branch. **Before**: the same blocks on the product
   of `master`'s head (a worktree of it). Something new has no before.
 - Run the product as AGENTS.md says first; the recorder's `--help` says what it needs. Say in one line

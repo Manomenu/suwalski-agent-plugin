@@ -1,7 +1,7 @@
 ---
 name: prototype-ui
-description: Show three to five real looks of one screen on one page, for the owner to look at and pick one. Each variant is built in a throwaway copy of the app from its own components, stylesheet and data, and shot as the app renders it, never drawn as a sketch. The page is a prototype page in the style of the spec and the PR proof (the goal, the facts and what was removed, the screen as it is now, the variants one under another, one question to pick), published as an artifact; the pick then goes into the spec or the build.
-when_to_use: The owner asks to see versions of a screen, "prototype-ui", "pokaż kilka wersji", "zaproponuj wygląd", "jak to mogłoby wyglądać", or says a screen looks wrong or unintuitive without saying how it should look.
+description: Show three to five real looks of one screen on one page, built from the app's own components, for the owner to pick one.
+when_to_use: "pokaż kilka wersji", "zaproponuj wygląd", "jak to mogłoby wyglądać", or a screen looks wrong and the owner does not say how it should look.
 argument-hint: "[which screen, and what is wrong with it]"
 ---
 

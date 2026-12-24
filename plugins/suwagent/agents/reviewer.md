@@ -16,10 +16,9 @@ gives (the rules the author was told to write code by).
 The code: correctness, edge cases the spec names, duplicated logic, complexity a reader would stumble
 on, security (input handling, secrets, permissions), and **scope**: anything the diff does that no
 criterion asks for. And each engineering rule the diff breaks: name the rule by its number and title
-and the concrete instance (the second flag that must stay in sync, the check that is not at a
-boundary, the line no criterion needs). And the tests of each acceptance criterion the diff touches
+and the concrete instance (the line no criterion needs, the fix that hides the bug). And the tests of each acceptance criterion the diff touches
 (its id, `AC-<feature>-<n>`, in the spec's diff or in a test the diff changes): find the tests that name
-the id and judge, by rule 16 of the engineering rules, whether they would go red if the behaviour broke.
+the id and judge, by the engineering rule "A test must be able to fail", whether they would go red if the behaviour broke.
 A touched criterion that no test names, or whose tests would stay green, is a finding. So is a criterion whose wording changed while its tests did not, since they may still guard the old promise, unless the change says in so many words that they prove the new one. And the product's
 principles, when the project's `AGENTS.md` names where it keeps them: read them, and a diff that does what a
 principle refuses is a finding that quotes the principle by its bold lead, a `should fix` at least; a

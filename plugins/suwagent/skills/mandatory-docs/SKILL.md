@@ -1,7 +1,7 @@
 ---
 name: mandatory-docs
-description: Read the current official documentation before writing code or answering anything that depends on a third-party library, framework, CLI, cloud service, provider API or SDK (Claude and Claude Code included), on adding or upgrading a dependency, on auth, OAuth, payments, webhooks, migrations, deploys or limits, or on an error that hints at API drift (unknown option, missing export, deprecated, version mismatch). Use it so answers come from the docs of the installed version, not from memory.
-when_to_use: The user asks for the latest, current, official or recommended way, or says "sprawdź w dokumentacji", "read the docs", "jak to się teraz robi"; or you are about to write "usually", "probably", "I think" or code from memory for an external API.
+description: Read the current official docs of the installed version before code or an answer that depends on a library, framework, CLI, cloud service, provider API or SDK (Claude included), on auth, payments, migrations or limits, or on an error that hints at API drift.
+when_to_use: You are about to write code or an answer about an external API from memory; or "sprawdź w dokumentacji", "read the docs", "jak to się teraz robi".
 ---
 
 # Mandatory docs

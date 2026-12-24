@@ -1,7 +1,7 @@
 ---
 name: mr-chain
-description: Deliver a feature as a stacked chain of merge requests, where branch N is built on branch N-1 and each MR targets the previous branch. Put every change on the earliest branch that has its code, merge down instead of rewriting, build the whole chain first and test only on the last branch, and push only when the user says so. Start a new chain only when the user explicitly asks for one; when the work is already on such a chain, follow these rules without being asked.
-when_to_use: The user says "mr-chain", "MR-chainem", "stacked MRs", "rozbij to na MR-y", or names branches like SR-108-01-…; or the current branch is part of a chain (an -NN- index in its name, a parent that is another feature branch, an MR that targets a feature branch).
+description: Deliver a feature as a stacked chain of merge requests, each targeting the previous branch. Start a chain only when the user asks; on a branch that is already part of one, follow its rules unasked.
+when_to_use: "mr-chain", "stacked MRs", "rozbij to na MR-y", branches like SR-108-01-…
 argument-hint: "[the feature or ticket, e.g. SR-108, or a path to an approved spec]"
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: visual-plan
-description: Write a short visual overview of how the agent would approach something (the goal and the facts first, then the approach in a few steps with one before/after picture of what it is about, the choices made between options, and the questions still open) as an HTML page the user reads and comments on in the browser. Start it only when the user explicitly asks for a plan or an overview of the approach, by name or in plain words; never on your own initiative and never as a step of the usual work.
-when_to_use: The user explicitly asks for a plan, "zaplanuj", "plan", "jak byś to zrobił", "pokaż podejście", or an overview of the approach before work starts.
+description: Write a short visual page of how the agent would approach something. Start it only when the user explicitly asks for a plan or an overview of the approach.
+when_to_use: "zaplanuj", "plan", "jak byś to zrobił", "pokaż podejście".
 argument-hint: "[what to plan]"
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: limit-guard
-description: Keep long-running or parallel agent work within the user's Claude plan usage limits (the 5-hour and the weekly window) by reading the real usage between steps or waves, and pausing new work at a threshold so the user keeps headroom for their own work. Used by autopilot and orchestrate between steps; also run it when the user asks how much of their limit is left, or to set up usage tracking.
-when_to_use: Work under autopilot or orchestrate that lasts more than about an hour or runs subagents in parallel; or the user says "ile mam limitu", "check my usage", "limit-guard", "pilnuj limitów".
+description: Keep long or parallel work within the user's Claude plan limits: reads the real usage and pauses at a threshold. Also answers how much of the limit is left.
+when_to_use: Work that lasts over an hour or runs subagents in parallel; or "ile mam limitu", "check my usage", "pilnuj limitów".
 argument-hint: "[status | setup]"
 ---
 

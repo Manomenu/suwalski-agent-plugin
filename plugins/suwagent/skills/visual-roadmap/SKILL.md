@@ -1,7 +1,7 @@
 ---
 name: visual-roadmap
-description: Keep a project's roadmap of goals as one living visual page: where it is heading and its facts, then the goals only, each an outcome for the user and never a task, in a fixed order (reached, the one we are at, the next, the later ideas unordered), each written once on a vertical road. Written when the owner asks for a roadmap, and updated in the same change whenever a goal is reached or the order changes; every new task serves the goal we are at.
-when_to_use: The owner asks for a roadmap, "mapa drogi", "roadmapa", "jakie mamy cele", "co dalej", "dokąd zmierzamy"; or a task reaches a goal of the project's roadmap, or the owner changes the order of its goals.
+description: Write or update the project's roadmap page: its goals in order, each an outcome for the user, never a task.
+when_to_use: "mapa drogi", "roadmapa", "co dalej", "dokąd zmierzamy"; or a task reached a goal of the roadmap.
 argument-hint: "[what to change: a goal reached, a new goal, a new order]"
 ---
 

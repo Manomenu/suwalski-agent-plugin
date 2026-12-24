@@ -1,7 +1,7 @@
 ---
 name: visual-spec
-description: Write a visual specification of WHAT to build and WHY (the goal and the facts, the order of events, acceptance criteria grouped by situation, what is left out and why, open questions) as an HTML page the user reviews and approves in the browser, before any code. Use before a larger change, a new feature, or any change of behaviour whose requirements are not yet pinned down, and when the user asks for a spec, specification, requirements, "spisz wymagania" or "zrób specyfikację".
-when_to_use: The user describes a feature or change in a few sentences and the details (edge cases, scope, UX, data) are still open; or the user says "visual spec", "spec", "specyfikacja", "wymagania", "co dokładnie ma robić".
+description: Write a visual spec of what to build and why, with acceptance criteria, for the user to approve before any code. Use before a new feature or a change of behaviour whose details are still open.
+when_to_use: "spec", "specyfikacja", "spisz wymagania", "co dokładnie ma robić".
 argument-hint: "[what to specify]"
 ---
 

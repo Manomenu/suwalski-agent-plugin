@@ -1,7 +1,7 @@
 ---
 name: interactive-annotated-prototype
-description: Build a clickable prototype of a screen or a flow as one page, from the app's own components and sample data, with short notes and arrows on it that the reader turns on and off with one button. The notes point at elements, so they follow the clicks, the scrolling and a phone's width, and keep off the controls where there is room. Published as an artifact to click through before anything is built.
-when_to_use: The owner wants to click through an idea before it is built, or asks for "interactive annotated prototype", "klikany prototyp", "prototyp z opisami", "prototyp ze strzałkami", "chcę to przeklikać", or a clickable version of a prototype page. To pick one of several looks of a screen, use prototype-ui instead.
+description: Build a clickable prototype of a screen or flow from the app's own components, with notes and arrows, to click through before anything is built.
+when_to_use: "klikany prototyp", "prototyp z opisami", "prototyp ze strzałkami", "chcę to przeklikać". To pick one of several looks, use prototype-ui.
 argument-hint: "[which screen or flow, and what is new in it]"
 ---
 

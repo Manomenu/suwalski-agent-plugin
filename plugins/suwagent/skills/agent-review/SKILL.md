@@ -1,7 +1,7 @@
 ---
 name: agent-review
-description: Review a finished change at diff level by a separate reviewer agent that did not write it: bugs, edge cases, duplicated logic, needless complexity, security slips, tests that would stay green if the behaviour broke, and scope beyond the spec. Findings come back in chat, blockers first. It never re-judges the spec or the concept: that is the human's job on the spec.
-when_to_use: A change is ready for review and the human will not read the diff; or the user says "agent-review", "zrób review diffu", "niech agent przejrzy kod", "review kodu".
+description: Have a separate reviewer agent read the diff of a finished change: bugs, edge cases, needless complexity, security, tests that would stay green, scope beyond the spec. Findings come back in chat.
+when_to_use: A change is ready for review; or "agent-review", "zrób review diffu", "review kodu".
 argument-hint: "[branch | base...head | MR number | empty for the working tree]"
 ---
 
