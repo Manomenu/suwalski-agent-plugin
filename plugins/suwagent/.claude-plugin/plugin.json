@@ -1,7 +1,7 @@
 {
   "name": "suwagent",
   "displayName": "Suwalski Agent",
-  "description": "Review agent work visually instead of reading walls of text: visual spec and recap pages (the recap also writes only the deviations from the spec), a diff-level review by a read-only reviewer agent, returned in chat, whose findings each name the guard that would have caught them, a PR proof page of before/after recordings and a prototype page of three to five real looks of a screen to pick from, a clickable prototype with notes and arrows the reader turns on and off, a living roadmap of the project's goals, an analysis that says whether a topic deserves first principles or a known solution is enough to copy (every page opens with its goal and the facts; all also published as claude.ai artifacts), visual-readme for a README told in light/dark pictures, autopilot, orchestrate and limit-guard for long autonomous work, mr-chain for delivering a feature as stacked MRs, mandatory-docs before code, hooks that ask the user before a merge into the main branch or a force-push, watch a pull request with auto-merge on until it is merged, and keep a failing visual page from ending a turn, and a session hook with the working agreement (spec → build → PR proof, a 🟢🟡🔴 status line).",
+  "description": "Review agent work visually instead of reading walls of text: visual spec and recap pages (the recap also writes only the deviations from the spec), a diff-level review by a read-only reviewer agent, returned in chat, whose findings each name the guard that would have caught them, a PR proof page of before/after recordings and a prototype page of three to five real looks of a screen to pick from, a clickable prototype with notes and arrows the reader turns on and off, a living roadmap of the project's goals, an analysis that says whether a topic deserves first principles or a known solution is enough to copy (every page opens with its goal and the facts; all also published as claude.ai artifacts), visual-readme for a README told in light/dark pictures, autopilot, orchestrate and limit-guard for long autonomous work, mr-chain for delivering a feature as stacked MRs, mandatory-docs before code, hooks that ask the user before a merge into the main branch or a force-push, watch a pull request with auto-merge on until it is merged, and keep a failing visual page from ending a turn, and a session hook with the working agreement (spec → build → PR proof).",
   "author": {
     "name": "Piotr Gugnowski"
   },
@@ -20,20 +20,14 @@
   "userConfig": {
     "suggest_visual_docs": {
       "type": "boolean",
-      "title": "Suggest a spec and a recap",
-      "description": "At session start, tell Claude to offer a visual spec before larger changes and a visual recap after them",
+      "title": "Work through specs and pages",
+      "description": "At session start, tell Claude to write a visual spec before larger changes and that you review on pages",
       "default": true
     },
     "think_bigger": {
       "type": "boolean",
       "title": "Offer the bigger version",
       "description": "When you ask for a piece of a larger goal, Claude names the whole goal in one line and offers to do it; without an answer it does what you asked",
-      "default": true
-    },
-    "quick_recap": {
-      "type": "boolean",
-      "title": "Status line at the end of answers",
-      "description": "End every finished piece of work with one line: 🟢 done, 🟡 something pending, 🔴 waiting for you",
       "default": true
     },
     "mandatory_docs": {

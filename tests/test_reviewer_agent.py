@@ -44,7 +44,7 @@ class Reviewer(unittest.TestCase):
         agent = (PLUGIN / "agents" / "reviewer.md").read_text(encoding="utf-8")
         self.assertIn("each acceptance criterion the diff touches", agent)
         self.assertIn("whether they would go red if the behaviour broke", agent)
-        self.assertIn("rule 16 of the engineering rules", agent)
+        self.assertIn('the engineering rule "A test must be able to fail"', agent)
 
     def test_the_reviewer_reads_the_threat_page_and_judges_untrusted_input_by_it(self):
         agent = " ".join((PLUGIN / "agents" / "reviewer.md").read_text(encoding="utf-8").split())

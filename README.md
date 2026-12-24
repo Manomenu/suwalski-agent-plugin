@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/hero-dark.png">
-  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → build → PR proof, a 🟢🟡🔴 status line, hooks that ask before a merge, docs before code. 7 kinds of page, 16 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
+  <img alt="suwagent, a Claude Code plugin: review your coding agent's work on visual pages, not walls of text. Spec → build → PR proof, hooks that ask before a merge, docs before code. 7 kinds of page, 16 skills, 3 hooks, 0 accounts or API keys." src="docs/visual/board/img/readme/hero-light.png" width="100%">
 </picture>
 
 **New here, or lost? Read the one-page guide first:** [docs/guide.md](docs/guide.md): how a person works in five steps, and what the agent actually sees, what stops it and what is only a request. The same page in the browser: <https://claude.ai/artifact/DYhKHcTSKcTCosorShCWNs> (the owner's private artifact); its source is [docs/visual/board/guide.html](docs/visual/board/guide.html).
@@ -29,14 +29,14 @@ The same marketplace also holds two mods for Claude Desktop and the Claude Code 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/why-dark.png">
-  <img alt="Why. Without: the plan is 200 lines of chat; 'Done!' after code nobody ran; you read a diff to learn what changed; API calls from memory; every session starts from zero. With suwagent: a spec page with the promises, approved with one button; every answer ends with 🟢 🟡 🔴; a PR proof of what changed, before and after, read in a minute; official docs of the installed version; a session hook with the same working agreement everywhere." src="docs/visual/board/img/readme/why-light.png" width="100%">
+  <img alt="Why. Without: the plan is 200 lines of chat; 'Done!' after code nobody ran; you read a diff to learn what changed; API calls from memory; every session starts from zero. With suwagent: a spec page with the promises, approved with one button; a PR proof of what changed, before and after, read in a minute; official docs of the installed version; a session hook with the same working agreement everywhere." src="docs/visual/board/img/readme/why-light.png" width="100%">
 </picture>
 
 ## How it works
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/flow-dark.png">
-  <img alt="One larger task: Spec (one living spec per feature: what and why, each criterion routed to a new spec, an existing spec or nowhere, criteria with ids, decisions; approve) → Build (only after approval, docs first, optionally autopilot or orchestrate, limit-guard) → Review and ship (agent-review reads the diff and its tests and names a guard per finding, pr-proof shows before and after, the project's ship flow is the only way to a pull request, you approve and merging asks you) → Recap for work that is not one pull request (goal closer?, done, decided without you, left for you), or recap deviations (only what differs from the spec). On a spec: comment on sections, answer questions, Approve or Request changes, Copy feedback for the agent. In git: plan, analysis, recap, proof and prototype pages in .gitignore, only the final spec and the roadmap committed. Every answer ends with a status line: 🟢 done, 🟡 pending, 🔴 waiting for you." src="docs/visual/board/img/readme/flow-light.png" width="100%">
+  <img alt="One larger task: Spec (one living spec per feature: what and why, each criterion routed to a new spec, an existing spec or nowhere, criteria with ids, decisions; approve) → Build (only after approval, docs first, optionally autopilot or orchestrate, limit-guard) → Review and ship (agent-review reads the diff and its tests and names a guard per finding, pr-proof shows before and after, the project's ship flow is the only way to a pull request, you approve and merging asks you) → Recap for work that is not one pull request (goal closer?, done, decided without you, left for you), or recap deviations (only what differs from the spec). On a spec: comment on sections, answer questions, Approve or Request changes, Copy feedback for the agent. In git: plan, analysis, recap, proof and prototype pages in .gitignore, only the final spec and the roadmap committed." src="docs/visual/board/img/readme/flow-light.png" width="100%">
 </picture>
 
 You don't have to remember any command: the agent offers each page in one line when a task is big
@@ -244,7 +244,7 @@ which become rules. A new rule goes as low as it can.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/visual/board/img/readme/settings-dark.png">
-  <img alt="Settings in /plugin → Installed → suwagent → Configure options: 'How to work with me' is always on; switches for Suggest a spec and a recap, Offer the bigger version, Status line, Read the docs before coding (all on by default); Where visual documents go: artifact (default: local HTML plus a private claude.ai artifact) or local (nothing leaves the machine, for client repositories)." src="docs/visual/board/img/readme/settings-light.png" width="100%">
+  <img alt="Settings in /plugin → Installed → suwagent → Configure options: 'How to work with me' is always on; switches for Work through specs and pages, Offer the bigger version, Read the docs before coding (all on by default); Where visual documents go: artifact (default: local HTML plus a private claude.ai artifact) or local (nothing leaves the machine, for client repositories)." src="docs/visual/board/img/readme/settings-light.png" width="100%">
 </picture>
 
 - An artifact is private until you share it; its link is recorded in `docs/visual/<kind>/claude-artifacts.md`.
@@ -260,13 +260,12 @@ The working agreement is plain Markdown that a `SessionStart` hook adds to every
 | :- | :- |
 | [`working-with-user.md`](plugins/suwagent/hooks/context/working-with-user.md) | language, length, pictures over prose, no raw code, first principles, honest status (always on) |
 | [`first-principles.md`](plugins/suwagent/hooks/context/first-principles.md) | how to reason from first principles instead of "as always": when to copy instead, the five steps (goal as an outcome, facts apart from assumptions), The Algorithm in its order, who set each requirement, five questions that find an assumption, where it stops; read by the agent before it proposes an approach (the rule itself is one line of `working-with-user.md`) |
-| [`engineering.md`](plugins/suwagent/hooks/context/engineering.md) | how code is written: 19 rules, each with a yes/no test (data shape first, one owner per state, validate at the boundary, delete first, safe to run twice, a test must be able to fail); read by the agent before it writes code and by the reviewer, which judges the diff against it |
+| [`engineering.md`](plugins/suwagent/hooks/context/engineering.md) | what this user asks of code beyond good practice, in 9 rules (delete first, the smallest change, reproduce first, a test must be able to fail, use the project's tools); read by the agent before it writes code and by the reviewer, which judges the diff against it |
 | [`worker.md`](plugins/suwagent/hooks/context/worker.md) | the standing rules every subagent gets when it starts, through a `SubagentStart` hook: read the first-principles and engineering files, never ask the person, stop for what cannot be undone, say how each claim was established |
 | [`workflow-map.md`](plugins/suwagent/hooks/context/workflow-map.md) | how a task runs, in five numbered steps; opens the session context |
-| [`visual-workflow.md`](plugins/suwagent/hooks/context/visual-workflow.md) | when to offer each page, which way of working to recommend, and a pointer to the method |
+| [`visual-workflow.md`](plugins/suwagent/hooks/context/visual-workflow.md) | that the user reviews on pages, and when to name a way of working |
 | [`method.md`](plugins/suwagent/hooks/context/method.md) | the method, read by the agent when a task needs it (not printed at session start, which Claude Code caps at 10,000 characters): sizing, one living spec per feature, criteria as guardrails, contracts on boundaries, the gate, two review paths, brownfield order, where each thing lives in a repository |
 | [`think-bigger.md`](plugins/suwagent/hooks/context/think-bigger.md) | asked for a piece of a larger goal, the agent offers the whole goal in one line |
-| [`quick-recap.md`](plugins/suwagent/hooks/context/quick-recap.md) | the 🟢 🟡 🔴 status line |
 | [`mandatory-docs.md`](plugins/suwagent/hooks/context/mandatory-docs.md) | docs before code |
 
 Fork the repository, change `working-with-user.md`, and install from your fork with
@@ -299,7 +298,7 @@ Plugins installed on your machine are not loaded in cloud sessions (claude.ai/co
 | Symptom | Fix |
 | :- | :- |
 | `/suwagent:` skills don't show up | `/reload-plugins`; if still missing, see the **Errors** tab in `/plugin` |
-| No spec offers or status line | check **Configure options**, then start a new session (the hook runs at session start) |
+| No spec offers | check **Configure options**, then start a new session (the hook runs at session start) |
 | Diagrams show as source text | the page was not drawn yet: run `vdoc.py diagrams <page>` (`check` says so) |
 | limit-guard says `UNKNOWN` | run `/suwagent:limit-guard setup` once; until then the agent works without the guard |
 | A page looks broken | `python3 plugins/suwagent/scripts/vdoc.py check <page.html>` lists what is wrong, text sticking out of its box included (rendered in a headless browser) |
@@ -368,9 +367,9 @@ above, and instructions for a task go in a skill.
 ## Credits
 
 Inspired by [BuilderIO/skills](https://github.com/BuilderIO/skills) (MIT, © Builder.io):
-their visual plan and recap skills gave the idea for the visual documents, and the status line
-and `mandatory-docs`, `autopilot`, `orchestrate` and `limit-guard` are adapted from
-their `quick-recap`, `read-the-damn-docs`, `plow-ahead`, `efficient-frontier` and
+their visual plan and recap skills gave the idea for the visual documents, and
+`mandatory-docs`, `autopilot`, `orchestrate` and `limit-guard` are adapted from
+their `read-the-damn-docs`, `plow-ahead`, `efficient-frontier` and
 `stay-within-limits`. Their visual skills need Builder's hosted Plans app; suwagent writes plain
 HTML into the repository and publishes it as a claude.ai artifact, or keeps it local.
 

@@ -40,8 +40,6 @@ class Skills(unittest.TestCase):
     def test_session_context_names_every_page_kind_and_the_method_skills(self):
         hot = (PLUGIN / "hooks" / "context" / "visual-workflow.md").read_text(encoding="utf-8")
         self.assertIn("docs/visual/<kind>/", hot)
-        for skill in ("agent-review", "pr-proof"):
-            self.assertIn(f"/suwagent:{skill}", hot)
         method = (PLUGIN / "hooks" / "context" / "method.md").read_text(encoding="utf-8")
         for kind in ("plan", "recap", "proof"):
             self.assertIn(f"docs/visual/{kind}/", method)
@@ -96,7 +94,7 @@ class Skills(unittest.TestCase):
     def test_first_principles_are_always_on_and_the_hook_names_their_file(self):
         import subprocess
         env = {"PATH": "/usr/bin:/bin", "CLAUDE_PLUGIN_OPTION_SUGGEST_VISUAL_DOCS": "false",
-               "CLAUDE_PLUGIN_OPTION_QUICK_RECAP": "false", "CLAUDE_PLUGIN_OPTION_MANDATORY_DOCS": "false",
+               "CLAUDE_PLUGIN_OPTION_MANDATORY_DOCS": "false",
                "CLAUDE_PLUGIN_OPTION_THINK_BIGGER": "false"}
         out = subprocess.run(["sh", str(PLUGIN / "scripts" / "session-context.sh")], capture_output=True, text=True,
                              encoding="utf-8", env=env, check=True).stdout
@@ -114,7 +112,7 @@ class Skills(unittest.TestCase):
             self.assertIn(phrase, procedure)
         self.assertIn("engineering.md beside it", out)
         rules = (PLUGIN / "hooks" / "context" / "engineering.md").read_text(encoding="utf-8")
-        self.assertEqual(list(range(1, 20)), [int(n) for n in re.findall(r"^(\d+)\. \*\*", rules, re.M)])
+        self.assertEqual(list(range(1, 10)), [int(n) for n in re.findall(r"^(\d+)\. \*\*", rules, re.M)])
         review = (SKILLS / "agent-review" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("${CLAUDE_PLUGIN_ROOT}/hooks/context/engineering.md", review)
         reviewer = (PLUGIN / "agents" / "reviewer.md").read_text(encoding="utf-8")

@@ -1,6 +1,6 @@
 ---
 name: autopilot
-description: Work through a task to the end without stopping for routine questions, turning ordinary ambiguity into recorded assumptions and decisions, stopping only for real blockers, and finishing with a visual recap that lists every decision made without the user. Run it when the user leaves the agent alone with a task. Start it only when the user explicitly asks for it (by name or by plain words), never on your own initiative.
+description: Finish a task alone, without routine questions, with a recap of the decisions made. Start it only when the user leaves the agent alone with a task or asks for it.
 argument-hint: "[the task to finish]"
 ---
 
@@ -63,4 +63,4 @@ has the question you would have asked, the choice made, why, and how easy it is 
 Write a visual recap with the `visual-recap` skill without asking first, because the user
 expects it. Every logged choice goes into its `decided` part ("Decided without you"), with
 its reason and how hard it is to undo, the hardest first, as a proposal that waits for the user's yes; what waits on the user goes into
-`remaining`. End the chat message with the recap link and the status line.
+`remaining`. End the chat message with the recap link.

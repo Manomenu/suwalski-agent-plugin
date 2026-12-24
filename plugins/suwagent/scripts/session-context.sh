@@ -15,5 +15,4 @@ if [ "${CLAUDE_PLUGIN_OPTION_SUGGEST_VISUAL_DOCS:-true}" != "false" ]; then
     part true visual-workflow.md
 fi
 part "${CLAUDE_PLUGIN_OPTION_THINK_BIGGER:-true}" think-bigger.md
-part "${CLAUDE_PLUGIN_OPTION_QUICK_RECAP:-true}" quick-recap.md
 part "${CLAUDE_PLUGIN_OPTION_MANDATORY_DOCS:-true}" mandatory-docs.md

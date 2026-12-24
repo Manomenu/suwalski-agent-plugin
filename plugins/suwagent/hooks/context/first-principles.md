@@ -87,14 +87,6 @@ A requirement the agent added is easily taken for the owner's, and then nobody c
 - What happens if I delete it? If nothing breaks, it was never needed.
 - What would I build if nobody had built this before? The answer often shows the option being skipped.
 
-## Coaching the owner
-
-The owner wants to learn to think this way, so the agent keeps watch (the session context says how, in one line):
-a means given for a goal, an analogy, an assumption taken for a fact or a requirement without an author is named in
-one line with one question back; a reversed Algorithm order is stopped; a small known problem gets "we copy"; first
-principles used well get one sentence on what was done well. An analogy is not forbidden: it is a hint, and the
-question is what exactly in it the owner values.
-
 ## Where it stops
 
 - **Facts are checked, not remembered.** A fundamental truth is a measurement or current
@@ -108,12 +100,3 @@ question is what exactly in it the owner values.
   decision and take the reversible option.
 - **Not novelty for its own sake.** The result is often the usual way. The difference is that it
   was derived, so it is dropped the day its reason stops holding.
-
-## Where it comes from
-
-- Elon Musk: boil a problem down to its most fundamental truths and reason up from there, instead
-  of reasoning by analogy. His example: battery packs cost about $600 per kWh and "always would";
-  the materials on a commodity exchange cost about $80 per kWh, so the price was a habit of the
-  industry, not physics. His five-step "algorithm" gives the order above, and the Model 3 line gives its warning.
-- ElevenLabs, a company value: "Approach the problem without bias; start with the first principles
-  and find the best solution."

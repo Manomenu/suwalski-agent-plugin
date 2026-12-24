@@ -439,7 +439,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <h1>suwagent</h1>
       <p class="lead">Review your coding agent's work on <b>visual pages</b>, not walls of text.</p>
       <span class="tag accent">📄 spec → build → PR proof</span>
-      <span class="tag ok">🟢 🟡 🔴 status line</span>
       <span class="tag note">🪝 hooks that ask before a merge</span>
       <span class="tag">📚 docs before code</span>
       <span class="tag">🖼️ visual README</span>
@@ -481,7 +480,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
       <h4><span class="tag ok">With suwagent</span></h4>
       <ul>
         <li>A spec page with the promises, approved with one button</li>
-        <li>Every answer ends with 🟢 done, 🟡 pending or 🔴 waiting for you</li>
         <li>A PR proof: what changed, before and after, read in a minute</li>
         <li>The official docs of the installed version, read first and named</li>
         <li>A session hook brings the same working agreement everywhere</li>
@@ -519,10 +517,6 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
     <span class="tag warn">.gitignore</span> plan, analysis, recap, proof, prototype <code>docs/visual/{plan,analysis,recap,proof,prototype}/</code> ·
     <span class="tag ok">commit</span> final spec, with the accepted deviations written in, and the roadmap
   </div>
-  <div class="strip">
-    <span class="lbl">Every answer ends with</span>
-    <span>🟢 <b>CSV export ready</b>, 14 tests pass</span> <span>🟡 <b>Migration written</b>, not run on staging yet</span> <span>🔴 <b>Need the Stripe test key</b> to continue</span>
-  </div>
 </section>
 
 <section id="skills">
@@ -553,7 +547,7 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <h2>Which one, when</h2>
   <p class="when">You don't need to remember this: the agent recommends in one line, and only you start the modes.</p>
   <div class="pick">
-    <div class="if">A typo, a one-line fix, a question</div><div class="then muted">just done <small>+ status line</small></div>
+    <div class="if">A typo, a one-line fix, a question</div><div class="then muted">just done</div>
     <div class="if">A feature whose details are still open</div><div class="then">visual-spec <small>what, why</small></div>
     <div class="if">"Do it without me, I'm going to sleep"</div><div class="then note">autopilot <small>you start</small></div>
     <div class="if">Mostly reading, test runs, mechanical edits</div><div class="then note">orchestrate <small>you start</small></div>
@@ -574,9 +568,8 @@ ol.seq > li.bad { border-left-color: var(--bad); } ol.seq > li.ok { border-left-
   <p class="when"><b>/plugin</b> → Installed → suwagent → <b>Configure options</b></p>
   <div class="settings" style="--cols:2">
     <div class="setting fixed"><h4>How to work with me</h4><p>short replies, pictures over prose, no raw code, honest status; edit it in <code>working-with-user.md</code></p><span class="tag">always on</span></div>
-    <div class="setting"><h4>Suggest a spec and a recap</h4><p>offers a spec before larger changes, codes after it is approved</p><span class="toggle"></span></div>
+    <div class="setting"><h4>Work through specs and pages</h4><p>offers a spec before larger changes, codes after it is approved</p><span class="toggle"></span></div>
     <div class="setting"><h4>Offer the bigger version</h4><p>asked for a piece, names the whole goal in one line</p><span class="toggle"></span></div>
-    <div class="setting"><h4>Status line at the end of answers</h4><p>🟢 done · 🟡 pending · 🔴 waiting for you</p><span class="toggle"></span></div>
     <div class="setting"><h4>Read the docs before coding</h4><p>official docs of the installed version, not memory</p><span class="toggle"></span></div>
   </div>
   <div class="setting"><h4>Where visual documents go</h4><p>the local HTML file is always the source</p><span class="seg"><span class="on">artifact</span><span>local</span></span></div>

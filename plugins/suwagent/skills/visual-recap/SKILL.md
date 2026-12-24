@@ -1,7 +1,7 @@
 ---
 name: visual-recap
-description: Hand over work that is not one pull request (an autopilot run across repositories, a session that opened several pull requests, an investigation) as a visual recap page the owner reads after being away. It first judges the goal (reached, closer or not, and which fixed rules and decisions held), then answers three questions, always in this order, in one calm column: what is done (one item per finished thing, with its pull request or PR proof, and before/after pictures where something changed visibly), what was decided without the owner (hardest to undo first) and what is left for them (numbered, verb first), under state marks that say at a glance whether anything waits on the owner. One pull request gets its PR proof instead. With the argument `deviations` it writes only where the build departs from the spec or plan.
-when_to_use: An autopilot or orchestrate run has finished, a session opened several pull requests or touched several repositories, or an investigation is done and the owner was away; or the user says "visual recap", "recap", "podsumowanie", "co zrobiłeś", "co się działo", "zdaj raport"; or, with `deviations`, the user asks how the work differs from the spec ("odstępstwa", "deviations", "co zrobiłeś inaczej niż w specu", "rozbieżności").
+description: Hand over work that is not one pull request (an autopilot run, several pull requests, an investigation) as a page: what is done, what was decided alone, what is left. With `deviations`, only where the build departs from the spec.
+when_to_use: Such work has finished and the owner was away; or "recap", "podsumowanie", "co zrobiłeś", "zdaj raport", "odstępstwa".
 argument-hint: "[deviations] [what to recap: this session, a run, a range of pull requests]"
 ---
 
